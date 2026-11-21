@@ -26,7 +26,7 @@ const GRADIENT = (() => {
   t.needsUpdate = true;
   return t;
 })();
-const toon = (params) => new THREE.MeshToonMaterial({ ...params, gradientMap: GRADIENT });
+export const toon = (params) => new THREE.MeshToonMaterial({ ...params, gradientMap: GRADIENT });
 
 const toV = (x, y, z = 0) => new THREE.Vector3(x - TABLE_W / 2, z, y - TABLE_H / 2);
 
@@ -86,7 +86,7 @@ function floorTexture(atlas) {
   return shrinkable(pixelTexture(c));
 }
 
-const PALETTE_SHADER = {
+export const PALETTE_SHADER = {
   uniforms: {
     tColor: { value: null },
     tDepth: { value: null },
