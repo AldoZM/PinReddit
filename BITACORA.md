@@ -4,7 +4,7 @@
 
 PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (Devpost). Es un juego diario de pinball hecho a partir de **PinDungeon** (repositorio aparte: `AldoZM/PinDungeon`), y se trabaja en un repositorio aparte "para no tener todo revuelto" (Aldo).
 
-- **Repositorio:** https://github.com/AldoZM/PinReddit (privado). Local en `~/Documents/Codigo Abierto/PinReddit`.
+- **Repositorio:** https://github.com/AldoZM/PinReddit (privado). Local en `~/Documents/Codigo Abierto/PinReddit`. Aldo pidió hacerlo público, y al ver que se publicarían el arte de PinDungeon (`prueba/public/assets`) y el mockup con el "Mapa 1 Space Cadet", decidió **dejarlo privado por ahora** y hacerlo público cerca de la entrega, cuando la mesa sea propia. Antes de publicarlo hay que quitar del historial el arte de PinDungeon (o confirmar con Aldo que se puede publicar) y las referencias a Space Cadet.
 - **Ramas:**
   - `main`: solo el README y el `.gitignore`.
   - `prueba-tecnica`: todo lo de esta sesión. **La siguiente sesión empieza aquí.**
