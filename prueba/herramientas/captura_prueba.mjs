@@ -1,14 +1,11 @@
-// Captura sin ventana con el Chromium de Playwright (ya descargado en ~/Library/Caches/ms-playwright).
+// Captura sin ventana con el Chromium de Playwright (ya descargado; ver navegador.mjs, Mac o Windows).
 // Necesita playwright-core instalado aparte (npm i playwright-core) y vite preview corriendo en el puerto 4173.
 // Uso: node captura_prueba.mjs PREFIJO_SALIDA
 
 import { chromium } from "playwright-core";
+import { opcionesNavegador } from "./navegador.mjs";
 const out = process.argv[2];
-const browser = await chromium.launch({
-  executablePath: process.env.HOME + "/Library/Caches/ms-playwright/chromium-1187/chrome-mac/Chromium.app/Contents/MacOS/Chromium",
-  args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"],
-  headless: true,
-});
+const browser = await chromium.launch(opcionesNavegador());
 const page = await browser.newPage({ viewport: { width: 432, height: 768 } });
 const logs = [];
 page.on("console", (m) => logs.push(m.type() + ": " + m.text()));
