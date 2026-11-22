@@ -1,0 +1,406 @@
+// Fisica de la mesa de Gemini: planck.js (Box2D, el motor de PinDungeon) con los numeros de PinDungeon.
+// La geometria sale de mesaGemini.js (que lee el JSON exportado del generador de Blender). Sin nada del
+// navegador: corre en Node para medir (herramientas/sim_gemini.mjs).
+//
+// La bola esta en uno de cuatro modos:
+//   "mesa"    fisica plana de planck;
+//   "riel"    sobre una curva con altura (rail.js): rampa del balcon, rampa de la cripta, rieles 3 y 4;
+//   "lock"    detenida en el lock de la camara elevada de la cripta, antes de bajar por el riel 3 o el 4;
+//   "kickout" detenida en el kickout derecho, antes de que la escupa.
+import { World, Vec2, Circle, Polygon, Edge, RevoluteJoint } from "planck";
+import { leerMesa } from "./mesaGemini.js";
+import { RailPath, RailRide } from "./rail.js";
+
+export const PX = 32; // px por metro, como PinDungeon (love.physics.setMeter(32))
+const m = (px) => px / PX;
+const V = (x, y) => new Vec2(m(x), m(y));
+
+export const TUNING = {
+  gravity: 720,
+  flipperTorque: 4200000 / (PX * PX),
+  flipperUp: 22,
+  flipperDown: 20,
+  flipperDensity: 4.0,
+  ballRestitution: 0.42,
+  ballFriction: 0.04,
+  ballDamping: 0.08,
+  maxSpeed: 1800,
+  bumperKick: 620,
+  slingKick: 520,
+  launchMin: 1250,
+  launchMax: 1750,
+  // cuanto cuesta subir en cada riel (ver rail.js); se calibra con la sonda
+  zCost: { balcon: 0.3, cripta: 0.3, r3: 1, r4: 1 },
+  lockTime: 0.8,
+  kickoutTime: 0.9,
+  kickoutSpeed: 520,
+  // empujon automatico si la bola se queda quieta en la mesa (encima de algo plano), como el nudge de los
+  // pinballs de video; no cuenta si esta sobre una paleta (ahi el jugador decide cuando tirar)
+  nudgeAfter: 1.5,
+  nudgeSpeed: 420,
+};
+// Puntos de cada cosa (primera version; se ajustan cuando se disene el juego diario)
+export const PUNTOS = {
+  bumper: 100,
+  sling: 10,
+  blanco: 250,
+  kickout: 1000,
+  lock: 2500, // la rampa de la cripta completa
+  balcon: 10000, // la rampa del balcon completa
+  rielBajada: 500, // la bola baja del lock por el riel 3 o el 4
+};
+const WALL_BIT = 0x0002; // las paletas no chocan con los muros (los embudos tocan su base)
+
+// patada activa de kick.lua: conserva casi todo lo lateral y suma la patada sobre la normal
+function kickApply(vx, vy, nx, ny, strength) {
+  const vn = vx * nx + vy * ny;
+  const tx = vx - vn * nx;
+  const ty = vy - vn * ny;
+  const out = Math.max(vn, 0) * 0.5 + strength;
+  return [tx * 0.9 + nx * out, ty * 0.9 + ny * out];
+}
+
+export class MesaGemini {
+  // opciones.bolas: bolas por partida (3 en el juego; Infinity para la sonda)
+  constructor(datos, opciones = {}) {
+    this.bolasPorPartida = opciones.bolas ?? 3;
+    this.score = 0;
+    this.bola = 1;
+    this.gameOver = false;
+    const mesa = (this.mesa = leerMesa(datos));
+    this.world = new World({ gravity: new Vec2(0, m(TUNING.gravity)) });
+    this.events = [];
+    this.pending = [];
+    this.modo = "mesa";
+    this.timer = 0;
+    this.cooldown = 0;
+    this.siguienteRiel = "r3";
+    this.quieta = 0;
+    this.nudgeSeed = 11;
+    this.plunger = 0;
+    this.inLane = true;
+    this.stats = {
+      balcon: 0, balconIntentos: 0, cripta: 0, criptaIntentos: 0, regresos: 0,
+      bumpers: 0, slings: 0, blancos: 0, kickouts: 0, drains: 0,
+    };
+
+    const fijos = this.world.createBody({ type: "static" });
+    const solido = (shape, rest, data) =>
+      fijos.createFixture({ shape, restitution: rest, friction: 0.1, filterCategoryBits: WALL_BIT, userData: data });
+    for (const s of mesa.solidos) solido(new Polygon(s.puntos.map(([x, y]) => V(x, y))), 0.3, { type: "muro", ref: s });
+    for (const p of mesa.postes) solido(new Circle(V(p.x, p.y), m(p.r)), 0.4, { type: "poste" });
+    for (const r of mesa.rebotes) solido(new Polygon(r.map(([x, y]) => V(x, y))), 0.75, { type: "rebote" });
+    for (const s of mesa.slings) solido(new Polygon(s.puntos.map(([x, y]) => V(x, y))), 0.5, { type: "sling", ref: s });
+    this.blancos = mesa.blancos.map((b) => {
+      b.hit = 0;
+      solido(new Polygon(b.puntos.map(([x, y]) => V(x, y))), 0.3, { type: "blanco", ref: b });
+      return b;
+    });
+    this.bumpers = mesa.bumpers.map((b) => {
+      b.hit = 0;
+      fijos.createFixture({ shape: new Circle(V(b.x, b.y), m(b.r)), restitution: 0.6, userData: { type: "bumper", ref: b } });
+      return b;
+    });
+    // compuerta del carril: solo deja subir
+    fijos.createFixture({
+      shape: new Edge(V(...mesa.compuerta.a), V(...mesa.compuerta.b)),
+      restitution: 0.2,
+      filterCategoryBits: WALL_BIT,
+      userData: { type: "compuerta" },
+    });
+    fijos.createFixture({
+      shape: new Circle(V(mesa.kickout.x, mesa.kickout.y), m(mesa.kickout.r * 0.45)),
+      isSensor: true,
+      userData: { type: "kickout" },
+    });
+
+    this.rieles = {};
+    for (const [nombre, r] of Object.entries(mesa.rieles)) {
+      const path = new RailPath(r.puntos);
+      this.rieles[nombre] = { nombre, def: r, path, ride: new RailRide(path, TUNING.zCost[nombre] ?? 1) };
+      if (r.boca) {
+        fijos.createFixture({ shape: new Circle(V(r.boca.x, r.boca.y), m(r.boca.r)), isSensor: true, userData: { type: "boca", riel: nombre } });
+      }
+    }
+
+    this.flippers = mesa.paletas.map((f) => this.makeFlipper(f));
+
+    this.ball = this.world.createBody({ type: "dynamic", bullet: true, position: V(mesa.inicio.x, mesa.inicio.y), linearDamping: TUNING.ballDamping });
+    this.ball.createFixture({
+      shape: new Circle(m(mesa.rBola)),
+      density: 1.2,
+      restitution: TUNING.ballRestitution,
+      friction: TUNING.ballFriction,
+      userData: { type: "ball" },
+    });
+
+    const otro = (c) => {
+      const a = c.getFixtureA().getUserData();
+      const b = c.getFixtureB().getUserData();
+      return a && a.type === "ball" ? b : b && b.type === "ball" ? a : null;
+    };
+    this.world.on("pre-solve", (c) => {
+      const o = otro(c);
+      if (o && o.type === "compuerta" && this.ball.getLinearVelocity().y < 0) c.setEnabled(false);
+    });
+    this.world.on("begin-contact", (c) => {
+      const o = otro(c);
+      if (o) this.pending.push(o);
+    });
+  }
+
+  sumar(kind) {
+    const p = PUNTOS[kind] ?? 0;
+    if (p && !this.gameOver) this.score += p;
+    return p;
+  }
+
+  nuevaPartida() {
+    this.score = 0;
+    this.bola = 1;
+    this.gameOver = false;
+    this.resetBall();
+  }
+
+  makeFlipper(f) {
+    const dir = f.right ? -1 : 1;
+    const anchor = this.world.createBody({ type: "static", position: V(f.x, f.y) });
+    const body = this.world.createBody({ type: "dynamic", bullet: true, position: V(f.x, f.y), gravityScale: 0, angularDamping: 26 });
+    const opts = { density: TUNING.flipperDensity, restitution: 0.25, friction: 0.2, filterMaskBits: 0xffff & ~WALL_BIT };
+    body.createFixture({
+      shape: new Polygon([
+        new Vec2(0, -m(f.rEje)),
+        new Vec2(dir * m(f.largo), -m(f.rPunta)),
+        new Vec2(dir * m(f.largo), m(f.rPunta)),
+        new Vec2(0, m(f.rEje)),
+      ]),
+      ...opts,
+    });
+    body.createFixture({ shape: new Circle(m(f.rEje)), ...opts });
+    body.createFixture({ shape: new Circle(new Vec2(dir * m(f.largo), 0), m(f.rPunta)), ...opts });
+    const lim = f.reposo;
+    const joint = this.world.createJoint(
+      new RevoluteJoint(
+        { enableLimit: true, lowerAngle: -lim, upperAngle: lim, enableMotor: true, maxMotorTorque: TUNING.flipperTorque, motorSpeed: f.right ? -TUNING.flipperDown : TUNING.flipperDown },
+        anchor,
+        body,
+        V(f.x, f.y)
+      )
+    );
+    body.setAngle(f.right ? -lim : lim);
+    return { def: f, body, joint, pressed: false, reposo: f.right ? -lim : lim };
+  }
+
+  setFlipper(i, pressed) {
+    const fl = this.flippers[i];
+    fl.pressed = pressed;
+    if (fl.def.right) fl.joint.setMotorSpeed(pressed ? TUNING.flipperUp : -TUNING.flipperDown);
+    else fl.joint.setMotorSpeed(pressed ? -TUNING.flipperUp : TUNING.flipperDown);
+  }
+
+  // potencia 0..1 al soltar el lanzador
+  launch(power) {
+    if (!this.inLane || this.modo !== "mesa" || this.gameOver) return;
+    const p = this.ball.getPosition();
+    if (p.x * PX < this.mesa.carrilX || p.y * PX < this.mesa.alto * 0.8) return;
+    const v = TUNING.launchMin + (TUNING.launchMax - TUNING.launchMin) * Math.max(0, Math.min(1, power));
+    this.ball.setLinearVelocity(new Vec2(0, -m(v)));
+    this.inLane = false;
+  }
+
+  resetBall() {
+    this.modo = "mesa";
+    this.ball.setActive(true);
+    this.ball.setTransform(V(this.mesa.inicio.x, this.mesa.inicio.y), 0);
+    this.ball.setLinearVelocity(new Vec2(0, 0));
+    this.ball.setAngularVelocity(0);
+    this.inLane = true;
+  }
+
+  detener(modo, x, y, t) {
+    this.modo = modo;
+    this.timer = t;
+    this.parada = { x, y };
+    this.ball.setActive(false);
+    this.ball.setTransform(V(x, y), 0);
+  }
+
+  soltar(x, y, vx, vy) {
+    this.modo = "mesa";
+    this.cooldown = 0.4;
+    this.ball.setActive(true);
+    this.ball.setTransform(V(x, y), 0);
+    this.ball.setLinearVelocity(V(vx, vy));
+  }
+
+  subirRiel(nombre, rapidez) {
+    this.riel = this.rieles[nombre];
+    this.riel.ride.start(rapidez);
+    this.modo = "riel";
+    this.ball.setActive(false);
+  }
+
+  entrarBoca(nombre) {
+    const r = this.rieles[nombre];
+    const v = this.ball.getLinearVelocity();
+    const { t } = r.path.at(0);
+    const txy = Math.hypot(t[0], t[1]) || 1;
+    const along = (v.x * PX * t[0] + v.y * PX * t[1]) / txy;
+    this.stats[nombre + "Intentos"]++;
+    // toda bola que entra a la boca sube la rampa: si va lenta, sube un poco y se regresa sola. Solo se
+    // ignora la que va de salida (al regresar de la rampa) o de lado
+    if (along < 40) return;
+    this.subirRiel(nombre, along);
+    this.events.push({ kind: "rail_in", riel: nombre });
+  }
+
+  finDeRiel(out) {
+    const r = this.riel;
+    if (out.where === "mouth" && r.def.boca === undefined) {
+      // un riel que sale del lock (3 o 4) y no tuvo fuerza: regresa al lock y vuelve a salir
+      this.detener("lock", out.x, out.y, TUNING.lockTime * 0.5);
+      this.parada.z = r.path.at(0).p[2];
+      return;
+    }
+    if (out.where === "mouth") {
+      this.stats.regresos++;
+      this.events.push({ kind: "rail_back", riel: r.nombre });
+      this.soltar(out.x, out.y, out.vx, out.vy);
+      return;
+    }
+    if (r.def.fin === "kickout") {
+      this.stats.balcon++;
+      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar("balcon") });
+      this.entrarKickout();
+    } else if (r.def.fin === "lock") {
+      this.stats.cripta++;
+      this.events.push({ kind: "lock", puntos: this.sumar("lock") });
+      this.detener("lock", out.x, out.y, TUNING.lockTime);
+      this.parada.z = r.path.at(r.path.length).p[2];
+    } else {
+      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar("rielBajada") });
+      this.soltar(out.x, out.y, out.vx, out.vy);
+    }
+  }
+
+  entrarKickout() {
+    this.stats.kickouts++;
+    this.events.push({ kind: "kickout", puntos: this.sumar("kickout") });
+    this.detener("kickout", this.mesa.kickout.x, this.mesa.kickout.y, TUNING.kickoutTime);
+  }
+
+  step(dt) {
+    this.cooldown = Math.max(0, this.cooldown - dt);
+    for (const b of this.bumpers) b.hit = Math.max(0, b.hit - dt);
+    for (const b of this.blancos) b.hit = Math.max(0, b.hit - dt);
+
+    if (this.modo === "riel") {
+      const out = this.riel.ride.step(dt);
+      if (out) this.finDeRiel(out);
+    } else if (this.modo === "lock" || this.modo === "kickout") {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        if (this.modo === "lock") {
+          // el desviador alterna: una bola baja por el riel 3 (inlane izquierdo), la siguiente por el 4
+          const nombre = this.siguienteRiel;
+          this.siguienteRiel = nombre === "r3" ? "r4" : "r3";
+          this.subirRiel(nombre, 120);
+        } else {
+          const k = TUNING.kickoutSpeed;
+          this.soltar(this.mesa.kickout.x, this.mesa.kickout.y + this.mesa.rBola, -0.25 * k, 0.97 * k);
+        }
+      }
+    } else {
+      this.world.step(dt);
+    }
+
+    for (const ev of this.pending.splice(0)) {
+      if (this.modo !== "mesa") break;
+      if (ev.type === "bumper") this.patear(ev.ref.x, ev.ref.y, null, TUNING.bumperKick, ev.ref, "bumper");
+      else if (ev.type === "sling") this.patearSling(ev.ref);
+      else if (ev.type === "blanco") {
+        ev.ref.hit = 0.25;
+        this.stats.blancos++;
+        this.events.push({ kind: "blanco", ref: ev.ref, puntos: this.sumar("blanco") });
+      } else if (ev.type === "boca" && this.cooldown <= 0) this.entrarBoca(ev.riel);
+      else if (ev.type === "kickout" && this.cooldown <= 0) this.entrarKickout();
+    }
+
+    if (this.modo === "mesa") {
+      const v = this.ball.getLinearVelocity();
+      const sp = Math.hypot(v.x, v.y) * PX;
+      if (sp > TUNING.maxSpeed) this.ball.setLinearVelocity(new Vec2((v.x * TUNING.maxSpeed) / sp, (v.y * TUNING.maxSpeed) / sp));
+      const p = this.ball.getPosition();
+      const x = p.x * PX;
+      const y = p.y * PX;
+      // un lanzamiento flojo que regresa al carril queda listo para tirar otra vez
+      if (!this.inLane && x > this.mesa.carrilX && y > this.mesa.alto * 0.8 && sp < 20) this.inLane = true;
+      const sobrePaleta = this.mesa.paletas.some((f) => Math.abs(y - f.y) < 60 && (f.right ? x < f.x + 20 && x > f.x - f.largo - 20 : x > f.x - 20 && x < f.x + f.largo + 20));
+      if (sp < 15 && !this.inLane && !sobrePaleta) this.quieta += dt;
+      else this.quieta = 0;
+      if (this.quieta > TUNING.nudgeAfter) {
+        this.quieta = 0;
+        this.nudgeSeed = (this.nudgeSeed * 16807) % 2147483647;
+        const lado = this.nudgeSeed % 2 ? 1 : -1;
+        // en diagonal hacia arriba: saca a la bola de una cara plana de frente a la gravedad (arriba de las
+        // medallas) y de la bolsa sin salida que queda entre los hazards derechos, el divisor del carril y el
+        // techo del chute (23 px de ancho, abierta solo hacia arriba)
+        this.ball.setLinearVelocity(V(lado * TUNING.nudgeSpeed * 0.55, -TUNING.nudgeSpeed));
+        this.events.push({ kind: "nudge" });
+      }
+      if (y > this.mesa.alto + 20) {
+        this.stats.drains++;
+        if (this.bola >= this.bolasPorPartida) {
+          // se acabo la partida: la bola se queda en el carril hasta que empiece otra
+          this.gameOver = true;
+          this.events.push({ kind: "game_over", score: this.score });
+          this.resetBall();
+          this.inLane = false;
+        } else {
+          this.bola++;
+          this.events.push({ kind: "drain", bola: this.bola });
+          this.resetBall();
+        }
+      }
+    }
+  }
+
+  patear(cx, cy, normal, fuerza, ref, kind) {
+    const bp = this.ball.getPosition();
+    let nx;
+    let ny;
+    if (normal) [nx, ny] = normal;
+    else {
+      nx = bp.x * PX - cx;
+      ny = bp.y * PX - cy;
+      const d = Math.hypot(nx, ny) || 1;
+      nx /= d;
+      ny /= d;
+    }
+    const v = this.ball.getLinearVelocity();
+    const [vx, vy] = kickApply(v.x * PX, v.y * PX, nx, ny, fuerza);
+    this.ball.setLinearVelocity(V(vx, vy));
+    if (ref) ref.hit = 0.09;
+    this.stats[kind + "s"]++;
+    this.events.push({ kind, puntos: this.sumar(kind) });
+  }
+
+  // el slingshot solo patea si la bola le pega del lado de goma (el que mira al centro)
+  patearSling(s) {
+    const bp = this.ball.getPosition();
+    const [a] = s.borde;
+    const lado = (bp.x * PX - a[0]) * s.normal[0] + (bp.y * PX - a[1]) * s.normal[1];
+    if (lado > 0) this.patear(0, 0, s.normal, TUNING.slingKick, s, "sling");
+  }
+
+  // posicion de la bola para dibujar: x, y, z (altura) en px de fisica
+  ballPos() {
+    if (this.modo === "riel") {
+      const p = this.riel.ride.position();
+      return { x: p[0], y: p[1], z: p[2] };
+    }
+    if (this.modo === "lock" || this.modo === "kickout") return { x: this.parada.x, y: this.parada.y, z: this.parada.z ?? 0 };
+    const p = this.ball.getPosition();
+    return { x: p.x * PX, y: p.y * PX, z: 0 };
+  }
+}

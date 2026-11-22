@@ -1,0 +1,58 @@
+/* La mesa se dibuja a 288x512 y el canvas se amplia sin suavizar (pixel art). */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #181425;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#c {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 100vh;
+  width: calc(100vh * 288 / 512);
+  max-width: 100vw;
+  max-height: calc(100vw * 512 / 288);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#hud,
+#help {
+  position: absolute;
+  left: 8px;
+  color: #c0cbdc;
+  font: 12px monospace;
+  text-shadow: 1px 1px #181425;
+  pointer-events: none;
+}
+
+#hud {
+  top: 6px;
+}
+
+#help {
+  bottom: 6px;
+  opacity: 0.8;
+}
+
+/* marcador de matriz de puntos arriba de la mesa (lo acomoda juegoGemini.js) */
+#dmd {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+/* en la mesa de Gemini los cuadros por segundo van abajo a la derecha, para no tapar el marcador */
+#dmd ~ #hud {
+  top: auto;
+  left: auto;
+  right: 8px;
+  bottom: 6px;
+}
