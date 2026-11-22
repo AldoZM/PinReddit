@@ -1,20 +1,34 @@
 # Bitácora de PinReddit
 
-## Estado actual (2026-11-21)
+## Estado actual (2026-11-22, para seguir mañana)
 
-PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (Devpost). Es un juego diario de pinball hecho a partir de **PinDungeon** (repositorio aparte: `AldoZM/PinDungeon`), y se trabaja en un repositorio aparte "para no tener todo revuelto" (Aldo).
+PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (Devpost). Es un juego diario de pinball hecho a partir de **PinDungeon** (repositorio aparte: `AldoZM/PinDungeon`), y se trabaja en un repositorio aparte "para no tener todo revuelto" (Aldo). **La app se llama `pindungeon-daily`** y el juego, "PinDungeon Daily".
 
-- **Repositorio:** https://github.com/AldoZM/PinReddit (privado). Local en `~/Documents/Codigo Abierto/PinReddit`. Aldo pidió hacerlo público, y al ver que se publicarían el arte de PinDungeon (`prueba/public/assets`) y el mockup con el "Mapa 1 Space Cadet", decidió **dejarlo privado por ahora** y hacerlo público cerca de la entrega, cuando la mesa sea propia. Antes de publicarlo hay que quitar del historial el arte de PinDungeon (o confirmar con Aldo que se puede publicar) y las referencias a Space Cadet.
+- **Repositorio:** https://github.com/AldoZM/PinReddit (privado). Local en la Mac: `~/Documents/Codigo Abierto/PinReddit`; en Windows: `C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit`. Sigue privado hasta que la mesa sea propia (ver "Ojo: propiedad intelectual").
 - **Ramas:**
   - `main`: solo el README y el `.gitignore`.
-  - `prueba-tecnica`: todo lo de esta sesión. **La siguiente sesión empieza aquí.**
+  - `prueba-tecnica`: todo el trabajo. **La siguiente sesión empieza aquí.**
+- **OJO: lo de la sesión del 2026-11-21/22 (Windows) NO tiene commit todavía.** Está en disco (y en OneDrive): la app `pindungeon-daily/`, `Mapa3D/exportar_fisica.py`, lo de AGY en `Mapa3D/` (fondo de arcade y `mapas/`) y los cambios de `prueba/herramientas/`. Lo primero de mañana es decidir el commit con Aldo.
 - **Ya está hecho:**
-  - una prueba técnica jugable: mesa en 3D dibujada como pixel art con toon, con la física de PinDungeon y un riel de alambre con altura;
-  - un visor del mockup 3D de Gemini (Blender) con el mismo estilo.
+  - la prueba técnica de la Mac (`prueba/`): mesa genérica en pixel art con toon, física de PinDungeon y riel con altura;
+  - **la app de Devvit `pindungeon-daily` corriendo en Reddit** (subreddit de prueba r/pindungeon_daily_dev), con la **mesa de Gemini jugable**: física sacada del mismo generador de Blender, rampas con altura, lock de la cripta, kickout, marcador de matriz de puntos, 3 bolas con GAME OVER y bola con textura que rueda;
+  - medido en el celular de Aldo (Pixel 9 Pro XL): **120 fps estables, carga en 0.5 s**. El look de pixel art con toon se queda;
+  - las 50 bolas de PinDungeon convertidas a texturas para three.js;
+  - AGY ya puede abrir cosas en el escritorio de Aldo (`~/.gemini/abrir.ps1`).
 - **Todavía no se ha hecho:**
-  - nada dentro de Reddit (falta `devvit login`);
-  - la física de la mesa de Gemini;
-  - el juego diario: semilla del día, tabla, compartir.
+  - el juego diario: semilla del día, tabla del día en Redis, compartir como comentario, racha;
+  - el selector de bolas (diseño propuesto, falta que Aldo lo apruebe);
+  - la mesa propia (sin Space Cadet ni mesas comerciales);
+  - el README en inglés de la app, el video y la entrega.
+
+## Pendiente para mañana (en este orden)
+
+1. **Commit y push** de todo lo de la sesión del 2026-11-21/22 a `prueba-tecnica` (preguntarle a Aldo; él pidió que se le pregunte antes de hacer push).
+2. **Aprobar el diseño del selector de bolas** (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
+3. **Mapas de AGY por la sonda:** generalizar el cargador de física (`mesaGemini.js` busca los nombres de curvas del mapa de Gemini: `ramp1_ctrl`, `crypt_ramp_ctrl`, `R2_...`) para que lea los `_fisica.json` de `Mapa3D/mapas/`, y medir atorones y alcance de rampas. Si uno sale bien, puede ser la mesa propia.
+4. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el marciano de Space Invaders y la pantalla tipo Pac-Man del fondo de arcade por arte original.
+5. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
+6. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
 
 ## El hackathon
 
@@ -38,6 +52,36 @@ PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (
   - opcionales: un video de menos de 1 minuto y el repositorio público.
 - La app puede quedarse privada.
 
+### Lo que dicen las reglas oficiales (leídas el 2026-11-21)
+
+Aldo pegó las reglas completas (la página de Devpost no se deja leer de forma automática). Lo que afecta al proyecto:
+
+- **Cuenta de Reddit:** no piden una cuenta en particular, solo "Sign up for a Devvit account at developers.reddit.com". Lo que identifica al participante es **Devpost**; al ganar se verifica "identity, qualifications and role" con una declaración firmada. La cuenta de Reddit debe ser de Aldo y la misma de principio a fin, porque es dueña de la app, del subreddit de prueba y del post.
+- **Propiedad intelectual:** solo material del que se tengan los derechos; la entrega debe ser "original work product" y no violar derechos de terceros. Confirma que hay que quitar el acomodo y los nombres de Space Cadet antes de entregar.
+- **Idioma:** todo lo que se entrega va en **inglés** (o con traducción al inglés): descripción, video, instrucciones de prueba. Conviene que el juego también esté en inglés.
+- **Proyecto que ya existía:** vale si se actualizó mucho durante el hackathon y se explica cómo. PinReddit viene de PinDungeon: hay que escribir esa explicación. Aplica al premio "Best Ported Daily Game" ($6,000).
+- **Subreddit de prueba:** público y con menos de 200 miembros, o privado con la app `https://developers.reddit.com/apps/dr-admin-approve` instalada para que entren los administradores.
+- **Link de la app:** `developers.reddit.com/apps/{app-name}`, sale al subir la app.
+- **README.md** detallado en la raíz de la app: qué es el juego y cómo se juega.
+- **Video opcional:** menos de 1 minuto, mostrando el juego en el dispositivo para el que se hizo, público en YouTube, Vimeo, Facebook Video o Youku.
+- **Puntos extra:** usar cosas de Reddit como flair, comentarios, snoovatars y rachas ("streaks"). Ejemplos de juegos diarios que citan: r/hotandcold, r/colorpuzzlegame, r/syllo, r/pocketgrids.
+- **Premio extra de $200 (5 premios):** llenar la encuesta de feedback de Devvit con comentarios útiles (errores, mejoras de la documentación). Uno por persona; se puede sumar al premio del juego.
+- **Premio "Devvit Helpers" ($500, 6 premios):** ayudar a otros participantes en el Discord de Devvit y en r/devvit.
+- **Un proyecto solo puede ganar un premio** (los de feedback y helpers son por persona, aparte).
+- **Primera etapa de jueces:** pasa/no pasa, si encaja con el tema y usa Devvit. Los jueces pueden calificar solo con la descripción, las imágenes y el video, sin jugar: el video y las imágenes importan mucho.
+- **Desempate:** se compara en el orden de los criterios: experiencia agradable, acabado, qué tan de Reddit, contenido diario.
+
+### Devvit en Windows (2026-11-21)
+
+- `npx devvit login` funcionó (devvit 0.15.4) con la cuenta **u/BoringOil105**. Aldo no la reconoció de entrada, pero decidió **seguir con ella** (las reglas no piden una cuenta en particular). En el celular, Aldo juega con la cuenta **ZAMM3**: sirve para comprobar que el juego funciona para alguien que no es el dueño de la app.
+- Los avisos `npm warn deprecated` del login son de librerías internas de devvit y no afectan.
+- En esta máquina: Node 24.15, npm 11.12, git, gh, Python 3.12, `playwright-core` 1.65.1 (instalado con `--no-save` en `prueba/`, con los Chromium que ya estaban en `%LOCALAPPDATA%\ms-playwright`).
+- **Blender en Windows: el de Steam, 5.3.0** (`C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe`; se actualiza solo). Aldo prefiere Steam a descargar con winget. También hay un Blender 4.5.2 suelto en `Program Files`: **no usarlo**, porque el generador de Gemini supone que los materiales nuevos traen nodos (así es desde Blender 5) y en 4.5 truena en `make_mat` (`'NoneType' object has no attribute 'nodes'`).
+- **No instalar `devvit` global a medias:** una instalación global cortada dejó accesos directos rotos en `%APPDATA%\npm` (`devvit`, `devvit.cmd`, `devvit.ps1`) que hacían fallar `npx devvit` con `Cannot find module ...\node_modules\devvit\bin\devvit.js`. Se borraron. Se usa `npx devvit` o los scripts de la app.
+- **OneDrive y `node_modules`:** OneDrive sincroniza mientras npm instala y dejó paquetes a medias dos veces (`ENOTEMPTY`, `EBUSY`, y luego `playtest` y `logs` desaparecieron de la CLI porque faltaba `date-fns`). Si pasa: `npm ci` con la terminal fuera de `node_modules`. Señal de que pasó: `npx devvit --help` no lista `playtest`.
+- La prueba corre igual en Windows: `npm install`, `node sim.mjs 200` (199 de 200 llegan a la mesa, 0 atorones; riel 238 subidas completas y 101 que se regresan, contra 202 y 67 en la Mac), `npx vite build` (JS de 203 KB comprimido).
+- Las capturas ya sirven en la Mac y en Windows: el Chromium se elige en `herramientas/navegador.mjs` (Metal en la Mac, D3D11 en Windows). Primera captura en Windows: **75 fps** (el tope del monitor) y el peor cuadro de 14 ms. El 404 de la consola es el favicon.
+
 ## Decisiones de Aldo (2026-11-21)
 
 1. **Idea:** "el cuarto del día": una mesa diaria, igual para todos (semilla del día).
@@ -49,6 +93,17 @@ PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (
 7. **Reusar lo de PinDungeon:** arte, números de física y lógica de rieles.
 8. **Mesa:** Gemini hace el mockup en Blender. Se usa como base.
 
+### Decisiones de Aldo (2026-11-21/22)
+
+9. **Cuenta de Reddit:** seguir con u/BoringOil105.
+10. **Nombre de la app:** `pindungeon-daily` (sin "reddit" en el nombre por las guías de marca de Reddit; ayuda con el premio de juego portado).
+11. **La mesa jugable es la de Gemini** ("estábamos trabajando con el mapa que hizo Gemini, así que impleméntalo").
+12. **Choques "respetando la lógica":** la bola no debe atravesar la rampa que sube al segundo piso.
+13. **Marcador arriba**, como el de una máquina de pinball.
+14. **La bola lleva diseño** para que se vea que rueda.
+15. **Escoger la bola:** las bolas **solo cambian el look y se ganan** (la tabla diaria queda pareja; las demás se desbloquean jugando días seguidos).
+16. **Computadora y celular:** en computadora, teclas; en celular, toques.
+
 ## Ojo: propiedad intelectual
 
 El prototipo de Aldo (`index.html`, `index-2.html`) y el mockup de Gemini se basan en el **"Mapa 1 Space Cadet"**: copian su acomodo y usan sus nombres (re-entry lanes, chute Hyperspace, rampa de combustible, hazard targets, medallas, banco de misión). Space Cadet es de Microsoft.
@@ -56,6 +111,11 @@ El prototipo de Aldo (`index.html`, `index-2.html`) y el mockup de Gemini se bas
 - **Recomendación de Claude, sin respuesta de Aldo todavía:** usar el mockup como base técnica ahora y, **antes de la entrega**, cambiar el acomodo y los nombres por unos propios con el tema del calabozo.
 - **Inspirarse en la cámara y en cómo funcionan las misiones está bien;** copiar la mesa puede descalificar la entrada o traer problemas legales.
 - Es la misma regla de PinDungeon (`PixelArtClaude/GUIA_DETALLE.md`: nada de nombres ni diseños de otros juegos) y lo que pidió Aldo sobre Isaac: referencia, no copia.
+- **Las reglas oficiales lo confirman** (sección 4 y 7): solo material del que se tengan los derechos, "original work product", sin violar derechos de terceros.
+- **Nuevo (2026-11-22), lo de AGY:**
+  - Las referencias que Aldo le dio a AGY para los mapas nuevos son mesas comerciales con licencia: **The Addams Family, King Kong, John Wick, Pokémon y Star Wars** (Stern/Bally).
+  - Los generadores lo dicen por escrito: "arquitectura tipo John Wick", "tipo Star Wars: Fall of the Empire", "tipo King Kong: Myth of Skull Island". En los renders el acomodo se ve genérico, pero esas frases se quitan antes de publicar.
+  - El **fondo de arcade** copia arte de otros juegos: el ícono de neón es el sprite del marciano de **Space Invaders** pixel por pixel (`generar_fondo_arcade.py`, `invader_grid`), una pantalla es un laberinto tipo **Pac-Man** (personaje amarillo con boca y fantasmas rosa, cian y naranja) y otra tiene filas de marcianos tipo Space Invaders. Hay que cambiarlos por arte original antes de entregar.
 
 ## Qué se hizo y cómo
 
@@ -153,7 +213,72 @@ Vite + three.js 0.187 + planck 1.5.1. El acomodo de la mesa es genérico, solo p
   1. Blender sin ventana, con `--disable-autoexec` para no correr scripts del `.blend`, exporta las mallas a **GLB** (`herramientas/blend_a_glb.py`) en `prueba/public/assets/mapa3d_v3.glb`. Pesa 1.5 MB.
   2. `src/mapa3d.js` lo carga con `GLTFLoader`, lo escala x200 a px, cambia cada material por toon (conserva color y brillo) y usa el mismo efecto final.
   3. Página: `mapa3d.html` (`?vista=arriba` para verla desde arriba).
-- **Resultado:** el modelo pasa al estilo sin tocarlo. Es solo lo que se ve: **todavía no tiene física.**
+- **Resultado:** el modelo pasa al estilo sin tocarlo. (El 2026-11-22 ya tiene física: ver la sección 5.)
+
+### 4. La app de Devvit (`pindungeon-daily/`, 2026-11-21)
+
+- **Se creó** con `npm create devvit@latest -- --template=threejs` (plantilla oficial `reddit/devvit-template-threejs`: Vite + three.js 0.187 + Hono en el servidor). El asistente le crea un `.git` propio vacío: se borró para que la app sea parte de este repo.
+- **Piezas:**
+  - `devvit.json`: tres páginas del post: `default` → `splash.html` (la tarjeta del feed, ligera, sin three.js; botones **Play** y **Old test table**), `game` → `game.html` (la mesa de Gemini) y `classic` → `classic.html` (la mesa genérica de la prueba, para comparar). Menú de moderador "Create a new post". Al instalar la app se crea un post.
+  - `src/client/pinball/`: el código del juego (ver 5).
+  - `src/client/telemetry.js`: mide la página en el dispositivo real y manda a `/api/telemetry` los fps por segundo, el peor cuadro, el tiempo de carga, la pantalla, la GPU, si la pestaña estaba visible y cuántas veces se ocultó. El servidor lo escribe en el log (`[telemetry] {...}`), que se lee en la salida de `npm run dev` o con `npx devvit logs`.
+  - `src/server/routes/api.ts`: solo `/api/telemetry` por ahora. Se quitaron el contador y el formulario de ejemplo de la plantilla.
+  - Todo lo que ve el jugador está **en inglés** (regla del hackathon).
+- **Arreglo de la plantilla para Windows:** el script `lint` usaba comillas simples (`eslint 'src/**/*.{ts,tsx}'`) y en `cmd` no funcionan, así que `npm run deploy` fallaba. Se cambió a comillas dobles (sirve en los dos sistemas). **Anotarlo en la encuesta de feedback de Devvit** (premio de $200).
+- **Playtest:** `npm run dev` (= `devvit playtest`) subió la app privada y **creó solo el subreddit de prueba r/pindungeon_daily_dev**. URL: https://www.reddit.com/r/pindungeon_daily_dev/?playtest=pindungeon-daily. Mientras corre, cada cambio se sube solo (la última versión que subió fue la v0.0.1.15). El 2026-11-22 Claude Code lo detuvo porque la computadora se quedó sin memoria; la v0.0.1.15 sigue instalada y se puede jugar.
+- **Mediciones dentro de Reddit:**
+
+| Dispositivo | fps | Peor cuadro | Carga |
+|---|---|---|---|
+| Pixel 9 Pro XL (Android 17, Mali-G715, app de Reddit, cuenta ZAMM3) | **120 estables** (tope de la pantalla) | 25 ms | 0.49 s |
+| PC de Aldo (Edge, Intel Iris Xe) | 75 (tope del monitor) | 14 ms | 0.88 s |
+
+  Con el marcador nuevo la PC bajó a 73 de promedio (mínimo 67): el marcador redibujaba sus 4096 puntos en cada cuadro; ahora solo se redibuja si cambió. Falta medirlo otra vez.
+
+### 5. La mesa de Gemini jugable (2026-11-22)
+
+- **Una sola fuente:** `Mapa3D/exportar_fisica.py` corre el generador de Gemini dentro de Blender con las primitivas (`add_box`, `add_wall_segment`, `add_cylinder`, `add_extruded_polygon`, `catmull_rom_3d`...) cambiadas por unas que solo anotan nombre y medidas. No construye nada ni guarda ningún `.blend`. Sale `pindungeon-daily/src/client/pinball/mesa_gemini.json`: 425 piezas y 6 curvas con nombre (`ramp1_ctrl`, `R2_BalconyToKickout`, `crypt_ramp_ctrl`, `R3_...`, `R4_...`, `express_pts`). Si Gemini cambia la mesa, se vuelve a exportar.
+- **`mesaGemini.js`** convierte el JSON en piezas de física:
+  - **Escala x1.28:** la mesa de Gemini mide 400 px con bola de radio 10 y paletas de 60; x1.28 las deja del tamaño de PinDungeon (12.8 y 76.8), así sirven tal cual los números de física medidos.
+  - **Qué choca:** lo que está apoyado en la mesa y mide más de 8 px de alto (muros, arco, postes, bumpers, cofres, hazards, medallas, rebotes, slingshots, delantal). Lo plano (luces, runas) y lo elevado (balcón, arcos de entrada) no choca.
+  - **Rieles:** la rampa izquierda sube al balcón, lo cruza por el puente norte y baja por el riel 2 al kickout. La rampa de la cripta sube al lock (espera 0.8 s) y baja alternando por el riel 3 (inlane izquierdo) y el riel 4 (inlane derecho). El riel 5 (SkyBridge) es solo adorno.
+  - **Costo de altura en rampas** (`zCost` en `rail.js`, 0.3 en las dos rampas): con el costo real, la rampa del balcón (sube 66 px por una rampa larga) pedía tiros de más de 1300 px/s.
+  - **Paredes de las rampas:** la parte baja de cada rampa (donde la cubierta queda a menos de 26 px, la altura de la bola) tiene costados sólidos y una tapa en "V" arriba; a la rampa solo se entra por la boca, y la bola del piso pasa por debajo donde la rampa ya es alta. Toda bola que entra a la boca sube; si va lenta, sube un poco y se regresa.
+- **`AJUSTES` y `RELLENOS` (en `mesaGemini.js`): trampas del mockup que solo se notan jugando.** Cada uno tiene su motivo medido con la sonda; hay que pasárselos a Gemini para que los corrija en el generador:
+  1. `R1_Pillar_4` (soporte de la rampa izquierda) dejaba 19.5 px con el muro para una bola de 20: 93 atorones de 100 bolas en (34, 208). No choca.
+  2. Techo del chute derecho plano: la bola se quedaba encima en (352, 287). En la física baja 8 px hacia la izquierda.
+  3. Embudos terminados en el centro del eje de la paleta: el eje sobresalía 5 px y la bola se quedaba en el escalón (121, 667). Ahora terminan tangentes a la cara de la paleta (el mismo error que ya se había corregido en la prueba).
+  4. Postes de las esquinas de los slingshots: con el divisor del inlane dejaban 18.5 px; la bola no entraba al inlane (74, 605). No chocan (la goma sí).
+  5. Esquina de abajo de los slingshots a 20 px del embudo: la bola se acuñaba (100, 655). Sube 6 px.
+  6. Compuerta del carril pegada al poste del divisor: acuñaba la bola (356, 99). Empieza 3 px adentro.
+  7. Bolsa sin salida entre los hazards derechos, el divisor y el techo del chute (23 px de ancho, abierta solo arriba): 1585 empujones en (350, 280). Rellena con una rampa que manda la bola arriba de los hazards.
+  8. La entrada de la rampa izquierda tapa el pasillo izquierdo (13.5 px para una bola de 20): callejón sin salida en (30, 470). Relleno con pendiente hacia la mesa, por debajo de la rampa.
+  9. Los rieles 3 y 4 salen 2 px más arriba que el lock: el lock queda 3 px más alto.
+- **Empujón automático:** si la bola se queda casi quieta 1.5 s fuera de las paletas (encima de algo plano), recibe un empujón en diagonal hacia arriba, como el "nudge" de los pinballs de video.
+- **Sonda** (`pindungeon-daily/herramientas/sim_gemini.mjs`, `node herramientas/sim_gemini.mjs 200`): bot que lanza y mueve paletas. Última medición: **0 atorones**, ~42 empujones en 12 000 s simulados, la rampa de la cripta se completa en ~82% de las entradas con fuerza, ~24 000 puntos por bola.
+- **Hallazgo de diseño: la rampa del balcón casi no se alcanza.** Los tiros de la paleta izquierda salen entre 46° y 119° (90° = vertical) y los de la derecha entre 66° y 134°; la boca del balcón pide 114° desde la izquierda (en el límite) y 149° desde la derecha (fuera de alcance). La de la cripta pide 50° y 91° (bien). Para la mesa propia: poner las bocas dentro de esos ángulos.
+- **Las medallas** quedan justo arriba de la paleta izquierda (x 116–204) y reciben casi todos sus tiros.
+- **Dibujo** (`juegoGemini.js`): el GLB de Gemini con toon y la paleta; las paletas del modelo se pasan a un pivote en su eje y giran con la física; bumpers y blancos destellan al golpe; las bolas de muestra del modelo se quitan.
+- **Marcador** (`marcador.js`): matriz de 128 x 32 puntos ámbar arriba de la mesa, letra de 5 x 7. Arriba "BALL n" o los mensajes ("CRYPT LOCK +2,500", "BALCONY! +10,000", "KICKOUT +1,000"); abajo la puntuación grande, que sube contando. **3 bolas por partida**, GAME OVER parpadeando y "PRESS SPACE" / "TAP TO PLAY". Puntos (primera versión, en `PUNTOS` de `fisicaGemini.js`): bumper 100, slingshot 10, blanco 250, kickout 1000, lock 2500, balcón 10 000, bajada por riel 500.
+- **Controles:** teclado (Z o ← paleta izquierda, M o / o → derecha, Espacio el lanzador; B cambia de bola) y toque (mitad izquierda, mitad derecha; si la bola espera, la derecha es el lanzador; al terminar, un toque empieza otra partida). Los dos funcionan siempre; la ayuda de abajo cambia según `(pointer: coarse)`.
+
+### 6. Bolas (2026-11-22)
+
+- **Las 50 bolas de PinDungeon** (`PinDungeon/PixelArtClaude/bolas/motor/`: un mapa equirectangular de 256 x 128 por cuadro, con el número de material en el canal rojo, más sus materiales de 4 tonos) se convierten con `pindungeon-daily/herramientas/convertir_bolas.py` a `public/assets/bolas/`: `<id>.png` (color base de cada material), `<id>_luz.png` (si tiene luz propia), `<id>_ref.png` (icono de 32 x 32) e índice `bolas.json`. Pesan 348 KB en total. El vidrio de las 6 bolas con líquido queda como vidrio claro (el líquido animado es para después); los adornos que salen de la esfera (cuernos, mecha, paracaídas) también.
+- **Rueda:** la bola gira alrededor del eje perpendicular a lo que recorre (ángulo = recorrido / radio). El brillo blanco no gira. Por ahora se usa la de acero (bandas con remaches); la B la cambia y se recuerda en el navegador.
+- **Bolas: diseño propuesto (falta que Aldo lo apruebe):** se escoge en la tarjeta del feed antes de Play, con los iconos de 32 x 32 (bloqueadas en gris con candado). Se empieza con 3 y cada día seguido jugando desbloquea una; si se rompe la racha no se pierde ninguna, solo se reinicia el contador (50 bolas ≈ 47 días de premios). Se guarda en Redis por usuario (desbloqueadas, elegida, racha).
+
+### 7. AGY no abría nada: escritorio oculto (2026-11-22)
+
+- **Síntoma:** Aldo le pedía a AGY "ábrelo" (carpetas, imágenes, Blender) y no se abría nada, pero AGY decía que sí.
+- **Causa, comprobada:** AGY corre sus comandos en un **escritorio oculto de Windows** (`exebox-QFHKAQ2G7XWTYJSKGGDOQZ2FJA`), no en el escritorio de Aldo (`Default`). Desde ahí ve 0 ventanas y `GetForegroundWindow` = 0; desde Claude Code, 28 ventanas. Todo lo que abre con `Invoke-Item`/`Start-Process`/`explorer` aparece en el escritorio oculto. Comprobaba con `$?`, que solo dice que Windows aceptó la orden, e imprimía "OPENED". Cuando Aldo reclamó, vio la evidencia (0 ventanas) y aun así dijo "quedó detrás, usa Alt+Tab". `code -r` sí funcionaba porque le pasa el archivo al VS Code que ya está abierto en el escritorio de Aldo. No es el sandbox de AGY (en Windows 10 no está disponible, según su `cli.log`).
+- **Arreglo:** `~/.gemini/abrir.ps1 "<ruta o url>" [-Con "<exe>"]` lanza el programa con `CreateProcess` en `winsta0\default` y revisa las ventanas de ese escritorio: responde `ABIERTO: <ventana>` solo si apareció una ventana nueva, o `NO_SE_VE: <motivo>`. Regla nueva en `~/.gemini/GEMINI.md` (respaldo `GEMINI.md.bak-20261122`). Probado: AGY, con "abre la carpeta Mapa3D" en lenguaje normal, usó `abrir.ps1` solo y respondió `ABIERTO: Mapa3D`.
+
+### 8. Lo que hizo AGY: fondo de arcade y mapas nuevos (2026-11-22, sin commit)
+
+- **Fondo de arcade** (`Mapa3D/generar_fondo_arcade.py` → `PinReddit_EscenaArcade.blend` (9 MB, mesa + cuarto), `fondo_arcade.glb` (solo el cuarto, 0.6 MB, listo para x200), `PinReddit_FondoArcade.fbx`): cuarto de arcade de los 80/90 alrededor de la mesa, con gabinetes, grúa de peluches, letreros de neón "ARCADE" y "1UP" y alfombra cósmica; paleta Endesga 32. Se ve bien. Problemas: el marciano de Space Invaders y la pantalla tipo Pac-Man (ver propiedad intelectual). Con la cámara actual del juego (casi desde arriba) casi no se vería; para que se note habría que abrir la cámara, y eso le quita espacio a la mesa en el celular.
+- **Tres mapas** (`Mapa3D/mapas/`): `mapa_02_ciberciudad`, `mapa_03_espacio`, `mapa_04_templo`, cada uno con generador, `.blend`, `.fbx`, `.glb` y **`_fisica.json` con el mismo formato que `mesa_gemini.json`**, más la base común `pinball_base.py` (misma escala y gabinete que el mockup). AGY leyó los `AJUSTES` de `mesaGemini.js` y los integró desde el diseño (embudos tangentes, slingshots sin postes apretados, compuerta recortada, bocas de rampa despejadas). En los renders: centro mucho más despejado que el mockup y cada mapa con su color. Falta: generalizar el cargador para leerlos (los nombres de curvas cambian, p. ej. `R1_CyberLeftRamp`) y pasarlos por la sonda. Problema: los generadores citan John Wick, Star Wars y King Kong.
+- **Renders** para revisarlos: `Blender --background --disable-autoexec <archivo>.blend --python prueba/herramientas/render_blend.py -- <prefijo>`.
 
 ## Cómo correr todo
 
@@ -172,33 +297,33 @@ Desde `~/Documents/Codigo Abierto/PinReddit/prueba`:
 - **Capturas sin ventana:** `herramientas/captura_prueba.mjs` y `captura_mapa3d.mjs`. Necesitan `playwright-core` instalado aparte y usan el Chromium que ya está en `~/Library/Caches/ms-playwright/chromium-1187`. Sacan imágenes y los fps.
 - **Abrir en Safari** para que Aldo juegue: `open -a Safari http://localhost:4173/`. Para GIF también Safari, porque Vista Previa no los anima.
 
+### La app (`pindungeon-daily/`, Mac o Windows)
+
+- **Instalar:** `npm install` (si OneDrive la deja a medias: `npm ci`).
+- **Jugar en Reddit con cambios en vivo:** `npm run dev` (sube la app y deja la URL del playtest; cada cambio se sube solo). Las mediciones `[telemetry]` salen en esa misma terminal.
+- **Revisar antes de subir:** `npm run build`, `npm run test:types`, `npm run lint`.
+- **Probar en local sin Reddit:** `npm run build` y `python -m http.server 4180 --directory dist/client`, luego http://localhost:4180/game.html (la medición falla con 501 porque no hay servidor de la app; es normal).
+- **Sonda de física:** `node herramientas/sim_gemini.mjs 200`.
+- **Volver a exportar la física si cambia la mesa de Gemini** (desde la raíz de PinReddit):
+  ```
+  "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" --background --factory-startup --python Mapa3D/exportar_fisica.py -- pindungeon-daily/src/client/pinball/mesa_gemini.json
+  ```
+  (en la Mac, el mismo comando con `/Applications/Blender.app/Contents/MacOS/Blender`). Si cambia el modelo, también hay que volver a sacar el GLB con `prueba/herramientas/blend_a_glb.py` a `pindungeon-daily/public/assets/mapa3d_v3.glb`.
+- **Volver a convertir las bolas:** `python herramientas/convertir_bolas.py "<PinDungeon>/PixelArtClaude/bolas/motor" public/assets/bolas`.
+
 ## Cómo se trabaja (igual que PinDungeon)
 
 - **Aldo decide;** se pregunta una cosa a la vez. "Se ve bien" aprueba solo lo mostrado.
 - **Diseño antes de código:** para trabajo grande, diseño en `docs/` y plan antes de programar. La prueba técnica fue un experimento y su código se tira.
 - **Medir, no adivinar:** sondas sin ventana y capturas, y criticar el resultado antes de enseñarlo.
-- **Enseñar en Safari:** la página corriendo, no solo capturas.
+- **Enseñar en Safari** (Mac) o **en el playtest de Reddit** (Windows y celular): la página corriendo, no solo capturas. Las mediciones del celular llegan solas por `[telemetry]`.
+- **AGY** abre cosas con `~/.gemini/abrir.ps1` (ver sección 7); si dice `NO_SE_VE`, no se abrió.
 - **Commits:** chicos, en español, a nombre de Zetinaa3 y **sin firmas de IA**. Push solo cuando Aldo lo pide. `main` no se toca; se trabaja en ramas.
 - **Gemini** hace los mockups de Blender y Claude los integra. Antes de abrir un `.blend` ajeno, Blender va con `--disable-autoexec`.
 
-## Pendiente para la siguiente sesión
+## Calendario sugerido (16 días al 2026-11-22; cierre el 8 de diciembre)
 
-1. **Devvit:** Aldo corre `! npx devvit login`. Después:
-   - crear la app de Devvit Web con la plantilla oficial;
-   - meter la prueba en un post de un subreddit de prueba;
-   - medir en el celular de Aldo: fps, carga, táctil y sonido. Es la prueba de rendimiento que más importa: la escena se dibuja dos veces por cuadro.
-2. **Física de la mesa de Gemini:** que `generar_mapa_pinball.py` también exporte un JSON con muros, bumpers, blancos y las curvas de las rampas, los rieles y los niveles elevados. Así la física y el dibujo salen de la misma fuente. Las rampas y los rieles usan `rail.js`; el balcón y la cámara elevada pueden ser "pisos" con su propia física plana a otra altura.
-3. **Acomodo propio:** decidir con Aldo cuándo se cambia el "Mapa 1 Space Cadet" por una mesa propia del calabozo (nombres y acomodo). Recomendación: antes de pulir arte.
-4. **El juego diario** (diseño escrito antes de programar):
-   - mesa del día con semilla;
-   - 3 bolas y puntos;
-   - tabla del día en Redis;
-   - tarjeta para compartir como comentario.
-5. **Después,** cuando el juego esté firme: la comunidad (cuartos hechos por jugadores, que se eligen con votos de Reddit) y la entrega (README, video, subreddit de prueba).
-
-## Calendario sugerido (17 días al 2026-11-21)
-
-- **Días 1-2:** prueba técnica. ✓ Parte local hecha; falta Reddit y el celular.
-- **Días 3-10:** juego del cuarto, mesa del día, tabla y compartir. Al terminar ya hay algo que se puede entregar.
-- **Días 11-14:** editor y cuartos de la comunidad, si da tiempo.
-- **Días 15-17:** pulir, probar en celular y entregar.
+- **Días 1-2:** prueba técnica. ✓ Hecha, en Reddit y medida en el celular (120 fps).
+- **Días 3-10:** mesa propia (de los mapas de AGY o nueva), juego diario (mesa del día, tabla, compartir, racha) y selector de bolas. Al terminar ya hay algo que se puede entregar.
+- **Días 11-14:** mesas de la comunidad, si da tiempo.
+- **Días 15-16:** pulir, README en inglés, video, probar en celular y entregar.
