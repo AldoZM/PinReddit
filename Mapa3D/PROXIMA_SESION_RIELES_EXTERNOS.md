@@ -1,7 +1,13 @@
-# Plan para la Siguiente Sesión: Rieles Exteriores y Despeje del Centro
+# Plan de Referencia: Rieles Exteriores y Despeje del Centro
 
 **Proyecto:** PinReddit (`Mapa3D`)  
 **Fecha de registro:** 21 de noviembre de 2026  
+**Última actualización:** 22 de noviembre de 2026  
+**Estado:** Parcialmente sustituido por los nuevos mapas originales en `Mapa3D/mapas/` (ya nacieron con centro despejado y rieles perimetrales); se conserva este plan para evolucionar `v3` o explorar voladizos exteriores en mapas futuros.
+
+> **Nota de integración con `fondo_arcade.glb` (22 nov 2026):**
+> En la Sesión 2 se construyó la sala arcade 3D alrededor del gabinete estándar (`X: -1.03..+1.12 m`) con máquinas vecinas en `X ≈ -1.60 m` (pinball izquierdo) y `X ≈ +1.80 m` (gabinete CRT derecho). Si en el futuro se agregan rieles en voladizo fuera del gabinete (`x < -10` o `x > 425`), conviene limitar el saliente a `~40 px` (`0.20 m`) o abrir un poco la separación de las máquinas vecinas en `generar_fondo_arcade.py`.
+
 **Objetivo principal:** Evitar que el centro de la mesa se vea sobrecargado/amontonado sacando el recorrido de los rieles (*wireforms* / *habitrails*) y parte de los segundos niveles **por fuera del perímetro del tablero** (en voladizo / arquitectura externa), aprovechando que es un entorno 3D digital.
 
 ---
