@@ -8,7 +8,7 @@ PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (
 - **Ramas:**
   - `main`: solo el README y el `.gitignore`.
   - `prueba-tecnica`: todo el trabajo. **La siguiente sesión empieza aquí.**
-- **OJO: lo de la sesión del 2026-11-21/22 (Windows) NO tiene commit todavía.** Está en disco (y en OneDrive): la app `pindungeon-daily/`, `Mapa3D/exportar_fisica.py`, lo de AGY en `Mapa3D/` (fondo de arcade y `mapas/`) y los cambios de `prueba/herramientas/`. Lo primero de mañana es decidir el commit con Aldo.
+- **Lo de la sesión del 2026-11-21/22 (Windows) ya tiene commit y push** en `prueba-tecnica` (5 commits, del `bd4b1b4` al `f88e01c`): la app `pindungeon-daily/`, `Mapa3D/exportar_fisica.py`, lo de AGY en `Mapa3D/` (fondo de arcade y `mapas/`), los cambios de `prueba/herramientas/` y las bitácoras.
 - **Ya está hecho:**
   - la prueba técnica de la Mac (`prueba/`): mesa genérica en pixel art con toon, física de PinDungeon y riel con altura;
   - **la app de Devvit `pindungeon-daily` corriendo en Reddit** (subreddit de prueba r/pindungeon_daily_dev), con la **mesa de Gemini jugable**: física sacada del mismo generador de Blender, rampas con altura, lock de la cripta, kickout, marcador de matriz de puntos, 3 bolas con GAME OVER y bola con textura que rueda;
@@ -23,12 +23,11 @@ PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (
 
 ## Pendiente para mañana (en este orden)
 
-1. **Commit y push** de todo lo de la sesión del 2026-11-21/22 a `prueba-tecnica` (preguntarle a Aldo; él pidió que se le pregunte antes de hacer push).
-2. **Aprobar el diseño del selector de bolas** (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
-3. **Mapas de AGY por la sonda:** generalizar el cargador de física (`mesaGemini.js` busca los nombres de curvas del mapa de Gemini: `ramp1_ctrl`, `crypt_ramp_ctrl`, `R2_...`) para que lea los `_fisica.json` de `Mapa3D/mapas/`, y medir atorones y alcance de rampas. Si uno sale bien, puede ser la mesa propia.
-4. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el marciano de Space Invaders y la pantalla tipo Pac-Man del fondo de arcade por arte original.
-5. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
-6. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
+1. **Aprobar el diseño del selector de bolas** (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
+2. **Mapas de AGY por la sonda:** generalizar el cargador de física (`mesaGemini.js` busca los nombres de curvas del mapa de Gemini: `ramp1_ctrl`, `crypt_ramp_ctrl`, `R2_...`) para que lea los `_fisica.json` de `Mapa3D/mapas/`, y medir atorones y alcance de rampas. Si uno sale bien, puede ser la mesa propia.
+3. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el marciano de Space Invaders y la pantalla tipo Pac-Man del fondo de arcade por arte original.
+4. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
+5. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
 
 ## El hackathon
 
@@ -274,7 +273,7 @@ Vite + three.js 0.187 + planck 1.5.1. El acomodo de la mesa es genérico, solo p
 - **Causa, comprobada:** AGY corre sus comandos en un **escritorio oculto de Windows** (`exebox-QFHKAQ2G7XWTYJSKGGDOQZ2FJA`), no en el escritorio de Aldo (`Default`). Desde ahí ve 0 ventanas y `GetForegroundWindow` = 0; desde Claude Code, 28 ventanas. Todo lo que abre con `Invoke-Item`/`Start-Process`/`explorer` aparece en el escritorio oculto. Comprobaba con `$?`, que solo dice que Windows aceptó la orden, e imprimía "OPENED". Cuando Aldo reclamó, vio la evidencia (0 ventanas) y aun así dijo "quedó detrás, usa Alt+Tab". `code -r` sí funcionaba porque le pasa el archivo al VS Code que ya está abierto en el escritorio de Aldo. No es el sandbox de AGY (en Windows 10 no está disponible, según su `cli.log`).
 - **Arreglo:** `~/.gemini/abrir.ps1 "<ruta o url>" [-Con "<exe>"]` lanza el programa con `CreateProcess` en `winsta0\default` y revisa las ventanas de ese escritorio: responde `ABIERTO: <ventana>` solo si apareció una ventana nueva, o `NO_SE_VE: <motivo>`. Regla nueva en `~/.gemini/GEMINI.md` (respaldo `GEMINI.md.bak-20261122`). Probado: AGY, con "abre la carpeta Mapa3D" en lenguaje normal, usó `abrir.ps1` solo y respondió `ABIERTO: Mapa3D`.
 
-### 8. Lo que hizo AGY: fondo de arcade y mapas nuevos (2026-11-22, sin commit)
+### 8. Lo que hizo AGY: fondo de arcade y mapas nuevos (2026-11-22)
 
 - **Fondo de arcade** (`Mapa3D/generar_fondo_arcade.py` → `PinReddit_EscenaArcade.blend` (9 MB, mesa + cuarto), `fondo_arcade.glb` (solo el cuarto, 0.6 MB, listo para x200), `PinReddit_FondoArcade.fbx`): cuarto de arcade de los 80/90 alrededor de la mesa, con gabinetes, grúa de peluches, letreros de neón "ARCADE" y "1UP" y alfombra cósmica; paleta Endesga 32. Se ve bien. Problemas: el marciano de Space Invaders y la pantalla tipo Pac-Man (ver propiedad intelectual). Con la cámara actual del juego (casi desde arriba) casi no se vería; para que se note habría que abrir la cámara, y eso le quita espacio a la mesa en el celular.
 - **Tres mapas** (`Mapa3D/mapas/`): `mapa_02_ciberciudad`, `mapa_03_espacio`, `mapa_04_templo`, cada uno con generador, `.blend`, `.fbx`, `.glb` y **`_fisica.json` con el mismo formato que `mesa_gemini.json`**, más la base común `pinball_base.py` (misma escala y gabinete que el mockup). AGY leyó los `AJUSTES` de `mesaGemini.js` y los integró desde el diseño (embudos tangentes, slingshots sin postes apretados, compuerta recortada, bocas de rampa despejadas). En los renders: centro mucho más despejado que el mockup y cada mapa con su color. Falta: generalizar el cargador para leerlos (los nombres de curvas cambian, p. ej. `R1_CyberLeftRamp`) y pasarlos por la sonda. Problema: los generadores citan John Wick, Star Wars y King Kong.
