@@ -6,12 +6,13 @@ Este documento explica paso a paso cómo se construyó el flujo de trabajo proce
 
 ## 1. Requisitos del entorno
 
-Los scripts nuevos (`generar_fondo_arcade.py` y `mapas/*.py`) son compatibles tanto con **Windows (Blender 4.5 LTS)** como con **macOS (Blender 5.x)** mediante `ensure_nodes()` y detección automática de `BLENDER_EEVEE_NEXT` / `BLENDER_EEVEE`.
+Los scripts nuevos (`generar_fondo_arcade.py` y `mapas/*.py`) son compatibles tanto con **Blender 5.3.0 (Steam en Windows 10)** como con **Blender 5.2+ en macOS** y **4.5 LTS** mediante `ensure_nodes()` y detección automática de `BLENDER_EEVEE_NEXT` / `BLENDER_EEVEE`.
 
-- **Windows 11:** Blender `4.5.2 LTS` en `C:\Program Files\Blender Foundation\Blender 4.5\blender.exe` (o instalación de Steam si aplica):
+- **Windows 10 (recomendado — Blender de Steam `5.3.0`):**
   ```powershell
-  & "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe" --version
+  & "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" --version
   ```
+  *(Evitar la instalación suelta `4.5.2` de `Program Files` para `generar_mapa_pinball.py`, que asume nodos activos por defecto desde Blender 5.)*
 - **macOS:** Blender `5.2.2 LTS` en `/Applications/Blender.app/Contents/MacOS/Blender` (usar siempre el binario directo dentro del `.app`, no el symlink `~/.local/bin/blender`, para evitar errores del Python embebido):
   ```bash
   /Applications/Blender.app/Contents/MacOS/Blender --version
@@ -35,7 +36,9 @@ Ubicación (Windows): `C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddi
 | `mapas/generar_mapa_02_ciberciudad.py` | Mapa 02 — **Ciber-Ciudad Neón** (abanico 5 tiros + rampa U central + skyline neón). Genera `.blend`, `.glb`, `.fbx` y `_fisica.json`. |
 | `mapas/generar_mapa_03_espacio.py` | Mapa 03 — **Estación Espacial Retro** (doble wireform exterior + esfera orbital + espiral izq + rampa der). Genera `.blend`, `.glb`, `.fbx` y `_fisica.json`. |
 | `mapas/generar_mapa_04_templo.py` | Mapa 04 — **Templo Jungla** (Gólem arriba-der + puente colgante + corkscrew + riel diagonal). Genera `.blend`, `.glb`, `.fbx` y `_fisica.json`. |
-| `mapas/pack_3_mapas_comparativa.blend` | Escena de Blender con los 3 mapas temáticos nuevos lado a lado listos en `Material Preview`. |
+| `mapas/generar_mapa_05_nocturna.py` | Mapa 05 — **Metrópolis Nocturna** (skyline Art-Deco neón, torre hotel con elevador panorámico y salida por la azotea, auto elevadizo con túnel secreto, drop targets retráctiles, caja de armas articulada, medallón cañón giratorio y poste central retráctil). Genera `.fbx` (`3.15 MB`, `1078` mallas), `.blend`, `.glb` y `_fisica.json` con `12` curvas y `10` `zonas_interactivas`. |
+| `mapas/MAPA_05_NOCTURNA_MECANICAS.md` | Especificación técnica completa de física, conversión de coordenadas, diagrama de flujo y las 10 zonas interactivas de `mapa_05_nocturna`. |
+| `mapas/pack_3_mapas_comparativa.blend` | Escena de Blender con los mapas 02–04 lado a lado listos en `Material Preview`. |
 | `BITACORA.md` | Registro cronológico de sesiones, iteraciones y hallazgos técnicos. |
 | `PROXIMA_SESION_RIELES_EXTERNOS.md` | Plan de referencia sobre rieles exteriores en voladizo y relación con `fondo_arcade.glb`. |
 | `GUIA_PASOS_IMPLEMENTACION.md` | Esta guía técnica paso a paso. |
@@ -117,9 +120,9 @@ Como `GLTFLoader` en Three.js no lee nodos procedurales de Blender (Noise/Checke
 
 ---
 
-## 3C. Qué se hizo y cómo se construyeron los 3 Mapas Temáticos (`Mapa3D/mapas/`)
+## 3C. Qué se hizo y cómo se construyeron los Mapas Temáticos (`Mapa3D/mapas/`)
 
-A partir de las referencias reales analizadas (layout radial tipo John Wick, doble riel perimetral simétrico tipo Star Wars y monumento de esquina + riel diagonal tipo King Kong), se creó una arquitectura modular 100% original para rotar mesas diarias sin repetir código ni introducir atorones de física.
+A partir de arquetipos de mesas modernas (abanico radial con rieles apilados, doble riel perimetral simétrico y monumento de esquina + riel diagonal), se creó una arquitectura modular para construir y rotar mesas sin repetir código ni introducir atorones de física.
 
 ### Paso 1: Núcleo compartido y grabador de física (`mapas/pinball_base.py`)
 - Se encapsuló la clase `MapBuilder` que unifica construcción 3D en `bmesh` + registro automático de física: cada primitiva (`add_box`, `add_wall_segment`, `add_polyline_wall`, `add_extruded_polygon`, `add_cylinder`, `add_cone_frustum`, `build_elevated_ramp`, `build_wireform_habitrail`, `build_pop_bumper`, `build_target_box`, `add_mechanical_spinner`) crea la malla en Blender y, cuando `physics=True`, registra su geometría exacta en `self.piezas` o `self.curvas` en el mismo esquema JSON que produce `exportar_fisica.py`.
@@ -151,29 +154,40 @@ A partir de las referencias reales analizadas (layout radial tipo John Wick, dob
 
 ---
 
+## 3D. Mapa 05 — Metrópolis Nocturna (`generar_mapa_05_nocturna.py`) y Contrato de Interacción
+
+Construido en Blender `5.3.0` con **`.fbx` como formato prioritario** (`mapa_05_nocturna.fbx`, `3.15 MB`, `1078` mallas, `49` materiales, reimportación limpia verificada) manteniendo el mismo gabinete `400 × 760 px` (`S = 0.005 m`) y exportación simultánea a `.blend`, `.glb` y `mapa_05_nocturna_fisica.json`.
+
+- **Contrato `zonas_interactivas` (`mapa_05_nocturna_fisica.json`):** extiende el esquema JSON sin romper compatibilidad con `exportar_fisica.py`, declarando `12` curvas 3D y `10` zonas interactivas (triggers, estados, desplazamientos y prefijos exactos de mallas animables en el `.fbx`).
+- **Mecanismos 3D integrados:** entrada abierta al edificio Hotel → elevador panorámico de cristal → salida por la azotea al riel aéreo dorado (`R5_HotelElevator_ToRoofExit`); túnel subterráneo carmesí VUK → erupción por aro rojo superior (`R6_SubwayVUK_ToRedChute`); auto deportivo elevadizo sobre 4 columnas hidráulicas revelando rampa subterránea secreta (`R7_CarUnderground_ToGarage`); drop targets retráctiles en `Hazard_L1..4` y `Hazard_R1..3` con tapa articulada de bóveda (`R8_CrateVault_LockKickout`); medallón izquierdo como cañón giratorio con mira láser (`R9_LeftMedallion_CannonFeed`); poste central retráctil en `SHOOT AGAIN`; disco espiral giratorio; brazo desviador en manifold y kickback izquierdo.
+- **Validación:** sonda `planck.js` de `200` lanzamientos (`9,794 s` simulados) con **`0` atorones**, `199/200` llegadas, `HotelRoof` `36/36`, `SubwayVUK` `61/61` y las 3 rampas pasivas activas; además de validación visual en `PALETTE_SHADER` Endesga 32 (Three.js).
+- **Documentación dedicada:** todo el detalle de física, coordenadas, estados y animaciones está en [`mapas/MAPA_05_NOCTURNA_MECANICAS.md`](./mapas/MAPA_05_NOCTURNA_MECANICAS.md).
+
+---
+
 ## 4. Cómo editar y regenerar mapas y fondo arcade
 
 ### A. Regenerar el mapa v3 original
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe" --background `
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" --background `
   --python "C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Mapa3D\generar_mapa_pinball.py"
 ```
-*(Nota: `generar_mapa_pinball.py` original fue escrito para Blender 5.2; si se corre en 4.5 verificar `use_nodes = True` en `make_mat` y `setup_studio_and_camera`.)*
 
 ### B. Regenerar el fondo 3D de la sala arcade (`PinReddit_EscenaArcade.blend` + `fondo_arcade.glb`)
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe" --background --factory-startup `
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" --background --factory-startup `
   --python "C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Mapa3D\generar_fondo_arcade.py"
 ```
-- **Reglas clave del fondo arcade:** las texturas pixel art se guardan a PNG temporal antes de `img.pack()` para evitar buffers negros en Blender 4.5; los quads abiertos (`add_quad_uv`) preservan normales CCW (`recalc_normals=False`) para no ser descartados por `THREE.FrontSide`; al exportar el `.glb` se fusionan las piezas por material (`44` draw calls) y se limpia `Emission Color` en materiales con textura para compatibilidad directa con `juegoGemini.js`.
+- **Reglas clave del fondo arcade:** las texturas pixel art se guardan a PNG temporal antes de `img.pack()` para evitar buffers negros; los quads abiertos (`add_quad_uv`) preservan normales CCW (`recalc_normals=False`) para no ser descartados por `THREE.FrontSide`; al exportar el `.glb` se fusionan las piezas por material (`44` draw calls) y se limpia `Emission Color` en materiales con textura para compatibilidad directa con `juegoGemini.js`.
 
 ### C. Regenerar o crear nuevos mapas temáticos (`Mapa3D/mapas/`)
-Cada script en `Mapa3D/mapas/` importa [pinball_base.py](file:///C:/Users/aldo-/OneDrive/Documentos/CodigoAbierto/PinReddit/Mapa3D/mapas/pinball_base.py) y exporta de golpe `.blend`, `.glb`, `.fbx` y `_fisica.json`:
+Cada script en `Mapa3D/mapas/` importa [pinball_base.py](file:///C:/Users/aldo-/OneDrive/Documentos/CodigoAbierto/PinReddit/Mapa3D/mapas/pinball_base.py) y exporta de golpe `.fbx`, `.blend`, `.glb` y `_fisica.json`:
 ```powershell
-$blender = "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe"
+$blender = "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 & $blender --background --factory-startup --python "C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Mapa3D\mapas\generar_mapa_02_ciberciudad.py"
 & $blender --background --factory-startup --python "C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Mapa3D\mapas\generar_mapa_03_espacio.py"
 & $blender --background --factory-startup --python "C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Mapa3D\mapas\generar_mapa_04_templo.py"
+& $blender --background --factory-startup --python "C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Mapa3D\mapas\generar_mapa_05_nocturna.py"
 ```
 - **Tolerancias físicas obligatorias en mapas nuevos** (diámetro de bola `20 px`):
   - Nunca dejar huecos entre `18` y `25 px` entre muros, postes o pilares; paso libre mínimo `>= 28 px`.
@@ -185,13 +199,12 @@ $blender = "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe"
 
 ## 5. Integración con Three.js / PinReddit (`pindungeon-daily`)
 
-Ya está resuelta la exportación directa a **`.glb` + `_fisica.json`** y la validación visual bajo el shader pixel art **Endesga 32** (`288 × 512`):
+`mapa_05_nocturna` ya está integrado como mesa por defecto en `pindungeon-daily` (`mesaNocturna.js`, `mesa_nocturna.json`, `public/assets/mapa_05_nocturna.glb`), manteniendo compatibilidad 1:1 de origen `(0, 0, 0)` y escala (`1 px = 0.005 m` → `root.scale.setScalar(200)`) con `fondo_arcade.glb`:
 
-1. **Cargar un mapa + fondo arcade juntos:** ambos usan exactamente el mismo origen `(0, 0, 0)` y escala (`1 px = 0.005 m` → `root.scale.setScalar(200)` en Three.js). En `fondo_arcade.glb` usar `castShadow = false`, `receiveShadow = true` y `NearestFilter` en `m.map`.
-2. **Cámara para mostrar la sala arcade:** la cámara cerrada actual de `juegoGemini.js` (`fov 29.5`, `(0, 980, 860)` → `(0, 0, 30)`) recorta al ras de la mesa. Para encuadrar el tablero completo abajo y la sala arcade + letrero `ARCADE` arriba:
-   ```js
-   const cam = new THREE.PerspectiveCamera(41, LW / LH, 1, 5000);
-   cam.position.set(9, 610, 1110);
-   cam.lookAt(9, 124, -310);
-   ```
-3. **Siguiente paso en `pindungeon-daily`:** copiar los `.glb` y `*_fisica.json` elegidos a `pindungeon-daily`, ejecutar `herramientas/sim_gemini.mjs` sobre cada mapa nuevo para validar 0 atorones en simulación, y conectar el selector de mapa diario por semilla.
+1. **Actualizar el mapa 05 en la app tras editar `generar_mapa_05_nocturna.py`:** copiar `Mapa3D/mapas/mapa_05_nocturna_fisica.json` → `pindungeon-daily/src/client/pinball/mesa_nocturna.json` y `Mapa3D/mapas/mapa_05_nocturna.glb` → `pindungeon-daily/public/assets/mapa_05_nocturna.glb`.
+2. **Rendimiento automático:** `juegoGemini.js` ejecuta `juntarFijas()` al cargar, fusionando mallas estáticas por material (`985 → 44` en `mapa_05_nocturna`) y dejando separadas paletas, blancos que destellan y `mallas_animables` de `zonas_interactivas` (`75 fps` en PC).
+3. **Validar cambios de geometría antes de subir:** correr desde `pindungeon-daily/`:
+   - `node herramientas/sim_gemini.mjs 200 nocturna` (atorones, empujones y alcance de rampas/portales);
+   - `node herramientas/sonda_lanzador.mjs nocturna` (trayectoria según fuerza del lanzador);
+   - `npm run build`, `npm run test:types`, `npm run lint` y `npm run build:itch` (paquete web independiente).
+4. **Cámara para mostrar la sala arcade (`fondo_arcade.glb`):** la cámara actual de juego (`fov 29.5`, `(0, 980, 860)` → `(0, 0, 30)`) encuadra pegada a la mesa; si se integra el cuarto arcade usar `fov = 41`, `cam.position.set(9, 610, 1110)`, `cam.lookAt(9, 124, -310)`, `castShadow = false`, `receiveShadow = true` y `NearestFilter` en `m.map`.

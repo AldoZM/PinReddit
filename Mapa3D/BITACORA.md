@@ -124,6 +124,70 @@ Se encontraron con la sonda de física (`pindungeon-daily/herramientas/sim_gemin
 Medido con la física de PinDungeon: los tiros de la paleta izquierda salen entre **46° y 119°** (90° = vertical, más de 90° = hacia la izquierda) y los de la derecha entre **66° y 134°**, a 500–1050 px/s. La boca de la rampa del balcón del v3 pide 114° desde la izquierda y 149° desde la derecha: casi nunca se alcanza. Las bocas deben quedar dentro de esos ángulos, medidos desde el eje de la paleta.
 
 ### Orden sugerido
-1. Generalizar el cargador de física de `pindungeon-daily` (hoy busca los nombres de curvas del v3: `ramp1_ctrl`, `crypt_ramp_ctrl`, `R2_...`) y pasar los mapas 02–04 por la sonda.
-2. Corregir la propiedad intelectual (arriba).
+1. Generalizar el cargador de física de `pindungeon-daily` (hoy busca los nombres de curvas del v3: `ramp1_ctrl`, `crypt_ramp_ctrl`, `R2_...`) y pasar los mapas 02–05 por la sonda.
+2. Corregir la propiedad intelectual (arriba) antes de la entrega final a Devpost.
 3. Decidir con Aldo cuál mapa es la mesa propia y si el fondo de arcade se usa (con la cámara del juego casi no se ve; abrirla le quita espacio a la mesa en el celular).
+
+---
+
+## Sesión 3 — 22 de noviembre de 2026 (Mapa 05: Metrópolis Nocturna, Zonas Interactivas y flujo `.fbx`)
+
+### Contexto y decisiones de Aldo
+- **Entorno verificado:** Windows 10, **Blender `5.3.0` de Steam** (`C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe`).
+- **Formato principal:** Aldo indicó trabajar con archivos **`.fbx`** como entregable prioritario (manteniendo `.blend`, `.glb` y `_fisica.json` sincronizados desde el mismo script).
+- **Objetivo:** construir un mapa 3D replicando con alta fidelidad la fotografía de referencia entregada en el portapapeles (sin rostros ni textos con copyright), afinar a detalle la zona superior, integrar zonas interactivas donde la bola interactúe físicamente con edificios y mecanismos del entorno, y documentar toda la física e interacción en un `.md` técnico.
+
+### Qué se hizo (`Mapa3D/mapas/generar_mapa_05_nocturna.py`)
+1. **Iteración 1–2 — Replicación 1:1 del layout y calibración Endesga 32:**
+   - Se rectificó la fotografía de referencia a una grilla calibrada `400 × 760 px` compatible 1:1 con `pinball_base.py` y `fondo_arcade.glb` (bounds exactos `(-1.067, -2.287, -0.2)` → `(1.158, 2.08, 0.67)`).
+   - Se centró el tablero jugable en `CX_PLAY = 191.0` (`Wall_Left = 20`, `LaunchLane_Divider = 362`) con inlanes/outlanes simétricos (`>= 27 px` y `>= 32 px`), embudos tangentes exactos a flippers en `(119, 666)` y `(263, 666)` y delantal esculpido con doble borde neón rosa/blanco, katanas cruzadas, escáner, moneda y botón verde en la *lockdown bar*.
+   - **Hallazgo de shader (`PALETTE_SHADER` Endesga 32 + EEVEE AgX):** materiales con `Base Color` brillante + `Emission Strength > 1.3` desaturaban a pastel en AgX y cuantizaban rojos/verdes a café/beige en Three.js al sumarse `diffuse + emissive`. Resuelto con base oscura saturada (`crimson`/`darkgreen`/`purple`) + emisión pura moderada (`0.85–0.95`) y metales `metallic = 0.48–0.62` para conservar plata brillante tanto en EEVEE como en `MeshToonMaterial`.
+2. **Iteración 3 — Refinamiento intensivo de la zona superior (`y = 0..320`):**
+   - Skyline Art-Deco denso con 12 torres angostas atrás y bloques angulados/escalonados rellenando ambas esquinas superiores con contornos neón verde y cero *clipping* sobre la rampa en U.
+   - Galería superior izquierda con 3 aros rojos inclinados (`34°`), chute metálico oscuro y puente diagonal azul/rosa sobre el disco espiral rojo de 6 anillos; banco inclinado de 4 blancos sobre plataforma carmesí + riel azul eléctrico con LEDs.
+   - Rampa metálica central en U asimétrica rodeando la torre hotel; torre hotel con fachada curva blanca escalonada en 3 niveles + azotea mansard cobre/esmeralda con 4 linternas ámbar + toldo piramidal y columna dorada de 6 monedas; pista curva superior derecha multicarril esmeralda/cromo y manifold de acero con 5 dedos cromados.
+3. **Iteración 4 — 10 Zonas Interactivas + Documentación Técnica (`MAPA_05_NOCTURNA_MECANICAS.md`):**
+   - **Edificio Hotel (`hotel_lobby_elevador`):** corredor abierto de `28 px` y puertas dobles (`Hotel_Door_Left/Right`) en `(257, 194)`, cubo panorámico vertical de elevador de cristal con cabina móvil (`Hotel_ElevatorCar_*`) visible desde el frente y salida por compuertas penthouse en la azotea (`Z = 81`) hacia un riel aéreo dorado (`R5_HotelElevator_ToRoofExit`) directo al manifold derecho.
+   - **Túnel Subterráneo VUK (`subway_vuk_galeria_roja`):** boca en callejón carmesí `(148, 226)` que dispara la bola bajo el tablero y la saca por el aro rojo central superior bajando por el chute metálico (`R6_SubwayVUK_ToRedChute`).
+   - **Auto Elevadizo + Túnel Secreto (`car_hydraulic_lift_tunnel`):** chasis articulado (`Car_BashBody_*`) sobre 4 columnas hidráulicas (`Car_LiftPillar_*`) que al recibir 3 impactos se eleva `+16 px` destapando una rampa subterránea cian hacia el túnel de garaje (`R7_CarUnderground_ToGarage`).
+   - **Drop Targets Retráctiles + Bóveda Caja de Armas (`armory_crate_vault` y `bank4_retractable_shortcut`):** ranuras empotradas en el piso para `Hazard_R1..3` y `Hazard_L1..4`; al bajar los 3 de la caja se abre la tapa articulada (`Crate_HingedLid_*`) sobre pistones hidráulicos dorados exponiendo la cuna magnética de Multiball Lock (`R8_CrateVault_LockKickout`).
+   - **Medallón Izquierdo Cañón Giratorio (`left_medallion_cannon`):** torreta plateada sobre rodamiento cian en `(48, 434)` con doble riel cromado, émbolo solenoide, mira láser cian, canal alimentador desde el domo y curva `R9_LeftMedallion_CannonFeed`.
+   - **Poste Central Retráctil (`center_popup_save_post`):** poste *Ball Save* (`CenterPost_PopUp_*`) dentro de casquillo cromado en `(191, 686)` dentro del medallón `SHOOT AGAIN`.
+   - Además: disco espiral giratorio (`RedDisc_Rotor_*`), brazo desviador articulado con LEDs de ruta en el manifold (`Manifold_DiverterArm`), visor cian en el domo plateado y kickback láser retráctil en el outlane izquierdo (`LeftOutlane_KickbackPlunger`).
+   - Todas las zonas quedaron exportadas en `zonas_interactivas` dentro de `mapa_05_nocturna_fisica.json` y especificadas en [MAPA_05_NOCTURNA_MECANICAS.md](file:///C:/Users/aldo-/OneDrive/Documentos/CodigoAbierto/PinReddit/Mapa3D/mapas/MAPA_05_NOCTURNA_MECANICAS.md).
+
+### Validación técnica y correcciones de física
+- **Reimportación `.fbx` limpia (Blender 5.3.0):** [mapa_05_nocturna.fbx](file:///C:/Users/aldo-/OneDrive/Documentos/CodigoAbierto/PinReddit/Mapa3D/mapas/mapa_05_nocturna.fbx) (`3.15 MB`) → **`1078` mallas**, **`49` materiales**, `2` cámaras, `3` luces, escala y rotación intactas.
+- **Sonda `planck.js` (`200` lanzamientos):**
+  - Trampas detectadas y corregidas en el generador durante las pruebas: (1) `Outlane_Guide` dejaba `19.2 px` con el divisor del inlane (`(50, 640)`) → pasado a visual alineado al `Apron_Wing` (`>= 32 px` libres); (2) grieta de `17–22 px` entre `Guide_RightRamp_Outer` / `Medal_3` y `LaunchLane_Divider` en `(350, 310)` → reemplazada por deflector limpio `RightCoins_WallDeflector` flush con `x = 359`; (3) grieta de `13.5 px` entre `Guide_LeftOrbit` y el costado de `R1` → cerrada con isla sólida `Guide_LeftOrbit_Island`.
+  - **Medición final (`200` lanzamientos, `9,794 s` simulados):** `199/200` llegan a la mesa, **`0` atorones**, `22` empujones automáticos, `R1_Dome` `98/210`, `R2_CenterU` `113/191`, `R3_Right` `45/116`, **`HotelRoof` `36/36`**, **`SubwayVUK` `61/61`**, `364` bumpers, `2987` slingshots, `1319` blancos.
+- **Validación Three.js e integración en `pindungeon-daily`:** capturado en Playwright Chromium con `PALETTE_SHADER` (`0` errores WebGL) e integrado por Claude Code en `pindungeon-daily` como mesa por defecto (`mesaNocturna.js`, `mesa_nocturna.json`, `mapa_05_nocturna.glb`, `juntarFijas()` fusionando `985 → 44` mallas fijas a `75 fps`). Ya corren las 3 rampas, desviador del manifold, portal del hotel, portal del metro, vallas en outlanes y luces dinámicas; faltan las otras 8 zonas documentadas en `MAPA_05_NOCTURNA_MECANICAS.md`.
+- **Hallazgos de juego en `pindungeon-daily` para la siguiente iteración de geometría:**
+  1. `sonda_lanzador.mjs nocturna` detectó drenaje directo al centro tras el lanzamiento porque la bola baja rápido por el costado izquierdo (`x ≈ 34`) y `LeftMedallion_WallGuard` la desvía al centro; se decidirá entre reangular `LeftMedallion_WallGuard` o activar el poste central retráctil (`center_popup_save_post`) al inicio de cada bola.
+  2. `sim_gemini.mjs 200 nocturna` registró `30` empujones automáticos en `(270, 280)` (cara superior de `Medal_2` / borde de `HotelCoins`); conviene inclinar o reubicar ese blanco.
+- **Nota de IP:** `mapa_05_nocturna` no incluye rostros ni logotipos comerciales, pero replica fielmente el layout de una mesa comercial existente; antes de la entrega final al hackathon de Devpost conviene variar distribución/tema si se usa como mesa de entrega.
+
+---
+
+## Revisión de Claude — mapa 05 "Metrópolis Nocturna" (22 de noviembre de 2026, noche)
+
+El mapa 05 ya se juega en `pindungeon-daily` (es la mesa por defecto). Detalle en `PinReddit/BITACORA.md`, secciones 10 a 12. **El generador, el JSON y `MAPA_05_NOCTURNA_MECANICAS.md` no se tocaron**; Claude trabaja solo en `pindungeon-daily`.
+
+### Cómo se usa lo que generas
+- La app lee **copias**: `mapa_05_nocturna_fisica.json` → `pindungeon-daily/src/client/pinball/mesa_nocturna.json` y `mapa_05_nocturna.glb` → `pindungeon-daily/public/assets/mapa_05_nocturna.glb`. Si regeneras el mapa, avisa para volver a copiarlas.
+- El cargador (`mesaNocturna.js`) usa los nombres de `curvas` y los `id` de `zonas_interactivas` tal como están; **no les cambies el nombre** sin avisar.
+- Las mallas que no se mueven ni destellan se juntan por material al cargar (de 985 a 44). Se quedan sueltas las de `Flipper_*`, las que destellan (`Bumper_*_GlowRing/CapBase`, `Hazard_*`, `Chest_Center_*`, `Medal_*`) y **todas las que listes en `mallas_animables`**: si una zona necesita mover una malla, tiene que estar en esa lista.
+
+### Lo que ya funciona
+Física base, las 3 rampas con paredes y tapa en V, el desviador del manifold, el portal del hotel (R5) y el del metro (R6). Las demás zonas (auto, bóveda, banco de 4, cañón, poste salvador, disco, kickback, spinner) faltan.
+
+### Agregado solo en el código (no está en el generador)
+- **Vallas de los outlanes:** barras de neón inclinadas de (23.5, 506) a (55.4, 520) y de (359, 506) a (326.6, 520), en px del tablero. Aguantan 2 pasadas por bola. Si quieres hacerlas en el modelo, usa esas medidas.
+
+### Hallazgos de la sonda para corregir en el generador
+1. **El lanzamiento drena al centro.** La bola sale del carril, da la vuelta por la órbita de arriba, baja muy rápido por el costado izquierdo (x 34) y `LeftMedallion_WallGuard` ([23.5, 408] → [54, 434] → [54, 464] → [23.5, 480]) la desvía con fuerza hacia el centro, directo entre las paletas. Sin tocar las paletas se pierden de 3 a 20 de cada 20 lanzamientos en 6 s (en el mapa de Gemini, 0). Bajar la fuerza no lo arregla. Hay que suavizar el ángulo de ese protector para que la bola baje al inlane izquierdo o al slingshot en vez de cruzar la mesa.
+2. **Algo plano en (270, 280):** la bola se queda quieta ahí; 30 empujones automáticos en 12 000 s simulados. Revisar qué pieza hay en ese punto (cerca de la boca de `R3_RightTowerRamp` y su pared) y darle pendiente.
+3. Tu medición del `.md` (199/200 a la mesa, 0 atorones) se confirmó con nuestra sonda: **0 atorones**.
+
+### Propiedad intelectual
+Tu sesión 3 dice que el mapa 05 replica fielmente el layout de una mesa comercial a partir de una foto, y el tema (hotel con elevador, auto deportivo, bóveda de armas) se parece a **John Wick**. Para la entrega hace falta un acomodo y un tema propios (el calabozo de PinDungeon, por ejemplo). Lo que ya funciona en el código (rampas con paredes, desviador, portales, vallas, zonas) se puede reusar en un mapa nuevo si conserva los mismos nombres de curvas y zonas.
