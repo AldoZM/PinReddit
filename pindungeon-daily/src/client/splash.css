@@ -28,6 +28,13 @@ body {
   gap: 8px;
 }
 
+/* mascot: 112x160 pixel art, scaled without blur; shrinks on short feed cards */
+.mascot {
+  height: clamp(80px, calc(100vh - 250px), 320px);
+  width: auto;
+  image-rendering: pixelated;
+}
+
 .title {
   font-size: 1.6em;
   font-weight: bold;
