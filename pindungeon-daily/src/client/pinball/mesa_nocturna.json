@@ -1,0 +1,1817 @@
+{
+ "fuente": "Mapa3D/mapas/generar_mapa_05_nocturna.py",
+ "mesa": {
+  "ancho": 400,
+  "alto": 760
+ },
+ "niveles": {
+  "rampa_u": 72.0,
+  "domo": 56.0,
+  "manifold": 58.0,
+  "azotea_hotel": 81.0
+ },
+ "curvas": {
+  "R1_LeftDomeRamp": [
+   [
+    108.0,
+    304.0,
+    2.0
+   ],
+   [
+    100.0,
+    252.0,
+    24.0
+   ],
+   [
+    90.0,
+    200.0,
+    46.0
+   ],
+   [
+    78.0,
+    166.0,
+    56.0
+   ]
+  ],
+  "R1_LeftDome_ToInlane": [
+   [
+    54.0,
+    174.0,
+    54.0
+   ],
+   [
+    44.0,
+    232.0,
+    46.0
+   ],
+   [
+    42.0,
+    326.0,
+    37.0
+   ],
+   [
+    48.0,
+    400.0,
+    32.0
+   ],
+   [
+    84.0,
+    452.0,
+    24.0
+   ],
+   [
+    72.0,
+    496.0,
+    16.0
+   ],
+   [
+    72.0,
+    536.0,
+    12.0
+   ]
+  ],
+  "R2_CenterUTurnRamp": [
+   [
+    178.0,
+    296.0,
+    2.0
+   ],
+   [
+    180.0,
+    218.0,
+    26.0
+   ],
+   [
+    190.0,
+    134.0,
+    52.0
+   ],
+   [
+    206.0,
+    72.0,
+    68.0
+   ],
+   [
+    238.0,
+    52.0,
+    72.0
+   ],
+   [
+    282.0,
+    62.0,
+    68.0
+   ],
+   [
+    318.0,
+    102.0,
+    63.0
+   ],
+   [
+    328.0,
+    160.0,
+    58.0
+   ]
+  ],
+  "R5_HotelElevator_ToRoofExit": [
+   [
+    257.0,
+    194.0,
+    4.0
+   ],
+   [
+    257.0,
+    166.0,
+    22.0
+   ],
+   [
+    257.0,
+    156.0,
+    48.0
+   ],
+   [
+    257.0,
+    140.0,
+    72.0
+   ],
+   [
+    257.0,
+    114.0,
+    79.0
+   ],
+   [
+    286.0,
+    118.0,
+    77.0
+   ],
+   [
+    312.0,
+    138.0,
+    71.0
+   ],
+   [
+    328.0,
+    168.0,
+    60.0
+   ]
+  ],
+  "R6_SubwayVUK_ToRedChute": [
+   [
+    148.0,
+    226.0,
+    2.0
+   ],
+   [
+    142.0,
+    160.0,
+    -14.0
+   ],
+   [
+    114.0,
+    70.0,
+    -14.0
+   ],
+   [
+    106.0,
+    26.0,
+    48.0
+   ],
+   [
+    106.0,
+    34.0,
+    46.0
+   ],
+   [
+    101.0,
+    66.0,
+    36.0
+   ],
+   [
+    94.0,
+    108.0,
+    12.0
+   ]
+  ],
+  "R7_CarUnderground_ToGarage": [
+   [
+    212.0,
+    222.0,
+    2.0
+   ],
+   [
+    212.0,
+    192.0,
+    -4.0
+   ],
+   [
+    212.0,
+    142.0,
+    -12.0
+   ],
+   [
+    140.0,
+    76.0,
+    -14.0
+   ],
+   [
+    106.0,
+    26.0,
+    48.0
+   ],
+   [
+    106.0,
+    34.0,
+    46.0
+   ],
+   [
+    101.0,
+    66.0,
+    36.0
+   ],
+   [
+    94.0,
+    108.0,
+    12.0
+   ]
+  ],
+  "R8_CrateVault_LockKickout": [
+   [
+    280.0,
+    444.0,
+    2.0
+   ],
+   [
+    314.0,
+    444.0,
+    16.0
+   ],
+   [
+    280.0,
+    434.0,
+    10.0
+   ],
+   [
+    244.0,
+    398.0,
+    2.0
+   ]
+  ],
+  "R9_LeftMedallion_CannonFeed": [
+   [
+    48.0,
+    400.0,
+    32.0
+   ],
+   [
+    48.0,
+    434.0,
+    31.0
+   ],
+   [
+    76.0,
+    415.0,
+    26.0
+   ],
+   [
+    110.0,
+    392.0,
+    6.0
+   ]
+  ],
+  "R2_CrossDiagonal_ToLeftInlane": [
+   [
+    322.0,
+    194.0,
+    56.0
+   ],
+   [
+    246.0,
+    220.0,
+    50.0
+   ],
+   [
+    164.0,
+    250.0,
+    44.0
+   ],
+   [
+    86.0,
+    282.0,
+    38.0
+   ],
+   [
+    54.0,
+    316.0,
+    34.0
+   ],
+   [
+    58.0,
+    386.0,
+    29.0
+   ],
+   [
+    86.0,
+    448.0,
+    24.0
+   ],
+   [
+    74.0,
+    496.0,
+    17.0
+   ],
+   [
+    74.0,
+    536.0,
+    12.5
+   ]
+  ],
+  "R3_RightTowerRamp": [
+   [
+    288.0,
+    308.0,
+    2.0
+   ],
+   [
+    300.0,
+    256.0,
+    22.0
+   ],
+   [
+    314.0,
+    204.0,
+    44.0
+   ],
+   [
+    326.0,
+    174.0,
+    54.0
+   ]
+  ],
+  "R3_RightStackTop_ToInlane": [
+   [
+    332.0,
+    178.0,
+    56.0
+   ],
+   [
+    352.0,
+    228.0,
+    49.0
+   ],
+   [
+    356.0,
+    318.0,
+    40.0
+   ],
+   [
+    356.0,
+    418.0,
+    30.0
+   ],
+   [
+    352.0,
+    476.0,
+    22.0
+   ],
+   [
+    328.0,
+    508.0,
+    16.0
+   ],
+   [
+    308.0,
+    536.0,
+    12.0
+   ]
+  ],
+  "R4_RightStackLow_ToInlane": [
+   [
+    328.0,
+    240.0,
+    36.0
+   ],
+   [
+    344.0,
+    296.0,
+    31.0
+   ],
+   [
+    346.0,
+    386.0,
+    24.0
+   ],
+   [
+    342.0,
+    464.0,
+    19.0
+   ],
+   [
+    324.0,
+    502.0,
+    15.0
+   ],
+   [
+    308.0,
+    534.0,
+    11.5
+   ]
+  ]
+ },
+ "piezas": [
+  {
+   "tipo": "polilinea",
+   "nombre": "UpperArch_Wall",
+   "puntos": [
+    [
+     20.0,
+     128.0
+    ],
+    [
+     20.65,
+     117.93
+    ],
+    [
+     22.58,
+     107.92
+    ],
+    [
+     25.78,
+     98.05
+    ],
+    [
+     30.24,
+     88.39
+    ],
+    [
+     35.92,
+     78.99
+    ],
+    [
+     42.78,
+     69.93
+    ],
+    [
+     50.78,
+     61.27
+    ],
+    [
+     59.85,
+     53.07
+    ],
+    [
+     69.95,
+     45.37
+    ],
+    [
+     80.99,
+     38.24
+    ],
+    [
+     92.91,
+     31.72
+    ],
+    [
+     105.63,
+     25.87
+    ],
+    [
+     119.05,
+     20.7
+    ],
+    [
+     133.08,
+     16.28
+    ],
+    [
+     147.63,
+     12.61
+    ],
+    [
+     162.6,
+     9.73
+    ],
+    [
+     177.89,
+     7.66
+    ],
+    [
+     193.39,
+     6.42
+    ],
+    [
+     209.0,
+     6.0
+    ],
+    [
+     224.61,
+     6.42
+    ],
+    [
+     240.11,
+     7.66
+    ],
+    [
+     255.4,
+     9.73
+    ],
+    [
+     270.37,
+     12.61
+    ],
+    [
+     284.92,
+     16.28
+    ],
+    [
+     298.95,
+     20.7
+    ],
+    [
+     312.37,
+     25.87
+    ],
+    [
+     325.09,
+     31.72
+    ],
+    [
+     337.01,
+     38.24
+    ],
+    [
+     348.05,
+     45.37
+    ],
+    [
+     358.15,
+     53.07
+    ],
+    [
+     367.22,
+     61.27
+    ],
+    [
+     375.22,
+     69.93
+    ],
+    [
+     382.08,
+     78.99
+    ],
+    [
+     387.76,
+     88.39
+    ],
+    [
+     392.22,
+     98.05
+    ],
+    [
+     395.42,
+     107.92
+    ],
+    [
+     397.35,
+     117.93
+    ],
+    [
+     398.0,
+     128.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 36.0,
+   "grosor": 7.5
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Apron_Wing_Left",
+   "puntos": [
+    [
+     20.0,
+     646.0
+    ],
+    [
+     146.0,
+     718.0
+    ],
+    [
+     146.0,
+     758.0
+    ],
+    [
+     20.0,
+     758.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 23.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Apron_Wing_Right",
+   "puntos": [
+    [
+     362.0,
+     646.0
+    ],
+    [
+     362.0,
+     758.0
+    ],
+    [
+     236.0,
+     758.0
+    ],
+    [
+     236.0,
+     718.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 23.0
+  },
+  {
+   "tipo": "muro",
+   "nombre": "Wall_Left_Main",
+   "a": [
+    20.0,
+    128.0
+   ],
+   "b": [
+    20.0,
+    646.0
+   ],
+   "z0": 0.0,
+   "z1": 34.0,
+   "grosor": 7.0
+  },
+  {
+   "tipo": "muro",
+   "nombre": "Wall_Right_Outer",
+   "a": [
+    398.0,
+    128.0
+   ],
+   "b": [
+    398.0,
+    725.0
+   ],
+   "z0": 0.0,
+   "z1": 34.0,
+   "grosor": 7.0
+  },
+  {
+   "tipo": "muro",
+   "nombre": "LaunchLane_Divider",
+   "a": [
+    362.0,
+    118.0
+   ],
+   "b": [
+    362.0,
+    718.0
+   ],
+   "z0": 0.0,
+   "z1": 28.0,
+   "grosor": 6.0
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "LaunchLane_Divider_PostA",
+   "x": 362.0,
+   "y": 118.0,
+   "z0": 0.0,
+   "z1": 29.4,
+   "r": 3.9
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "LaunchLane_Divider_PostB",
+   "x": 362.0,
+   "y": 718.0,
+   "z0": 0.0,
+   "z1": 29.4,
+   "r": 3.9
+  },
+  {
+   "tipo": "muro",
+   "nombre": "LaunchLane_BottomWall",
+   "a": [
+    362.0,
+    718.0
+   ],
+   "b": [
+    398.0,
+    718.0
+   ],
+   "z0": 0.0,
+   "z1": 26.0,
+   "grosor": 6.0
+  },
+  {
+   "tipo": "tubo",
+   "nombre": "Launch_OneWay_Axle",
+   "puntos": [
+    [
+     365.0,
+     108.0,
+     22.0
+    ],
+    [
+     396.0,
+     108.0,
+     22.0
+    ]
+   ],
+   "r": 1.3
+  },
+  {
+   "tipo": "muro",
+   "nombre": "Divider_Inlane_Left",
+   "a": [
+    59.0,
+    520.0
+   ],
+   "b": [
+    59.0,
+    628.0
+   ],
+   "z0": 0.0,
+   "z1": 21.0,
+   "grosor": 5.5
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "Divider_Inlane_Left_PostA",
+   "x": 59.0,
+   "y": 520.0,
+   "z0": 0.0,
+   "z1": 22.4,
+   "r": 3.58
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "Divider_Inlane_Left_PostB",
+   "x": 59.0,
+   "y": 628.0,
+   "z0": 0.0,
+   "z1": 22.4,
+   "r": 3.58
+  },
+  {
+   "tipo": "muro",
+   "nombre": "Divider_Inlane_Right",
+   "a": [
+    323.0,
+    520.0
+   ],
+   "b": [
+    323.0,
+    628.0
+   ],
+   "z0": 0.0,
+   "z1": 21.0,
+   "grosor": 5.5
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "Divider_Inlane_Right_PostA",
+   "x": 323.0,
+   "y": 520.0,
+   "z0": 0.0,
+   "z1": 22.4,
+   "r": 3.58
+  },
+  {
+   "tipo": "cilindro",
+   "nombre": "Divider_Inlane_Right_PostB",
+   "x": 323.0,
+   "y": 628.0,
+   "z0": 0.0,
+   "z1": 22.4,
+   "r": 3.58
+  },
+  {
+   "tipo": "muro",
+   "nombre": "Funnel_Left",
+   "a": [
+    59.0,
+    628.0
+   ],
+   "b": [
+    121.75,
+    661.24
+   ],
+   "z0": 0.0,
+   "z1": 20.0,
+   "grosor": 6.0
+  },
+  {
+   "tipo": "muro",
+   "nombre": "Funnel_Right",
+   "a": [
+    323.0,
+    628.0
+   ],
+   "b": [
+    260.25,
+    661.24
+   ],
+   "z0": 0.0,
+   "z1": 20.0,
+   "grosor": 6.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Slingshot_Left_Rubber",
+   "puntos": [
+    [
+     90.0,
+     524.0
+    ],
+    [
+     120.0,
+     604.0
+    ],
+    [
+     88.0,
+     588.0
+    ]
+   ],
+   "z0": 1.5,
+   "z1": 17.5
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Slingshot_Right_Rubber",
+   "puntos": [
+    [
+     292.0,
+     524.0
+    ],
+    [
+     262.0,
+     604.0
+    ],
+    [
+     294.0,
+     588.0
+    ]
+   ],
+   "z0": 1.5,
+   "z1": 17.5
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Flipper_Left_Rubber",
+   "puntos": [
+    [
+     114.75,
+     673.36
+    ],
+    [
+     113.22,
+     672.23
+    ],
+    [
+     111.98,
+     670.79
+    ],
+    [
+     111.09,
+     669.1
+    ],
+    [
+     110.59,
+     667.26
+    ],
+    [
+     110.52,
+     665.36
+    ],
+    [
+     110.88,
+     663.49
+    ],
+    [
+     111.64,
+     661.75
+    ],
+    [
+     112.77,
+     660.22
+    ],
+    [
+     114.21,
+     658.98
+    ],
+    [
+     115.9,
+     658.09
+    ],
+    [
+     117.74,
+     657.59
+    ],
+    [
+     119.64,
+     657.52
+    ],
+    [
+     121.51,
+     657.88
+    ],
+    [
+     123.25,
+     658.64
+    ],
+    [
+     173.35,
+     691.86
+    ],
+    [
+     174.22,
+     692.5
+    ],
+    [
+     174.92,
+     693.32
+    ],
+    [
+     175.42,
+     694.27
+    ],
+    [
+     175.7,
+     695.31
+    ],
+    [
+     175.74,
+     696.38
+    ],
+    [
+     175.54,
+     697.44
+    ],
+    [
+     175.11,
+     698.42
+    ],
+    [
+     174.47,
+     699.29
+    ],
+    [
+     173.65,
+     699.99
+    ],
+    [
+     172.7,
+     700.49
+    ],
+    [
+     171.66,
+     700.77
+    ],
+    [
+     170.59,
+     700.81
+    ],
+    [
+     169.53,
+     700.61
+    ],
+    [
+     168.55,
+     700.18
+    ]
+   ],
+   "z0": 1.5,
+   "z1": 17.5
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Flipper_Right_Rubber",
+   "puntos": [
+    [
+     258.75,
+     658.64
+    ],
+    [
+     260.49,
+     657.88
+    ],
+    [
+     262.36,
+     657.52
+    ],
+    [
+     264.26,
+     657.59
+    ],
+    [
+     266.1,
+     658.09
+    ],
+    [
+     267.79,
+     658.98
+    ],
+    [
+     269.23,
+     660.22
+    ],
+    [
+     270.36,
+     661.75
+    ],
+    [
+     271.12,
+     663.49
+    ],
+    [
+     271.48,
+     665.36
+    ],
+    [
+     271.41,
+     667.26
+    ],
+    [
+     270.91,
+     669.1
+    ],
+    [
+     270.02,
+     670.79
+    ],
+    [
+     268.78,
+     672.23
+    ],
+    [
+     267.25,
+     673.36
+    ],
+    [
+     213.45,
+     700.18
+    ],
+    [
+     212.47,
+     700.61
+    ],
+    [
+     211.41,
+     700.81
+    ],
+    [
+     210.34,
+     700.77
+    ],
+    [
+     209.3,
+     700.49
+    ],
+    [
+     208.35,
+     699.99
+    ],
+    [
+     207.53,
+     699.29
+    ],
+    [
+     206.89,
+     698.42
+    ],
+    [
+     206.46,
+     697.44
+    ],
+    [
+     206.26,
+     696.38
+    ],
+    [
+     206.3,
+     695.31
+    ],
+    [
+     206.58,
+     694.27
+    ],
+    [
+     207.08,
+     693.32
+    ],
+    [
+     207.78,
+     692.5
+    ],
+    [
+     208.65,
+     691.86
+    ]
+   ],
+   "z0": 1.5,
+   "z1": 17.5
+  },
+  {
+   "tipo": "esfera",
+   "nombre": "Pinball_LaunchLane",
+   "x": 380.0,
+   "y": 688.0,
+   "z": 10.2,
+   "r": 10.0
+  },
+  {
+   "tipo": "cono",
+   "nombre": "Bumper_RedDisc_Skirt",
+   "x": 148.0,
+   "y": 136.0,
+   "z0": 0.5,
+   "z1": 13.0,
+   "r0": 22.0,
+   "r1": 21.0
+  },
+  {
+   "tipo": "cono",
+   "nombre": "Bumper_UpperLeft_Skirt",
+   "x": 98.0,
+   "y": 96.0,
+   "z0": 0.5,
+   "z1": 11.5,
+   "r0": 15.5,
+   "r1": 12.71
+  },
+  {
+   "tipo": "muro",
+   "nombre": "Bank4_BackWall",
+   "a": [
+    96.0,
+    168.0
+   ],
+   "b": [
+    120.0,
+    216.0
+   ],
+   "z0": 0.0,
+   "z1": 22.0,
+   "grosor": 6.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Hazard_L1_Body",
+   "puntos": [
+    [
+     107.04,
+     156.37
+    ],
+    [
+     112.91,
+     167.41
+    ],
+    [
+     104.96,
+     171.63
+    ],
+    [
+     99.09,
+     160.59
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 18.5
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Hazard_L2_Body",
+   "puntos": [
+    [
+     113.46,
+     171.41
+    ],
+    [
+     118.72,
+     181.3
+    ],
+    [
+     112.54,
+     184.59
+    ],
+    [
+     107.28,
+     174.7
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 18.5
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Hazard_L3_Body",
+   "puntos": [
+    [
+     119.46,
+     184.41
+    ],
+    [
+     124.72,
+     194.3
+    ],
+    [
+     118.54,
+     197.59
+    ],
+    [
+     113.28,
+     187.7
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 10.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Hazard_L4_Body",
+   "puntos": [
+    [
+     125.46,
+     197.41
+    ],
+    [
+     130.72,
+     207.3
+    ],
+    [
+     124.54,
+     210.59
+    ],
+    [
+     119.28,
+     200.7
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 18.5
+  },
+  {
+   "tipo": "cono",
+   "nombre": "Kickout_OuterRing",
+   "x": 148.0,
+   "y": 226.0,
+   "z0": 0.4,
+   "z1": 3.4,
+   "r0": 15.5,
+   "r1": 13.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Car_IslandPhysics",
+   "puntos": [
+    [
+     196.0,
+     174.0
+    ],
+    [
+     236.0,
+     148.0
+    ],
+    [
+     238.0,
+     220.0
+    ],
+    [
+     196.0,
+     220.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 12.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Hotel_BackPhysics",
+   "puntos": [
+    [
+     240.0,
+     146.0
+    ],
+    [
+     257.0,
+     128.0
+    ],
+    [
+     274.0,
+     146.0
+    ],
+    [
+     274.0,
+     174.0
+    ],
+    [
+     240.0,
+     174.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 24.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Chest_Center_1_Body",
+   "puntos": [
+    [
+     196.72,
+     218.3
+    ],
+    [
+     207.12,
+     219.76
+    ],
+    [
+     206.28,
+     225.7
+    ],
+    [
+     195.88,
+     224.24
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 17.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Chest_Center_2_Body",
+   "puntos": [
+    [
+     216.88,
+     219.76
+    ],
+    [
+     227.28,
+     218.3
+    ],
+    [
+     228.12,
+     224.24
+    ],
+    [
+     217.72,
+     225.7
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 17.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "WeaponsCrate_PhysicsBox",
+   "puntos": [
+    [
+     288.0,
+     412.0
+    ],
+    [
+     359.0,
+     396.0
+    ],
+    [
+     359.0,
+     480.0
+    ],
+    [
+     288.0,
+     480.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 24.0
+  },
+  {
+   "tipo": "caja",
+   "nombre": "Hazard_R1_Body",
+   "x0": 275.75,
+   "x1": 284.25,
+   "y0": 412.5,
+   "y1": 427.5,
+   "z0": 0.5,
+   "z1": 18.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "Hazard_R2_Body",
+   "x0": 275.75,
+   "x1": 284.25,
+   "y0": 436.5,
+   "y1": 451.5,
+   "z0": 0.5,
+   "z1": 9.5
+  },
+  {
+   "tipo": "caja",
+   "nombre": "Hazard_R3_Body",
+   "x0": 275.75,
+   "x1": 284.25,
+   "y0": 460.5,
+   "y1": 475.5,
+   "z0": 0.5,
+   "z1": 18.5
+  },
+  {
+   "tipo": "cono",
+   "nombre": "Bumper_AmberGold_Skirt",
+   "x": 300.0,
+   "y": 354.0,
+   "z0": 0.5,
+   "z1": 11.5,
+   "r0": 16.0,
+   "r1": 13.12
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "RightCoins_WallDeflector",
+   "puntos": [
+    [
+     359.0,
+     272.0
+    ],
+    [
+     359.0,
+     404.0
+    ],
+    [
+     332.0,
+     396.0
+    ],
+    [
+     336.0,
+     326.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 20.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "LeftMedallion_WallGuard",
+   "puntos": [
+    [
+     23.5,
+     408.0
+    ],
+    [
+     54.0,
+     434.0
+    ],
+    [
+     54.0,
+     464.0
+    ],
+    [
+     23.5,
+     480.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 22.0
+  },
+  {
+   "tipo": "spinner",
+   "nombre": "Spinner_LeftOrbit",
+   "x": 44.0,
+   "y": 250.0,
+   "z": 20.0,
+   "ancho": 22.0,
+   "angulo": 0.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Guide_LeftOrbit_Island",
+   "puntos": [
+    [
+     60.0,
+     230.0
+    ],
+    [
+     88.0,
+     240.0
+    ],
+    [
+     94.0,
+     306.0
+    ],
+    [
+     62.0,
+     336.0
+    ]
+   ],
+   "z0": 0.0,
+   "z1": 22.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Medal_1_Body",
+   "puntos": [
+    [
+     115.27,
+     274.29
+    ],
+    [
+     126.8,
+     270.98
+    ],
+    [
+     128.73,
+     277.71
+    ],
+    [
+     117.2,
+     281.02
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 17.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Medal_2_Body",
+   "puntos": [
+    [
+     251.52,
+     285.27
+    ],
+    [
+     261.41,
+     280.44
+    ],
+    [
+     264.48,
+     286.73
+    ],
+    [
+     254.59,
+     291.56
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 17.0
+  },
+  {
+   "tipo": "poligono",
+   "nombre": "Medal_3_Body",
+   "puntos": [
+    [
+     335.81,
+     307.18
+    ],
+    [
+     341.81,
+     317.57
+    ],
+    [
+     336.19,
+     320.82
+    ],
+    [
+     330.19,
+     310.43
+    ]
+   ],
+   "z0": 0.5,
+   "z1": 17.0
+  }
+ ],
+ "zonas_interactivas": [
+  {
+   "id": "hotel_lobby_elevador",
+   "tipo": "elevator_portal",
+   "entrada": {
+    "x": 257.0,
+    "y": 194.0,
+    "z": 0.0,
+    "r": 13.5
+   },
+   "salida": {
+    "x": 328.0,
+    "y": 168.0,
+    "z": 60.0
+   },
+   "curva": "R5_HotelElevator_ToRoofExit",
+   "encadena_con": [
+    "R2_CrossDiagonal_ToLeftInlane",
+    "R3_RightStackTop_ToInlane"
+   ],
+   "mallas_animables": [
+    "Hotel_Door_Left",
+    "Hotel_Door_Right",
+    "Hotel_ElevatorCar_Disk",
+    "Hotel_ElevatorCar_Glow",
+    "Hotel_RoofHatch_N",
+    "Hotel_RoofHatch_S"
+   ],
+   "descripcion": "Bola entra por las puertas del lobby, sube visiblemente por el elevador panoramico de cristal y sale por la azotea del edificio al riel dorado hacia el manifold derecho."
+  },
+  {
+   "id": "subway_vuk_galeria_roja",
+   "tipo": "subway_vuk",
+   "entrada": {
+    "x": 148.0,
+    "y": 226.0,
+    "z": 0.0,
+    "r": 13.0
+   },
+   "salida": {
+    "x": 94.0,
+    "y": 108.0,
+    "z": 12.0
+   },
+   "curva": "R6_SubwayVUK_ToRedChute",
+   "mallas_animables": [
+    "Subway_VUK_NeonRing",
+    "UpperGallery_RedRing_2"
+   ],
+   "descripcion": "Tunel subterraneo en el callejon carmesi: traga la bola y la lanza arriba saliendo por el aro rojo central de la galeria hacia el chute metalico y disco espiral."
+  },
+  {
+   "id": "armory_crate_vault",
+   "tipo": "drop_targets_and_lock",
+   "blancos_retractiles": [
+    "Hazard_R1",
+    "Hazard_R2",
+    "Hazard_R3"
+   ],
+   "desplazamiento_drop_z": -18.0,
+   "entrada_lock": {
+    "x": 280.0,
+    "y": 444.0,
+    "z": 0.0,
+    "r": 14.0
+   },
+   "curva_lock": "R8_CrateVault_LockKickout",
+   "mallas_animables": [
+    "Hazard_R1_Body",
+    "Hazard_R2_Body",
+    "Hazard_R3_Body",
+    "Crate_HingedLid_Panel",
+    "Crate_HingedLid_Slat_1",
+    "Crate_HingedLid_Slat_2",
+    "Crate_HingedLid_Slat_3",
+    "Crate_HingedLid_Slat_4",
+    "Crate_HingedLid_Slat_5",
+    "Crate_VaultLockLED_1",
+    "Crate_VaultLockLED_2",
+    "Crate_VaultLockLED_3"
+   ],
+   "descripcion": "Los 3 blancos cian son drop targets retractiles: al tumbar los 3 se hunden en el piso (Z=-18), abren la tapa articulada con pistones hidraulicos y habilitan el lock de Multiball dentro de la boveda."
+  },
+  {
+   "id": "bank4_retractable_shortcut",
+   "tipo": "drop_targets_shortcut",
+   "blancos_retractiles": [
+    "Hazard_L1",
+    "Hazard_L2",
+    "Hazard_L3",
+    "Hazard_L4"
+   ],
+   "desplazamiento_drop_z": -18.0,
+   "pasaje_oculto": {
+    "x": 106.0,
+    "y": 186.0,
+    "r": 16.0
+   },
+   "mallas_animables": [
+    "Hazard_L1_Body",
+    "Hazard_L2_Body",
+    "Hazard_L3_Body",
+    "Hazard_L4_Body",
+    "Bank4_HiddenPass_Floor"
+   ],
+   "descripcion": "Banco de 4 drop targets inclinados junto al disco espiral: al tumbar los 4 se retraen al piso y desbloquean el atajo iluminado y multiplicador x2."
+  },
+  {
+   "id": "car_hydraulic_lift_tunnel",
+   "tipo": "lift_bash_tunnel",
+   "blancos_activacion": [
+    "Chest_Center_1",
+    "Chest_Center_2"
+   ],
+   "golpes_para_elevar": 3,
+   "altura_elevacion_z": 16.0,
+   "entrada_tunel": {
+    "x": 212.0,
+    "y": 222.0,
+    "z": 0.0,
+    "r": 14.0
+   },
+   "curva_tunel": "R7_CarUnderground_ToGarage",
+   "mallas_animables": [
+    "Car_BashBody_LiftFrame",
+    "Car_BashBody_Chassis",
+    "Car_BashBody_Hood",
+    "Car_BashBody_Roof",
+    "Car_BashBody_HeadlightL",
+    "Car_BashBody_HeadlightR",
+    "Car_LiftPillar_Rod_1",
+    "Car_LiftPillar_Rod_2",
+    "Car_LiftPillar_Rod_3",
+    "Car_LiftPillar_Rod_4"
+   ],
+   "descripcion": "Auto deportivo sobre 4 columnas hidraulicas: 3 impactos levantan el chasis (+16 px en Z) destapando la rampa subterranea secreta hacia el tunel de garaje y erupcion por la galeria roja."
+  },
+  {
+   "id": "left_medallion_cannon",
+   "tipo": "rotating_cannon",
+   "pivote": {
+    "x": 48.0,
+    "y": 434.0,
+    "z": 25.0
+   },
+   "carga_desde_curva": "R1_LeftDome_ToInlane",
+   "curva_carga": "R9_LeftMedallion_CannonFeed",
+   "angulo_min_deg": -58.0,
+   "angulo_max_deg": -12.0,
+   "velocidad_disparo": 1350.0,
+   "mallas_animables": [
+    "LeftMedallion_Cannon_TurretBase",
+    "LeftMedallion_Cannon_OuterRim",
+    "LeftMedallion_Cannon_RailL",
+    "LeftMedallion_Cannon_RailR",
+    "LeftMedallion_Cannon_Muzzle",
+    "LeftMedallion_Cannon_AimBeam",
+    "LeftMedallion_Cannon_Plunger"
+   ],
+   "descripcion": "El medallon plateado izquierdo rota como torreta de canon: al activar modo canon, la bola del domo cae a la recamara, el canon barre el tablero con mira laser y el jugador dispara con Espacio hacia el Hotel o blancos."
+  },
+  {
+   "id": "center_popup_save_post",
+   "tipo": "retractable_post",
+   "centro": {
+    "x": 191.0,
+    "y": 686.0,
+    "r": 5.6
+   },
+   "altura_activo_z": 19.2,
+   "altura_retraido_z": -19.0,
+   "duracion_ball_save_s": 10.0,
+   "mallas_animables": [
+    "CenterPost_PopUp_Shaft",
+    "CenterPost_PopUp_Rubber",
+    "CenterPost_PopUp_GlowCap",
+    "CenterPost_PopUp_Pin"
+   ],
+   "descripcion": "Poste salvador retractil centrado en el medallon SHOOT AGAIN entre los flippers: emerge fisicamente durante Ball Save (10 s) impidiendo drenaje central y se hunde bajo el tablero al terminar."
+  },
+  {
+   "id": "red_disc_turntable",
+   "tipo": "spinning_disc",
+   "centro": {
+    "x": 148.0,
+    "y": 136.0,
+    "r": 22.0
+   },
+   "mallas_animables": [
+    "RedDisc_Rotor_CapBase",
+    "RedDisc_Rotor_SpinBar",
+    "RedDisc_Rotor_CenterMag"
+   ],
+   "descripcion": "Disco espiral magnetico giratorio que acelera y desvia la bola lateralmente hacia el banco de 4 blancos o hacia la galeria superior."
+  },
+  {
+   "id": "manifold_diverter_gate",
+   "tipo": "diverter_gate",
+   "centro": {
+    "x": 327.0,
+    "y": 166.0,
+    "z": 60.0
+   },
+   "rutas": [
+    "R2_CrossDiagonal_ToLeftInlane",
+    "R3_RightStackTop_ToInlane"
+   ],
+   "mallas_animables": [
+    "Manifold_DiverterArm",
+    "Manifold_RouteLED_Left",
+    "Manifold_RouteLED_Right"
+   ],
+   "descripcion": "Brazo desviador articulado en el manifold derecho: alterna retornos entre el wireform diagonal cruzado (inlane izq) y la pila derecha (inlane der)."
+  },
+  {
+   "id": "left_outlane_kickback",
+   "tipo": "kickback",
+   "entrada": {
+    "x": 41.0,
+    "y": 588.0,
+    "z": 0.0,
+    "r": 12.0
+   },
+   "mallas_animables": [
+    "LeftOutlane_KickbackPlunger",
+    "LeftOutlane_KickbackArrow"
+   ],
+   "descripcion": "Kickback laser en el outlane izquierdo que devuelve la bola hacia arriba cuando esta encendido."
+  }
+ ]
+}

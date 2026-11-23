@@ -72,5 +72,8 @@ function send(label) {
   }).catch(() => {});
 }
 
-setTimeout(() => send("15s"), 15000);
-setTimeout(() => send("45s"), 45000);
+// fuera de Reddit (build de itch.io) no hay servidor de la app: no se manda nada
+if (import.meta.env.MODE !== "itch") {
+  setTimeout(() => send("15s"), 15000);
+  setTimeout(() => send("45s"), 45000);
+}

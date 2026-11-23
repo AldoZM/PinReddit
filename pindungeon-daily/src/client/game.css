@@ -43,7 +43,8 @@ body {
   opacity: 0.8;
 }
 
-/* marcador de matriz de puntos arriba de la mesa (lo acomoda juegoGemini.js) */
+/* tablero ilustrado y marcador de matriz de puntos arriba de la mesa (los acomoda juegoGemini.js) */
+#tablero,
 #dmd {
   position: absolute;
   image-rendering: pixelated;

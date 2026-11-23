@@ -18,7 +18,7 @@ const enMesa = (p) => p.z0 < 5 && p.z1 >= 8;
 const NO_SOLIDOS = /^(Flipper_|Plunger_|Kickout_|Pinball_|Playfield_|Drain_|LaunchLane_Floor$|Corner_Spandrel_|Cabinet_|MissionBank_|Lockdown|Apron_Wing_.*_Trim)/;
 
 // rectangulo de un muro (segmento con grosor) como 4 puntos
-function cajaDeSegmento(a, b, grosor) {
+export function cajaDeSegmento(a, b, grosor) {
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
   const len = Math.hypot(dx, dy) || 1;
@@ -38,7 +38,7 @@ function centro(pts) {
 }
 
 // paleta: el contorno de Gemini es media vuelta alrededor del eje y media alrededor de la punta
-function paleta(rubber, derecha) {
+export function paleta(rubber, derecha) {
   const pts = rubber.puntos;
   const m = pts.length / 2;
   const eje = [(pts[0][0] + pts[m - 1][0]) / 2, (pts[0][1] + pts[m - 1][1]) / 2];
@@ -211,8 +211,8 @@ export function leerMesa(datos) {
   // y una bola que sale despacio del lock no subia ese escalon
   const lock = [278, 384, zc + 3];
   mesa.rieles.cripta = { puntos: [...c.crypt_ramp_ctrl, [278, 402, zc + 2], lock].map(p3), fin: "lock" };
-  mesa.rieles.r3 = { puntos: [lock, [262, 386, zc + 1], ...c.R3_CrossTable_ToLeftInlane].map(p3), fin: "mesa" };
-  mesa.rieles.r4 = { puntos: [lock, [296, 392, zc + 1], ...c.R4_CryptToRightInlane].map(p3), fin: "mesa" };
+  mesa.rieles.r3 = { puntos: [lock, [262, 386, zc + 1], ...c.R3_CrossTable_ToLeftInlane].map(p3), fin: "mesa", regreso: "lock" };
+  mesa.rieles.r4 = { puntos: [lock, [296, 392, zc + 1], ...c.R4_CryptToRightInlane].map(p3), fin: "mesa", regreso: "lock" };
   // bocas: un poco antes de los postes de la entrada, para que la bola entre sin pegarles
   const boca = (curva) => {
     const [a, b] = [curva[0], curva[1]];
@@ -230,7 +230,7 @@ export function leerMesa(datos) {
 // el piso choca con el costado de la rampa en vez de cruzarla; a la rampa solo se entra por la boca.
 // En px de Gemini: la bola mide 20 de alto y la cubierta tiene 4 de grosor.
 const ALTURA_LIBRE = 26;
-function paredesDeRampa(nombre, ctrl, medioAncho) {
+export function paredesDeRampa(nombre, ctrl, medioAncho) {
   const path = new RailPath(ctrl);
   const lados = [[], []];
   let fin = null;
@@ -255,7 +255,7 @@ function paredesDeRampa(nombre, ctrl, medioAncho) {
 
 // tapa en "V" en el extremo alto de las paredes: la bola que viene de arriba (pasando por debajo de la rampa)
 // resbala hacia un lado en vez de meterse al piso de la parte baja de la rampa
-function tapaEnV(nombre, r) {
+export function tapaEnV(nombre, r) {
   const a = r.izq[r.izq.length - 1];
   const b = r.der[r.der.length - 1];
   const punta = [(a[0] + b[0]) / 2 + r.fin.t[0] * 12, (a[1] + b[1]) / 2 + r.fin.t[1] * 12];
@@ -263,7 +263,7 @@ function tapaEnV(nombre, r) {
 }
 
 // slingshot: el lado de goma es el que mira al centro de la mesa; solo ese lado patea
-function sling(puntos) {
+export function sling(puntos) {
   const c = centro(puntos);
   let mejor = null;
   for (let i = 0; i < puntos.length; i++) {

@@ -5,18 +5,59 @@
 // La fisica usa esos px x1.28 (ver mesaGemini.js).
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LW, LH, PALETTE_SHADER, toon } from "./render.js";
-import { MesaGemini } from "./fisicaGemini.js";
+import { MesaGemini, VALLA_PASADAS } from "./fisicaGemini.js";
 import { K } from "./mesaGemini.js";
-import { Marcador } from "./marcador.js";
-import datos from "./mesa_gemini.json";
+import { Marcador, conComas } from "./marcador.js";
+import { Tablero } from "./tablero.js";
+import { leerMesaNocturna } from "./mesaNocturna.js";
+import datosGemini from "./mesa_gemini.json";
+import datosNocturna from "./mesa_nocturna.json";
+
+// mesas disponibles; se cambia con ?mesa=gemini|nocturna, con la tecla T o tocando el tablero de arriba
+const MESAS = {
+  nocturna: { datos: datosNocturna, glb: "assets/mapa_05_nocturna.glb", leer: leerMesaNocturna },
+  gemini: { datos: datosGemini, glb: "assets/mapa3d_v3.glb" },
+};
+// fuera de Reddit (build de itch.io para probar con amigos) solo va el mapa 05: la mesa de Gemini copia el
+// acomodo de Space Cadet y no se comparte
+if (import.meta.env.MODE === "itch") delete MESAS.gemini;
+function leerMesaElegida() {
+  const q = new URLSearchParams(location.search).get("mesa");
+  if (MESAS[q]) return q;
+  try {
+    const g = localStorage.getItem("pdd_mesa");
+    if (MESAS[g]) return g;
+  } catch {
+    /* sin almacenamiento */
+  }
+  return "nocturna";
+}
+const MESA = leerMesaElegida();
+function cambiarMesa() {
+  const lista = Object.keys(MESAS);
+  if (lista.length < 2) return;
+  const otra = lista[(lista.indexOf(MESA) + 1) % lista.length];
+  try {
+    localStorage.setItem("pdd_mesa", otra);
+  } catch {
+    /* sin almacenamiento: solo con ?mesa= */
+  }
+  const url = new URL(location.href);
+  url.searchParams.set("mesa", otra);
+  location.replace(url);
+}
 
 const DT = 1 / 240;
 const canvas = document.getElementById("c");
 const hud = document.getElementById("hud");
 const help = document.getElementById("help");
 const marcador = new Marcador(document.getElementById("dmd"));
-const table = new MesaGemini(datos);
+const tablero = new Tablero(document.getElementById("tablero"));
+document.getElementById("tablero").addEventListener("pointerdown", cambiarMesa);
+marcador.avisar(MESA === "nocturna" ? "NIGHT CITY" : "CRYPT TABLE", 2.5);
+const table = new MesaGemini(MESAS[MESA].datos, { leer: MESAS[MESA].leer });
 // celular (toque) o computadora (teclado): cambia la ayuda en pantalla; los dos controles funcionan siempre
 const tactil = matchMedia("(pointer: coarse)").matches;
 const AYUDA = tactil
@@ -24,19 +65,29 @@ const AYUDA = tactil
   : { juego: "Z / \u2190 left flipper \u00b7 M / \u2192 right \u00b7 hold Space to launch \u00b7 B: ball", otra: "PRESS SPACE" };
 help.textContent = AYUDA.juego;
 
-// el marcador va arriba de la mesa, como el display de una maquina; los dos caben en la pantalla
+// de arriba a abajo: el tablero ilustrado, el marcador y la mesa, como el frente de una maquina. La mesa
+// y el marcador se ven completos siempre; el tablero usa lo que sobre (entre 0.22 y 0.34 del ancho)
 function acomodar() {
   const dmd = document.getElementById("dmd");
-  const alto = 512 / 288 + 1 / 4; // alto de mesa + marcador por cada px de ancho
-  const w = Math.floor(Math.min(innerWidth, innerHeight / alto));
-  const top = Math.max(0, Math.floor((innerHeight - w * alto) / 2));
+  const bg = document.getElementById("tablero");
+  const MESA = 512 / 288;
+  const DMD = 1 / 4;
+  const [BG_MIN, BG_MAX] = [0.22, 0.34];
+  const w = Math.floor(Math.min(innerWidth, innerHeight / (MESA + DMD + BG_MIN)));
+  const H = Math.round(128 * Math.min(BG_MAX, Math.max(BG_MIN, innerHeight / w - MESA - DMD)));
+  tablero.medir(H);
+  const hBg = Math.round((tablero.H * w) / 128);
+  const hDmd = Math.round(w / 4);
+  const hMesa = Math.round((w * 512) / 288);
+  const top = Math.max(0, Math.floor((innerHeight - hBg - hDmd - hMesa) / 2));
   const left = Math.floor((innerWidth - w) / 2);
-  Object.assign(dmd.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${Math.round(w / 4)}px` });
+  Object.assign(bg.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hBg}px` });
+  Object.assign(dmd.style, { left: `${left}px`, top: `${top + hBg}px`, width: `${w}px`, height: `${hDmd}px` });
   Object.assign(canvas.style, {
     left: `${left}px`,
-    top: `${top + Math.round(w / 4)}px`,
+    top: `${top + hBg + hDmd}px`,
     width: `${w}px`,
-    height: `${Math.round((w * 512) / 288)}px`,
+    height: `${hMesa}px`,
     transform: "none",
     maxWidth: "none",
     maxHeight: "none",
@@ -84,6 +135,32 @@ sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 480, bottom: -480, near: 10, far: 2000 });
 sun.shadow.bias = -0.002;
 scene.add(amb, sun, sun.target);
+
+// luces de juego: una sigue a la bola mientras va por un riel (ilumina el riel donde va) y dos se turnan
+// para el destello de los bumpers. Siempre estan en la escena (con intensidad 0 si no se usan): agregar o
+// quitar luces obliga a recompilar los materiales y da tirones
+const luzRiel = new THREE.PointLight("#2ce8f5", 0, 90, 1);
+const lucesBumper = [0, 1].map(() => new THREE.PointLight("#feae34", 0, 110, 1));
+scene.add(luzRiel, ...lucesBumper);
+// vallas de los outlanes: una barra de neon por valla. Cian con las 2 pasadas, naranja con 1, blanca al
+// golpe; cuando se acaban se hunde en la mesa y sube con la siguiente bola
+const COLOR_VALLA = ["#2ce8f5", "#f77622"];
+const vallas = table.vallas.map((v) => {
+  const [ax, ay] = [v.a[0] / K, v.a[1] / K];
+  const [bx, by] = [v.b[0] / K, v.b[1] / K];
+  const largo = Math.hypot(bx - ax, by - ay);
+  const mat = toon({ color: COLOR_VALLA[0], emissive: COLOR_VALLA[0], emissiveIntensity: 0.7 });
+  const malla = new THREE.Mesh(new THREE.BoxGeometry(largo, 12, 4), mat);
+  malla.position.copy(toV((v.a[0] + v.b[0]) / 2, (v.a[1] + v.b[1]) / 2, 6 * K));
+  malla.rotation.y = -Math.atan2(by - ay, bx - ax);
+  malla.castShadow = true;
+  scene.add(malla);
+  return { v, malla, mat, alto: 1 };
+});
+let luzRielNivel = 0;
+let siguienteLuzBumper = 0;
+const destelloBumper = lucesBumper.map(() => 0);
+const LUZ = { riel: 300, bumper: 700, bumperSeg: 0.3 };
 
 // bola: una de las 50 de PinDungeon (assets/bolas, convertidas por herramientas/convertir_bolas.py) que gira
 // segun lo que recorre, para que se vea rodar. El brillo blanco de caricatura no gira: mira siempre a la luz
@@ -147,7 +224,7 @@ function quitarDelModelo(o) {
   o.parent.remove(o);
 }
 
-new GLTFLoader().load("assets/mapa3d_v3.glb", (gltf) => {
+new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
   const root = gltf.scene;
   root.scale.setScalar(200); // metros a px de Gemini (1 px = 0.005 m)
   root.updateMatrixWorld(true);
@@ -159,6 +236,7 @@ new GLTFLoader().load("assets/mapa3d_v3.glb", (gltf) => {
       toon({ color: m.color, emissive: m.emissive, emissiveIntensity: Math.min(1, m.emissiveIntensity || 0), map: m.map || null })
     );
     o.material = Array.isArray(old) ? mats : mats[0];
+    o.userData.matKey = Array.isArray(old) ? null : old.uuid;
     o.castShadow = o.receiveShadow = true;
     // las bolas del modelo eran de muestra: la bola de verdad es la de la fisica
     if (/^Pinball_/.test(o.name)) quitarDelModelo(o);
@@ -166,10 +244,12 @@ new GLTFLoader().load("assets/mapa3d_v3.glb", (gltf) => {
     const m = o.name.match(/^(Bumper_\w+?)_(GlowRing|CapBase)$|^(Chest_Center_\d|Hazard_\w\d|Medal_\d)_(Body|Base|TopGem|Crest)$/);
     if (m) {
       const key = m[1] || m[3];
+      o.userData.destella = true;
       if (!destellos.has(key)) destellos.set(key, []);
       destellos.get(key).push(...mats.map((mt) => ({ mt, base: mt.emissive.clone(), baseI: mt.emissiveIntensity })));
     }
   }
+  juntarFijas(mallas);
   // paletas: sus vertices vienen en coordenadas del mundo; se pasan a un pivote en el eje para girarlas
   for (const fl of table.flippers) {
     const lado = fl.def.right ? "Right" : "Left";
@@ -193,6 +273,38 @@ new GLTFLoader().load("assets/mapa3d_v3.glb", (gltf) => {
   window.__ready = true;
   requestAnimationFrame(loop);
 });
+
+// Las piezas que no se mueven ni destellan se juntan en una malla por material: el mapa 05 trae 1078 mallas y
+// cada una costaba un dibujo por pasada (color, normales y sombra). Se dejan sueltas las paletas, las que
+// destellan y las que las zonas interactivas van a animar (mallas_animables del JSON).
+function juntarFijas(mallas) {
+  const animables = (MESAS[MESA].datos.zonas_interactivas ?? []).flatMap((z) => z.mallas_animables ?? []);
+  const grupos = new Map();
+  for (const o of mallas) {
+    if (!o.parent || !o.userData.matKey || o.userData.destella) continue;
+    if (/^(Pinball_|Flipper_)/.test(o.name) || animables.some((a) => o.name.startsWith(a))) continue;
+    const g = o.geometry;
+    const key = `${o.userData.matKey}|${Object.keys(g.attributes).sort().join(",")}|${g.index ? 1 : 0}`;
+    if (!grupos.has(key)) grupos.set(key, []);
+    grupos.get(key).push(o);
+  }
+  let antes = 0;
+  let despues = 0;
+  for (const lista of grupos.values()) {
+    antes += lista.length;
+    despues++;
+    if (lista.length < 2) continue;
+    const geos = lista.map((o) => o.geometry.clone().applyMatrix4(o.matrixWorld));
+    const junta = mergeGeometries(geos, false);
+    if (!junta) continue;
+    const malla = new THREE.Mesh(junta, lista[0].material);
+    malla.castShadow = malla.receiveShadow = true;
+    malla.name = `Junta_${lista[0].name}`;
+    for (const o of lista) o.parent.remove(o);
+    scene.add(malla);
+  }
+  window.__mallas = { antes, despues };
+}
 
 function destellar(nombre, t) {
   const lista = destellos.get(nombre);
@@ -229,7 +341,36 @@ function draw(now) {
     if (ballMat.emissiveMap) ballMat.emissiveMap.offset.x = f / bolaActual.frames;
   }
   for (const p of paletas) p.pivot.rotation.y = -(p.fl.body.getAngle() - p.fl.reposo);
-  for (const bm of table.bumpers) destellar(bm.nombre, bm.hit);
+  for (const bm of table.bumpers) {
+    destellar(bm.nombre, bm.hit);
+    // golpe nuevo: una de las dos luces salta al bumper y se apaga sola
+    if (bm.hit > 0 && !bm.luz) {
+      const i = siguienteLuzBumper++ % lucesBumper.length;
+      lucesBumper[i].position.copy(toV(bm.x, bm.y, 30));
+      destelloBumper[i] = LUZ.bumperSeg;
+    }
+    bm.luz = bm.hit > 0;
+  }
+  const dtLuz = Math.min(0.05, (now - (draw.antes ?? now)) / 1000);
+  draw.antes = now;
+  for (const vl of vallas) {
+    const arriba = vl.v.golpes < VALLA_PASADAS;
+    vl.alto = Math.max(0, Math.min(1, vl.alto + (arriba ? 5 : -3) * dtLuz));
+    vl.malla.visible = vl.alto > 0.02;
+    vl.malla.position.y = 6 - 14 * (1 - vl.alto);
+    const color = vl.v.hit > 0 ? "#ffffff" : COLOR_VALLA[Math.min(vl.v.golpes, 1)];
+    vl.mat.color.set(color);
+    vl.mat.emissive.set(color);
+  }
+  lucesBumper.forEach((l, i) => {
+    destelloBumper[i] = Math.max(0, destelloBumper[i] - dtLuz);
+    l.intensity = LUZ.bumper * (destelloBumper[i] / LUZ.bumperSeg) ** 2;
+  });
+  // en el riel (y en los portales) la luz va con la bola, un poco arriba; prende y apaga suave
+  const enRiel = table.modo === "riel" || table.modo === "portal";
+  luzRielNivel = Math.max(0, Math.min(1, luzRielNivel + (enRiel ? 6 : -4) * dtLuz));
+  luzRiel.intensity = LUZ.riel * luzRielNivel;
+  luzRiel.position.copy(ball.position).y += 18;
   for (const bl of table.blancos) destellar(bl.nombre, bl.hit);
   r.setRenderTarget(rt);
   r.render(scene, cam);
@@ -270,6 +411,7 @@ addEventListener("keydown", (e) => {
     plunger(true);
   }
   // B cambia de bola (para probar las de PinDungeon mientras se hace el selector)
+  if (e.code === "KeyT") cambiarMesa();
   if (e.code === "KeyB" && bolas.length) {
     const i = (bolas.indexOf(bolaActual) + 1) % bolas.length;
     ponerBola(bolas[i]);
@@ -303,6 +445,54 @@ const release = (e) => {
 canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
 
+// --- animaciones: cada cosa de la mesa tiene su nivel (ver marcador.js) ---------------------------------
+const NOMBRES = { cripta: "CRYPT", balcon: "BALCONY", domo: "DOME", u: "U-TURN", torre: "TOWER", hotel: "ELEVATOR", metro: "SUBWAY" };
+const GRANDES = { balcon: { titulo: "BALCONY!", dibujo: "estrella" }, hotel: { titulo: "ROOFTOP!", dibujo: "estrella" } };
+const PORTAL = { hotel: "GOING UP", metro: "UNDERGROUND" };
+function efecto(ev) {
+  const nivel = (tipo, datos) => {
+    marcador.animar(tipo, datos);
+    tablero.reaccion(tipo === "gameover" ? "fin" : tipo);
+  };
+  const mas = (p) => `+${conComas(p)}`;
+  switch (ev.kind) {
+    case "bumper":
+    case "blanco":
+      nivel("chico", { texto: mas(ev.puntos) });
+      break;
+    case "sling":
+      tablero.reaccion("chico");
+      break;
+    case "rail_in":
+      if (NOMBRES[ev.riel]) nivel("mediano", { titulo: NOMBRES[ev.riel], sub: "RAMP" });
+      break;
+    case "portal":
+      nivel("mediano", { titulo: NOMBRES[ev.portal] ?? "PORTAL", sub: PORTAL[ev.portal] });
+      break;
+    case "rail_out":
+      if (GRANDES[ev.riel]) nivel("grande", { ...GRANDES[ev.riel], puntos: ev.puntos });
+      else nivel("mediano", { titulo: NOMBRES[ev.riel] ?? "RAIL", sub: mas(ev.puntos) });
+      break;
+    case "lock":
+      nivel("grande", { titulo: "CRYPT LOCK", puntos: ev.puntos, dibujo: "calavera" });
+      break;
+    case "kickout":
+      nivel("mediano", { titulo: "KICKOUT", sub: mas(ev.puntos) });
+      break;
+    case "valla":
+      nivel("mediano", { titulo: "SAVED!", sub: ev.quedan ? `${ev.quedan} GATE LEFT` : "GATE DOWN" });
+      break;
+    case "drain":
+      nivel("fin", { titulo: "BALL LOST" });
+      break;
+    case "game_over":
+      nivel("gameover");
+      break;
+  }
+}
+window.__efecto = efecto; // para probar las animaciones desde la consola o las capturas
+window.__mesa = table;
+
 // --- ciclo: fisica a paso fijo, dibujo y medidor ------------------------------------------------------
 let frames = 0;
 let worst = 0;
@@ -324,13 +514,11 @@ function loop(now) {
     n++;
   }
   for (const ev of table.events.splice(0)) {
-    if (ev.kind === "lock") marcador.avisar("CRYPT LOCK +2,500");
-    if (ev.kind === "rail_out" && ev.riel === "balcon") marcador.avisar("BALCONY! +10,000");
-    if (ev.kind === "kickout") marcador.avisar("KICKOUT +1,000");
-    if (ev.kind === "drain") marcador.avisar(`BALL ${ev.bola}`, 1.2);
+    efecto(ev);
   }
   draw(now);
   marcador.dibujar({ score: table.score, bola: table.bola, gameOver: table.gameOver, ayuda: AYUDA.otra }, dt);
+  tablero.dibujar(dt, table.gameOver);
   frames++;
   if (now - lastFpsAt >= 1000) {
     const fps = (frames * 1000) / (now - lastFpsAt);

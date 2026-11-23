@@ -1,19 +1,21 @@
 // Sonda sin ventana de la mesa de Gemini. Un bot lanza y mueve las paletas cuando la bola baja cerca.
 // Mide: lanzamientos que llegan a la mesa, atorones (y donde), por donde se pierden las bolas, rampas
 // completas y regresos, bumpers, slingshots, blancos y kickouts.
-// Uso: node herramientas/sim_gemini.mjs [LANZAMIENTOS]
+// Uso: node herramientas/sim_gemini.mjs [LANZAMIENTOS] [gemini|nocturna]
 import { readFileSync } from "fs";
 import { MesaGemini, PX } from "../src/client/pinball/fisicaGemini.js";
+import { leerMesaNocturna } from "../src/client/pinball/mesaNocturna.js";
 
-const datos = JSON.parse(readFileSync(new URL("../src/client/pinball/mesa_gemini.json", import.meta.url), "utf8"));
+const MAPA = process.argv[3] || "gemini";
+const datos = JSON.parse(readFileSync(new URL(`../src/client/pinball/mesa_${MAPA}.json`, import.meta.url), "utf8"));
 const DT = 1 / 240;
 const LAUNCHES = Number(process.argv[2] || 200);
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-const t = new MesaGemini(datos, { bolas: Infinity });
+const t = new MesaGemini(datos, { bolas: Infinity, leer: MAPA === "nocturna" ? leerMesaNocturna : undefined });
 // como llega la bola a cada boca: rapidez a lo largo del riel (px/s) y direccion (grados, 90 = hacia arriba)
-const bocas = { balcon: [], cripta: [] };
+const bocas = Object.fromEntries(Object.entries(t.rieles).filter(([, r]) => r.def.boca).map(([n]) => [n, []]));
 const entrarBoca = t.entrarBoca.bind(t);
 t.entrarBoca = (n) => {
   const v = t.ball.getLinearVelocity();
@@ -94,7 +96,10 @@ const s = t.stats;
 console.log(`lanzamientos: ${launches}, llegaron a la mesa: ${reach}, tiempo simulado: ${time.toFixed(0)} s`);
 console.log(`atorones: ${stuck} ${stuckAt.slice(0, 12).join(" ")}`);
 console.log(`bolas perdidas: ${s.drains} (por la izquierda ${drains.izq}, centro ${drains.centro}, derecha ${drains.der})`);
-console.log(`rampa del balcon: ${s.balcon} completas de ${s.balconIntentos} toques de boca | rampa de la cripta: ${s.cripta} de ${s.criptaIntentos} | regresos: ${s.regresos} | altura max ${(maxZ / 1.28).toFixed(0)}`);
+const rampas = Object.keys(bocas).map((n) => `${n}: ${s[n]} completas de ${s[n + "Intentos"]} toques`).join(" | ");
+console.log(`rampas: ${rampas} | regresos: ${s.regresos} | altura max ${(maxZ / 1.28).toFixed(0)}`);
+const otros = Object.entries(t.rieles).filter(([, r]) => !r.def.boca).map(([n]) => `${n} ${s[n]}`);
+console.log(`rieles sin boca: ${otros.join(", ")} | portales: ${(t.mesa.portales ?? []).map((p) => `${p.nombre} ${s[p.nombre]}`).join(", ") || "ninguno"}`);
 for (const [n, a] of Object.entries(bocas)) {
   const buenas = a.filter(([al]) => al >= 300).length;
   console.log(`boca ${n}: ${a.length} toques, ${buenas} con rapidez >= 300 a lo largo; primeros: ${JSON.stringify(a.slice(0, 14))}`);

@@ -69,9 +69,11 @@ const ROLL_DAMP = 0.12; // 1/s, rozamiento del alambre
 export class RailRide {
   // zCost: cuanto cuesta subir (1 = mesa real de 6.5 grados). En rampas altas se baja para que un buen tiro
   // de paleta las complete; el dibujo sigue usando la altura completa.
-  constructor(path, zCost = 1) {
+  // motor: rapidez fija en px/s (elevadores, tuneles): no frena ni acelera, siempre llega
+  constructor(path, zCost = 1, motor = 0) {
     this.path = path;
     this.zCost = zCost;
+    this.motor = motor;
     this.s = 0;
     this.v = 0; // px/s a lo largo del riel (+ = hacia la salida)
   }
@@ -84,8 +86,11 @@ export class RailRide {
   // avanza; devuelve null mientras sigue en el riel, o { where: "end" | "mouth", x, y, vx, vy } al salir
   step(dt) {
     const { t } = this.path.at(this.s);
-    const a = G_PLANE * t[1] - G_NORMAL * this.zCost * t[2];
-    this.v += (a - ROLL_DAMP * this.v) * dt;
+    if (this.motor) this.v = this.motor;
+    else {
+      const a = G_PLANE * t[1] - G_NORMAL * this.zCost * t[2];
+      this.v += (a - ROLL_DAMP * this.v) * dt;
+    }
     this.s += this.v * dt;
     if (this.s >= this.path.length) {
       const end = this.path.at(this.path.length);

@@ -6,7 +6,10 @@
 //   "mesa"    fisica plana de planck;
 //   "riel"    sobre una curva con altura (rail.js): rampa del balcon, rampa de la cripta, rieles 3 y 4;
 //   "lock"    detenida en el lock de la camara elevada de la cripta, antes de bajar por el riel 3 o el 4;
-//   "kickout" detenida en el kickout derecho, antes de que la escupa.
+//   "kickout" detenida en el kickout derecho, antes de que la escupa;
+//   "portal"  detenida en la entrada de un riel motorizado (mapa 05: elevador del hotel, tunel del metro).
+//
+// La misma clase corre otras mesas: opciones.leer es la funcion que convierte su JSON (mesaNocturna.js).
 import { World, Vec2, Circle, Polygon, Edge, RevoluteJoint } from "planck";
 import { leerMesa } from "./mesaGemini.js";
 import { RailPath, RailRide } from "./rail.js";
@@ -48,7 +51,13 @@ export const PUNTOS = {
   lock: 2500, // la rampa de la cripta completa
   balcon: 10000, // la rampa del balcon completa
   rielBajada: 500, // la bola baja del lock por el riel 3 o el 4
+  // mapa 05
+  domo: 1500, // la rampa del domo completa
+  rampa: 2000, // la rampa en U o la de la torre hasta el manifold
+  hotel: 5000, // el elevador del hotel
+  metro: 3000, // el tunel del metro
 };
+export const VALLA_PASADAS = 2; // pasadas que aguanta cada valla de outlane por bola
 const WALL_BIT = 0x0002; // las paletas no chocan con los muros (los embudos tocan su base)
 
 // patada activa de kick.lua: conserva casi todo lo lateral y suma la patada sobre la normal
@@ -67,7 +76,7 @@ export class MesaGemini {
     this.score = 0;
     this.bola = 1;
     this.gameOver = false;
-    const mesa = (this.mesa = leerMesa(datos));
+    const mesa = (this.mesa = (opciones.leer ?? leerMesa)(datos));
     this.world = new World({ gravity: new Vec2(0, m(TUNING.gravity)) });
     this.events = [];
     this.pending = [];
@@ -83,6 +92,11 @@ export class MesaGemini {
       balcon: 0, balconIntentos: 0, cripta: 0, criptaIntentos: 0, regresos: 0,
       bumpers: 0, slings: 0, blancos: 0, kickouts: 0, drains: 0,
     };
+    for (const [nombre, r] of Object.entries(mesa.rieles)) {
+      this.stats[nombre] ??= 0;
+      if (r.boca) this.stats[nombre + "Intentos"] ??= 0;
+    }
+    this.desviador = 0; // a que bajada manda el desviador la siguiente bola
 
     const fijos = this.world.createBody({ type: "static" });
     const solido = (shape, rest, data) =>
@@ -108,16 +122,31 @@ export class MesaGemini {
       filterCategoryBits: WALL_BIT,
       userData: { type: "compuerta" },
     });
-    fijos.createFixture({
-      shape: new Circle(V(mesa.kickout.x, mesa.kickout.y), m(mesa.kickout.r * 0.45)),
-      isSensor: true,
-      userData: { type: "kickout" },
+    if (mesa.kickout) {
+      fijos.createFixture({
+        shape: new Circle(V(mesa.kickout.x, mesa.kickout.y), m(mesa.kickout.r * 0.45)),
+        isSensor: true,
+        userData: { type: "kickout" },
+      });
+    }
+    // vallas de los outlanes: solidas hasta que la bola pasa VALLA_PASADAS veces; suben con cada bola nueva
+    this.vallas = (mesa.vallas ?? []).map((v) => {
+      v.fixture = solido(new Polygon(v.puntos.map(([x, y]) => V(x, y))), 0.5, { type: "valla", ref: v });
+      v.golpes = 0;
+      v.hit = 0;
+      v.espera = 0;
+      return v;
     });
+    // portales: la bola entra al sensor, se detiene y sale por un riel motorizado
+    for (const p of mesa.portales ?? []) {
+      this.stats[p.nombre] = 0;
+      fijos.createFixture({ shape: new Circle(V(p.x, p.y), m(p.r * 0.6)), isSensor: true, userData: { type: "portal", ref: p } });
+    }
 
     this.rieles = {};
     for (const [nombre, r] of Object.entries(mesa.rieles)) {
       const path = new RailPath(r.puntos);
-      this.rieles[nombre] = { nombre, def: r, path, ride: new RailRide(path, TUNING.zCost[nombre] ?? 1) };
+      this.rieles[nombre] = { nombre, def: r, path, ride: new RailRide(path, r.zCost ?? TUNING.zCost[nombre] ?? 1, r.motor) };
       if (r.boca) {
         fijos.createFixture({ shape: new Circle(V(r.boca.x, r.boca.y), m(r.boca.r)), isSensor: true, userData: { type: "boca", riel: nombre } });
       }
@@ -209,6 +238,10 @@ export class MesaGemini {
   }
 
   resetBall() {
+    for (const v of this.vallas ?? []) {
+      v.golpes = 0;
+      v.fixture.setSensor(false);
+    }
     this.modo = "mesa";
     this.ball.setActive(true);
     this.ball.setTransform(V(this.mesa.inicio.x, this.mesa.inicio.y), 0);
@@ -256,7 +289,12 @@ export class MesaGemini {
 
   finDeRiel(out) {
     const r = this.riel;
-    if (out.where === "mouth" && r.def.boca === undefined) {
+    if (out.where === "mouth" && r.def.boca === undefined && !r.def.regreso) {
+      // un riel sin boca que se quedo sin fuerza (no deberia pasar): la empuja a seguir
+      this.subirRiel(r.nombre, 150);
+      return;
+    }
+    if (out.where === "mouth" && r.def.regreso === "lock") {
       // un riel que sale del lock (3 o 4) y no tuvo fuerza: regresa al lock y vuelve a salir
       this.detener("lock", out.x, out.y, TUNING.lockTime * 0.5);
       this.parada.z = r.path.at(0).p[2];
@@ -268,19 +306,43 @@ export class MesaGemini {
       this.soltar(out.x, out.y, out.vx, out.vy);
       return;
     }
+    this.stats[r.nombre]++;
+    if (r.def.fin === "desviador") {
+      // manifold: alterna la bajada en cada pasada y la bola sigue sin pararse
+      const sig = r.def.siguiente[this.desviador++ % r.def.siguiente.length];
+      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar(r.def.premio ?? "rampa"), siguiente: sig });
+      this.subirRiel(sig, Math.max(150, Math.hypot(out.vx, out.vy)));
+      return;
+    }
     if (r.def.fin === "kickout") {
-      this.stats.balcon++;
       this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar("balcon") });
       this.entrarKickout();
     } else if (r.def.fin === "lock") {
-      this.stats.cripta++;
       this.events.push({ kind: "lock", puntos: this.sumar("lock") });
       this.detener("lock", out.x, out.y, TUNING.lockTime);
       this.parada.z = r.path.at(r.path.length).p[2];
     } else {
-      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar("rielBajada") });
+      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar(r.def.premio ?? "rielBajada") });
       this.soltar(out.x, out.y, out.vx, out.vy);
     }
+  }
+
+  // un rebote cuenta como una pasada (los rebotes seguidos de la misma bajada no cuentan doble)
+  golpeValla(v) {
+    if (v.espera > 0 || v.golpes >= VALLA_PASADAS) return;
+    v.golpes++;
+    v.hit = 0.25;
+    v.espera = 0.6;
+    this.stats.vallas = (this.stats.vallas ?? 0) + 1;
+    this.events.push({ kind: "valla", valla: v.nombre, quedan: VALLA_PASADAS - v.golpes });
+    if (v.golpes >= VALLA_PASADAS) v.fixture.setSensor(true); // se baja: ya no choca
+  }
+
+  entrarPortal(p) {
+    this.stats[p.nombre]++;
+    this.events.push({ kind: "portal", portal: p.nombre });
+    this.portal = p;
+    this.detener("portal", p.x, p.y, p.espera);
   }
 
   entrarKickout() {
@@ -293,14 +355,20 @@ export class MesaGemini {
     this.cooldown = Math.max(0, this.cooldown - dt);
     for (const b of this.bumpers) b.hit = Math.max(0, b.hit - dt);
     for (const b of this.blancos) b.hit = Math.max(0, b.hit - dt);
+    for (const v of this.vallas) {
+      v.hit = Math.max(0, v.hit - dt);
+      v.espera = Math.max(0, v.espera - dt);
+    }
 
     if (this.modo === "riel") {
       const out = this.riel.ride.step(dt);
       if (out) this.finDeRiel(out);
-    } else if (this.modo === "lock" || this.modo === "kickout") {
+    } else if (this.modo === "lock" || this.modo === "kickout" || this.modo === "portal") {
       this.timer -= dt;
       if (this.timer <= 0) {
-        if (this.modo === "lock") {
+        if (this.modo === "portal") {
+          this.subirRiel(this.portal.riel, this.rieles[this.portal.riel].def.motor ?? 300);
+        } else if (this.modo === "lock") {
           // el desviador alterna: una bola baja por el riel 3 (inlane izquierdo), la siguiente por el 4
           const nombre = this.siguienteRiel;
           this.siguienteRiel = nombre === "r3" ? "r4" : "r3";
@@ -324,6 +392,8 @@ export class MesaGemini {
         this.events.push({ kind: "blanco", ref: ev.ref, puntos: this.sumar("blanco") });
       } else if (ev.type === "boca" && this.cooldown <= 0) this.entrarBoca(ev.riel);
       else if (ev.type === "kickout" && this.cooldown <= 0) this.entrarKickout();
+      else if (ev.type === "portal" && this.cooldown <= 0) this.entrarPortal(ev.ref);
+      else if (ev.type === "valla") this.golpeValla(ev.ref);
     }
 
     if (this.modo === "mesa") {
@@ -399,7 +469,7 @@ export class MesaGemini {
       const p = this.riel.ride.position();
       return { x: p[0], y: p[1], z: p[2] };
     }
-    if (this.modo === "lock" || this.modo === "kickout") return { x: this.parada.x, y: this.parada.y, z: this.parada.z ?? 0 };
+    if (this.modo === "lock" || this.modo === "kickout" || this.modo === "portal") return { x: this.parada.x, y: this.parada.y, z: this.parada.z ?? 0 };
     const p = this.ball.getPosition();
     return { x: p.x * PX, y: p.y * PX, z: 0 };
   }
