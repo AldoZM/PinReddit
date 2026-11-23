@@ -1,6 +1,6 @@
 # Bitácora de PinReddit
 
-## Estado actual (2026-11-22, para seguir mañana)
+## Estado actual (2026-11-22 noche, para seguir mañana)
 
 PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (Devpost). Es un juego diario de pinball hecho a partir de **PinDungeon** (repositorio aparte: `AldoZM/PinDungeon`), y se trabaja en un repositorio aparte "para no tener todo revuelto" (Aldo). **La app se llama `pindungeon-daily`** y el juego, "PinDungeon Daily".
 
@@ -8,26 +8,33 @@ PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (
 - **Ramas:**
   - `main`: solo el README y el `.gitignore`.
   - `prueba-tecnica`: todo el trabajo. **La siguiente sesión empieza aquí.**
-- **Lo de la sesión del 2026-11-21/22 (Windows) ya tiene commit y push** en `prueba-tecnica` (5 commits, del `bd4b1b4` al `f88e01c`): la app `pindungeon-daily/`, `Mapa3D/exportar_fisica.py`, lo de AGY en `Mapa3D/` (fondo de arcade y `mapas/`), los cambios de `prueba/herramientas/` y las bitácoras.
+- **Lo de la sesión de la tarde-noche del 2026-11-22 (Windows) ya tiene commit y push** en `prueba-tecnica` (3 commits: el mapa 05 de AGY, la app y las bitácoras). Ver secciones 9 a 13: tablero ilustrado y animaciones del marcador, el mapa 05 de AGY jugable, vallas en los outlanes, luces y el build para itch.io.
 - **Ya está hecho:**
   - la prueba técnica de la Mac (`prueba/`): mesa genérica en pixel art con toon, física de PinDungeon y riel con altura;
-  - **la app de Devvit `pindungeon-daily` corriendo en Reddit** (subreddit de prueba r/pindungeon_daily_dev), con la **mesa de Gemini jugable**: física sacada del mismo generador de Blender, rampas con altura, lock de la cripta, kickout, marcador de matriz de puntos, 3 bolas con GAME OVER y bola con textura que rueda;
-  - medido en el celular de Aldo (Pixel 9 Pro XL): **120 fps estables, carga en 0.5 s**. El look de pixel art con toon se queda;
-  - las 50 bolas de PinDungeon convertidas a texturas para three.js;
-  - AGY ya puede abrir cosas en el escritorio de Aldo (`~/.gemini/abrir.ps1`).
+  - **la app de Devvit `pindungeon-daily` corriendo en Reddit** (subreddit de prueba r/pindungeon_daily_dev, versión v0.0.1.17 en adelante);
+  - **dos mesas jugables:** la de Gemini (copia a Space Cadet; no se comparte) y **el mapa 05 "Metrópolis Nocturna" de AGY**, que ahora es la mesa por defecto. Se cambia tocando el tablero de arriba, con la tecla T o con `?mesa=gemini|nocturna`;
+  - **tablero ilustrado arriba del marcador** (como el vidrio de una máquina) y **animaciones por nivel** en el marcador y en el tablero;
+  - en el mapa 05: física base, las 3 rampas con paredes, el desviador del manifold, los portales del hotel y del metro, **vallas en los outlanes** (2 pasadas por bola) y **luces** (riel y bumpers);
+  - las 50 bolas de PinDungeon que ruedan;
+  - medido en el Pixel 9 Pro XL con la mesa de Gemini: **120 fps estables, carga en 0.5 s**. El mapa 05 falta medirlo en el celular;
+  - **build para itch.io** (`npm run build:itch`) para que amigos prueben sin cuenta de Reddit (solo el mapa 05).
 - **Todavía no se ha hecho:**
+  - las 8 zonas del mapa 05 que faltan (ver sección 10);
   - el juego diario: semilla del día, tabla del día en Redis, compartir como comentario, racha;
   - el selector de bolas (diseño propuesto, falta que Aldo lo apruebe);
-  - la mesa propia (sin Space Cadet ni mesas comerciales);
-  - el README en inglés de la app, el video y la entrega.
+  - el README en inglés final, el video y la entrega.
 
 ## Pendiente para mañana (en este orden)
 
-1. **Aprobar el diseño del selector de bolas** (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
-2. **Mapas de AGY por la sonda:** generalizar el cargador de física (`mesaGemini.js` busca los nombres de curvas del mapa de Gemini: `ramp1_ctrl`, `crypt_ramp_ctrl`, `R2_...`) para que lea los `_fisica.json` de `Mapa3D/mapas/`, y medir atorones y alcance de rampas. Si uno sale bien, puede ser la mesa propia.
-3. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el marciano de Space Invaders y la pantalla tipo Pac-Man del fondo de arcade por arte original.
-4. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
-5. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
+1. **Probar en el celular** lo nuevo (tablero, animaciones, mapa 05, vallas, luces) y medir los fps del mapa 05.
+2. **Drenaje al centro después del lanzamiento** en el mapa 05 (sección 12): elegir entre pedirle a AGY que cambie el protector del medallón o activar el poste salvador del centro (zona 6) al empezar cada bola.
+3. **Elegir el orden de las 8 zonas** del mapa 05 que faltan e implementarlas una por una.
+4. **Feedback del amigo** con el build de itch.io.
+5. **Decidir la mesa de la entrega:** el mapa 05 replica una mesa comercial (lo dice AGY) y su tema se parece a John Wick. Hace falta un acomodo y un tema propios; lo hecho en el código se reusa si el mapa nuevo conserva los nombres de curvas y zonas.
+6. **Aprobar el diseño del selector de bolas** (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
+7. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el arte de Space Invaders y Pac-Man del fondo de arcade.
+8. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
+9. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
 
 ## El hackathon
 
@@ -102,6 +109,17 @@ Aldo pegó las reglas completas (la página de Devpost no se deja leer de forma 
 14. **La bola lleva diseño** para que se vea que rueda.
 15. **Escoger la bola:** las bolas **solo cambian el look y se ganan** (la tabla diaria queda pareja; las demás se desbloquean jugando días seguidos).
 16. **Computadora y celular:** en computadora, teclas; en celular, toques.
+17. **Formato 3D principal (2026-11-22):** trabajar con archivos **`.fbx`** como entregable prioritario en `Mapa3D/`, manteniendo `.blend`, `.glb` y `_fisica.json` sincronizados.
+18. **Interacción con el entorno (2026-11-22):** incorporar mecanismos físicos dinámicos donde la bola transforma y atraviesa el escenario (entrar al edificio y salir por la azotea, auto elevadizo con túnel secreto, drop targets retráctiles con bóveda, medallón cañón giratorio y poste central retráctil), documentados en `.md` para implementación de física.
+
+### Decisiones de Aldo (2026-11-22, tarde-noche)
+
+17. **Puntuación como las máquinas clásicas:** opción A, **tablero ilustrado arriba y la pantalla de puntos abajo**, como las máquinas de los 90. "Cuando pegue en algo, que salga animación."
+18. **Animaciones por nivel** (chico, mediano, grande, fin): "a ver, intentémoslo; si no me convence lo modificamos o lo quitamos".
+19. **Trabajar el mapa 05 de AGY** con su `.md` de mecánicas: primero la física base y la sonda, luego las zonas una por una ("sí me parece, impleméntalo").
+20. **Vallas de seguridad en los outlanes:** aguantan 2 pasadas y vuelven a subir con la siguiente bola.
+21. **Luces:** destello al golpear un bumper y luz en el riel donde va la bola.
+22. **Probar con amigos fuera de Reddit:** build para itch.io, sin cuenta ni invitación.
 
 ## Ojo: propiedad intelectual
 
@@ -115,6 +133,8 @@ El prototipo de Aldo (`index.html`, `index-2.html`) y el mockup de Gemini se bas
   - Las referencias que Aldo le dio a AGY para los mapas nuevos son mesas comerciales con licencia: **The Addams Family, King Kong, John Wick, Pokémon y Star Wars** (Stern/Bally).
   - Los generadores lo dicen por escrito: "arquitectura tipo John Wick", "tipo Star Wars: Fall of the Empire", "tipo King Kong: Myth of Skull Island". En los renders el acomodo se ve genérico, pero esas frases se quitan antes de publicar.
   - El **fondo de arcade** copia arte de otros juegos: el ícono de neón es el sprite del marciano de **Space Invaders** pixel por pixel (`generar_fondo_arcade.py`, `invader_grid`), una pantalla es un laberinto tipo **Pac-Man** (personaje amarillo con boca y fantasmas rosa, cian y naranja) y otra tiene filas de marcianos tipo Space Invaders. Hay que cambiarlos por arte original antes de entregar.
+
+- **Nuevo (2026-11-22, noche), el mapa 05:** AGY lo hizo **replicando una fotografía de una mesa comercial** y lo dice en su bitácora (`Mapa3D/BITACORA.md`, sesión 3): "replica fielmente el layout de una mesa comercial existente". Además, el tema (hotel con elevador, auto deportivo, bóveda de armas) se parece a **John Wick**. En los nombres no hay referencias. **Tiene el mismo problema que la mesa de Gemini:** sirve como base técnica, pero antes de entregar o hacer público hay que cambiar acomodo y tema. El build de itch.io lleva el mapa 05: compartirlo solo por link privado con amigos, no como página pública.
 
 ## Qué se hizo y cómo
 
@@ -277,7 +297,59 @@ Vite + three.js 0.187 + planck 1.5.1. El acomodo de la mesa es genérico, solo p
 
 - **Fondo de arcade** (`Mapa3D/generar_fondo_arcade.py` → `PinReddit_EscenaArcade.blend` (9 MB, mesa + cuarto), `fondo_arcade.glb` (solo el cuarto, 0.6 MB, listo para x200), `PinReddit_FondoArcade.fbx`): cuarto de arcade de los 80/90 alrededor de la mesa, con gabinetes, grúa de peluches, letreros de neón "ARCADE" y "1UP" y alfombra cósmica; paleta Endesga 32. Se ve bien. Problemas: el marciano de Space Invaders y la pantalla tipo Pac-Man (ver propiedad intelectual). Con la cámara actual del juego (casi desde arriba) casi no se vería; para que se note habría que abrir la cámara, y eso le quita espacio a la mesa en el celular.
 - **Tres mapas** (`Mapa3D/mapas/`): `mapa_02_ciberciudad`, `mapa_03_espacio`, `mapa_04_templo`, cada uno con generador, `.blend`, `.fbx`, `.glb` y **`_fisica.json` con el mismo formato que `mesa_gemini.json`**, más la base común `pinball_base.py` (misma escala y gabinete que el mockup). AGY leyó los `AJUSTES` de `mesaGemini.js` y los integró desde el diseño (embudos tangentes, slingshots sin postes apretados, compuerta recortada, bocas de rampa despejadas). En los renders: centro mucho más despejado que el mockup y cada mapa con su color. Falta: generalizar el cargador para leerlos (los nombres de curvas cambian, p. ej. `R1_CyberLeftRamp`) y pasarlos por la sonda. Problema: los generadores citan John Wick, Star Wars y King Kong.
+- **Mapa 05 — Metrópolis Nocturna** (`Mapa3D/mapas/generar_mapa_05_nocturna.py` → `mapa_05_nocturna.fbx` `3.15 MB`, `1078` mallas, `49` materiales, `.blend`, `.glb`, `_fisica.json` y `MAPA_05_NOCTURNA_MECANICAS.md`): construido en Blender `5.3.0` (Steam) con prioridad `.fbx`, calibrado para Endesga 32 y **10 zonas interactivas** (detalle completo de modelado y validación en `Mapa3D/BITACORA.md` Sesión 3; integración jugable en la sección 10 abajo).
 - **Renders** para revisarlos: `Blender --background --disable-autoexec <archivo>.blend --python prueba/herramientas/render_blend.py -- <prefijo>`.
+
+### 9. Tablero ilustrado y animaciones del marcador (2026-11-22)
+
+- **Acomodo** (`juegoGemini.js`, `acomodar()`): de arriba a abajo, tablero, marcador y mesa. La mesa y el marcador se ven completos siempre; el tablero usa lo que sobre de pantalla (entre 0.22 y 0.34 del ancho). En el celular cabe sin achicar la mesa; en computadora la mesa queda un poco más chica.
+- **Tablero** (`tablero.js`, nuevo): 128 px de ancho y de 28 a 44 de alto, dibujado en código con la paleta Endesga 32 (arte provisional; el definitivo puede hacerlo AGY). Muro de ladrillos, título PINDUNGEON en dorado con contorno y sombra roja, DAILY, dos antorchas con flama, dos calaveras y focos arriba y abajo que corren.
+- **Animaciones por nivel** (`marcador.js`, rehecho). Una animación nueva solo reemplaza a la que corre si es igual de importante o más:
+
+| Nivel | Cuándo | Marcador | Tablero |
+|---|---|---|---|
+| Chico | bumper, blanco (sling solo tablero) | "+100" que sube en la esquina | focos en blanco |
+| Mediano | entrar a una rampa, portal, riel, kickout, valla | rayas que se abren, nombre que entra de la derecha, puntos abajo | título blanco, focos rápidos |
+| Grande | lock de la cripta, balcón, azotea del hotel | 3 destellos, aros con calavera o estrella, título letra por letra, puntos contando con chispas | título que cambia de color, focos parpadeando |
+| Fin | bola perdida, game over | "BALL LOST" que cae y rebota; cortina con "GAME OVER" en negativo | título apagado, focos que vuelven uno por uno |
+
+- **Rendimiento:** el marcador solo pinta los puntos que cambian.
+- **Prueba desde la consola:** `__efecto({kind: "lock", puntos: 2500})`.
+
+### 10. El mapa 05 de AGY, "Metrópolis Nocturna" (2026-11-22)
+
+- **Origen:** AGY lo hizo con `Mapa3D/mapas/generar_mapa_05_nocturna.py` y documentó sus mecánicas en `Mapa3D/mapas/MAPA_05_NOCTURNA_MECANICAS.md` (misma escala que Gemini, 47 piezas de física, 12 curvas y 10 zonas interactivas).
+- **Copias en la app** (si AGY lo vuelve a generar, hay que volver a copiarlas): `Mapa3D/mapas/mapa_05_nocturna_fisica.json` → `pindungeon-daily/src/client/pinball/mesa_nocturna.json` y `mapa_05_nocturna.glb` → `pindungeon-daily/public/assets/mapa_05_nocturna.glb`.
+- **Cargador** (`mesaNocturna.js`, nuevo): da la misma forma que `leerMesa()` de Gemini, así se usa el mismo motor. Las funciones comunes (`cajaDeSegmento`, `paleta`, `paredesDeRampa`, `tapaEnV`, `sling`) se exportan de `mesaGemini.js`.
+- **Motor** (`fisicaGemini.js`, generalizado sin cambiar la mesa de Gemini; la sonda de Gemini da exactamente los mismos números):
+  - `opciones.leer`: la función que convierte el JSON de cada mesa;
+  - rieles con `fin: "desviador"` (alterna entre `siguiente`), `zCost` y `premio` propios, y `motor` (rapidez fija; `rail.js`);
+  - **portales:** sensor que detiene la bola y la manda por un riel motorizado (modo `"portal"`);
+  - el kickout es opcional.
+- **Lo que ya funciona en el mapa 05:** muros, 3 bumpers, slingshots, 12 blancos, paletas y compuerta; **rampas** del domo (baja al inlane izquierdo), en U y de la torre (las dos al manifold) con paredes y tapa en V; **desviador** del manifold (alterna la diagonal al inlane izquierdo y la pila derecha); **portal del hotel** (elevador → azotea → manifold) y **portal del metro** (túnel → aro rojo → chute).
+- **Puntos nuevos:** domo 1500, rampa U o torre 2000, hotel 5000, metro 3000.
+- **Faltan 8 zonas del `.md`:** auto elevadizo y túnel secreto (2), bóveda de armas con drop targets (3), banco de 4 blancos retráctiles (4), cañón del medallón (5), poste salvador del centro (6), disco giratorio (8), kickback del outlane izquierdo (10) y el spinner. Por ahora esos blancos solo dan puntos y destellan.
+- **Sonda** (`node herramientas/sim_gemini.mjs 200 nocturna`), con las vallas: **0 atorones**; domo 155 de 376 toques, U 188 de 377, torre 144 de 230; hotel 78, metro 206; ~122 s por bola. 30 empujones automáticos en **(270, 280)**: ahí hay algo plano donde la bola se queda quieta; falta revisarlo.
+- **Rendimiento:** el mapa trae 1078 mallas. Al cargar, `juntarFijas()` junta las que no se mueven ni destellan en una malla por material (985 → 44; se dejan sueltas las paletas, lo que destella y las `mallas_animables` de las zonas). En el navegador sin ventana los dos mapas quedan al tope de 75 fps (antes el mapa 05 iba a 58).
+
+### 11. Vallas en los outlanes y luces (2026-11-22)
+
+- **Vallas** (`mesa.vallas` en `mesaNocturna.js`; lógica en `fisicaGemini.js`, `golpeValla()`): una arriba de cada outlane, inclinada hacia el inlane para que la bola no se quede quieta encima. Cada rebote cuenta como una pasada (los rebotes seguidos de la misma bajada no cuentan doble); a las `VALLA_PASADAS` (2) la valla deja de chocar, y `resetBall()` la vuelve a subir con la siguiente bola. Se dibujan como barra de neón: cian con 2 pasadas, naranja con 1, blanca al golpe; se hunden al bajarse. El marcador muestra "SAVED!" con "1 GATE LEFT" o "GATE DOWN". Probado: dos rebotes salvan la bola y a la tercera pasa.
+- **Luces** (`juegoGemini.js`): una luz cian que sigue a la bola en rieles y portales (ilumina el riel donde va) y dos luces naranjas que se turnan para el destello de los bumpers (0.3 s). Siempre están en la escena con intensidad 0: agregar o quitar luces recompila los materiales.
+
+### 12. El lanzamiento en el mapa 05 (2026-11-22)
+
+- **Aldo notó** que con el resorte a fondo la bola se pierde enseguida.
+- **Sonda del lanzador** (`node herramientas/sonda_lanzador.mjs nocturna`, nueva): 20 lanzamientos por fuerza, sin tocar las paletas, 6 s. En el mapa 05 se pierden de 3 a 20 de cada 20 bolas **por el centro**; en Gemini, 0. Las fuerzas medias pierden tanto o más que la máxima, así que **bajar la fuerza no lo arregla**.
+- **Causa:** la bola da la vuelta por la órbita de arriba, baja muy rápido por el costado izquierdo (x 34) y el protector del medallón (`LeftMedallion_WallGuard`) la desvía con fuerza al centro, directo al drenaje.
+- **Pendiente decidir:** que AGY cambie el ángulo del protector o activar el poste salvador del centro (zona 6) al empezar cada bola.
+
+### 13. Build para itch.io (2026-11-22)
+
+- **Para qué:** que amigos prueben sin cuenta de Reddit. Con Devvit no se pudo confirmar si alguien sin cuenta puede jugar un post; dentro de Reddit habría que hacer público el subreddit de prueba.
+- **Cómo:** `npm run build:itch` (en `pindungeon-daily`): `herramientas/vite.itch.config.mjs` construye solo el cliente con rutas relativas y modo `itch`, y `herramientas/empacar_itch.py` deja `game.html` como `index.html`, quita el GLB de Gemini y hace **`PinReddit/itch/pindungeon-daily-itch.zip`** (1 MB; `itch/` está en `.gitignore`).
+- **En modo `itch`:** solo el mapa 05 (la mesa de Gemini copia a Space Cadet y no se comparte) y sin telemetría.
+- **Subirlo:** itch.io → Create new project → HTML → subir el zip → "played in the browser" → tamaño vertical y "Mobile friendly" → dejarlo en **Draft** y compartir el **link secreto** (o Restricted con contraseña, `?password=...`).
 
 ## Cómo correr todo
 
@@ -302,7 +374,12 @@ Desde `~/Documents/Codigo Abierto/PinReddit/prueba`:
 - **Jugar en Reddit con cambios en vivo:** `npm run dev` (sube la app y deja la URL del playtest; cada cambio se sube solo). Las mediciones `[telemetry]` salen en esa misma terminal.
 - **Revisar antes de subir:** `npm run build`, `npm run test:types`, `npm run lint`.
 - **Probar en local sin Reddit:** `npm run build` y `python -m http.server 4180 --directory dist/client`, luego http://localhost:4180/game.html (la medición falla con 501 porque no hay servidor de la app; es normal).
-- **Sonda de física:** `node herramientas/sim_gemini.mjs 200`.
+- **Sonda de física:** `node herramientas/sim_gemini.mjs 200` (mesa de Gemini) o `node herramientas/sim_gemini.mjs 200 nocturna` (mapa 05).
+- **Sonda del lanzador:** `node herramientas/sonda_lanzador.mjs nocturna` (a dónde va la bola según la fuerza).
+- **Elegir mesa:** tocar el tablero de arriba, tecla T, o `game.html?mesa=gemini|nocturna` (se recuerda en el navegador).
+- **Build para itch.io:** `npm run build:itch` → `../itch/pindungeon-daily-itch.zip`.
+- **Probar desde la consola del navegador:** `__efecto({kind: "lock", puntos: 2500})` (animaciones) y `__mesa` (la física; por ejemplo `__mesa.subirRiel("hotel", 560)`).
+- **Si AGY cambia el mapa 05:** volver a copiar `Mapa3D/mapas/mapa_05_nocturna_fisica.json` a `src/client/pinball/mesa_nocturna.json` y `mapa_05_nocturna.glb` a `public/assets/`.
 - **Volver a exportar la física si cambia la mesa de Gemini** (desde la raíz de PinReddit):
   ```
   "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" --background --factory-startup --python Mapa3D/exportar_fisica.py -- pindungeon-daily/src/client/pinball/mesa_gemini.json
@@ -323,6 +400,6 @@ Desde `~/Documents/Codigo Abierto/PinReddit/prueba`:
 ## Calendario sugerido (16 días al 2026-11-22; cierre el 8 de diciembre)
 
 - **Días 1-2:** prueba técnica. ✓ Hecha, en Reddit y medida en el celular (120 fps).
-- **Días 3-10:** mesa propia (de los mapas de AGY o nueva), juego diario (mesa del día, tabla, compartir, racha) y selector de bolas. Al terminar ya hay algo que se puede entregar.
+- **Días 3-10:** mesa propia (de los mapas de AGY o nueva), juego diario (mesa del día, tabla, compartir, racha) y selector de bolas. Al terminar ya hay algo que se puede entregar. Día 3 (22 de noviembre): tablero y animaciones, mapa 05 jugable con vallas y luces, build para itch.io.
 - **Días 11-14:** mesas de la comunidad, si da tiempo.
 - **Días 15-16:** pulir, README en inglés, video, probar en celular y entregar.

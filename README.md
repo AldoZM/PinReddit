@@ -12,15 +12,20 @@ tiene 3 bolas para limpiarlo con la mejor puntuación, y el post del día lleva 
 ## Estado (2026-11-22)
 
 La app corre en Reddit (subreddit de prueba r/pindungeon_daily_dev) con la mesa 3D de Gemini jugable en
-pixel art con toon, marcador de matriz de puntos y 3 bolas; va a 120 fps en el celular. Falta el juego
-diario (semilla, tabla, compartir, racha), el selector de bolas y una mesa propia. Todo el detalle, las
-decisiones y los pendientes están en **`BITACORA.md`**.
+pixel art con toon, marcador de matriz de puntos y 3 bolas; va a 120 fps en el celular. Desde la noche del
+22, arriba del marcador hay un tablero ilustrado con animaciones por nivel, y **el mapa 05 "Metrópolis
+Nocturna" de AGY** (`Mapa3D/mapas/`) es la mesa por defecto: física base, 3 rampas, desviador, portales del
+hotel y del metro, vallas en los outlanes y luces; faltan 8 de sus 10 zonas interactivas. Hay un build para
+itch.io (`npm run build:itch`) para que amigos prueben sin cuenta de Reddit. Falta el juego diario (semilla,
+tabla, compartir, racha), el selector de bolas y una mesa propia libre de IP (la de Gemini y el mapa 05 copian
+mesas comerciales). Todo el detalle, decisiones y pendientes están en **`BITACORA.md`**.
 
 ## Carpetas
 
 - `pindungeon-daily/`: la app de Devvit Web (three.js + planck.js). Es lo que se entrega.
-- `Mapa3D/`: las mesas en Blender (generadores en Python de Gemini y AGY, `.blend`, `.glb`, `.fbx`) y
-  `exportar_fisica.py`, que saca la física de la mesa del mismo generador. Su bitácora: `Mapa3D/BITACORA.md`.
+- `Mapa3D/`: las mesas en Blender (generadores en Python de Gemini y AGY, `.fbx`, `.blend`, `.glb`, `_fisica.json`),
+  `exportar_fisica.py` y guías técnicas (`Mapa3D/BITACORA.md`, `Mapa3D/GUIA_PASOS_IMPLEMENTACION.md`,
+  `Mapa3D/mapas/MAPA_05_NOCTURNA_MECANICAS.md`).
 - `prueba/`: la prueba técnica de la Mac (mesa genérica); código que se tira, se queda como referencia.
 
 ## Lo que pide el hackathon
