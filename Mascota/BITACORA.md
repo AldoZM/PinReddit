@@ -4,7 +4,7 @@
 
 ### 1. Rubi riendo: de imagen ampliada a pixel art real
 
-- **Origen:** `Descargas/rubi-riendo-pixel-preview (1).png`, 896×1280, ahora en `referencias/rubi_riendo_preview_x8.png`.
+- **Origen:** `Descargas/rubi-riendo-pixel-preview (1).png`, 896×1280, ahora en `Rubi/ilustraciones/rubi_riendo_preview_x8.png`.
 - **Qué era:** pixel art ampliado 8 veces. Se midió la cuadrícula con los cambios de color entre columnas y filas: todos caen en múltiplos de 8, empezando en 0.
 - **Cómo se pasó:** un pixel por cada bloque de 8×8. Los 17,920 bloques eran de un solo color, y al volver a ampliar el resultado 8 veces sale idéntico al original (diferencia máxima 0). Queda de **112×160 con 49 colores**.
 - **Fondo transparente:** relleno desde los bordes sobre el blanco (mínimo del canal ≥ 245), así los blancos de adentro (ojos, dientes, brillos) se quedan.
@@ -23,12 +23,12 @@
   - rojos medios (`#5E141E`, `#76151F`, `#771E2A`, `#712F2D`) → `#A98B61`;
   - rojos claros (`#9A162B`, `#9C1E30`, `#9D2A37`, `#B12043`, `#B23A3D`) → `#D9A887`.
   - Los cafés salen de la piel del propio personaje (la mano derecha y la cara usan esos tonos). La manga roja detrás del puño se quedó igual.
-- **Resultado:** `pixel/rubi_riendo_112x160.png`.
+- **Resultado:** `Rubi/pixel/rubi_riendo_112x160.png`.
 
 ### 3. Rubi es la mascota y sale en la pantalla de inicio
 
 - **Decisión de Aldo:** "ella es la mascota que vamos a usar".
-- **Archivo en el juego:** `pindungeon-daily/public/assets/personajes/rubi_riendo.png` (copia de `pixel/rubi_riendo_112x160.png`).
+- **Archivo en el juego:** `pindungeon-daily/public/assets/personajes/rubi_riendo.png` (copia de `Rubi/pixel/rubi_riendo_112x160.png`).
 - **`splash.html`:** imagen arriba del título PinDungeon Daily.
 - **`splash.css`:** clase `.mascot` con `image-rendering: pixelated` (sin difuminar) y alto `clamp(80px, calc(100vh - 250px), 320px)`, para que el título y los botones siempre quepan.
 - **Probado** con `npx vite build` y capturas en Edge sin ventana a 400×320 (tarjeta baja del feed), 400×512 y 800×700. Con alto fijo (`min(320px, 42vh)`) la tarjeta de 320 cortaba la imagen y el botón; con el `clamp` ya cabe todo.
@@ -36,7 +36,7 @@
 
 ### 4. Carpeta de la mascota
 
-- **`referencias/`:** las imágenes que bajó Aldo, con nombres claros (los originales siguen en Descargas):
+- **`Rubi/ilustraciones/`:** las imágenes que bajó Aldo, con nombres claros (los originales siguen en Descargas):
   - `media-generation-...-rubi-busto-...webp` → `rubi_busto.webp`;
   - `media-generation-...-rubi-pixela-...webp` → `rubi_de_pie_bola_arriba.webp`;
   - `media-generation-...-rubi-sola-p-...webp` → `rubi_de_pie_bola_abajo.webp`;
@@ -44,12 +44,49 @@
   - `0b067458-...png` → `rubi_top_rojo_preview_x8.png`;
   - `rubi-riendo-pixel-preview (1).png` → `rubi_riendo_preview_x8.png`.
 - **Cuáles son pixel art de verdad:** se buscó la cuadrícula en las 5 nuevas. Solo `rubi_top_rojo` la tiene (8 pixeles, 49 colores). Las 4 `.webp` tienen de 41,000 a 82,000 colores y ninguna cuadrícula clara: son ilustraciones con estilo de pixel y sirven solo de guía para redibujar.
-- **`pixel/rubi_top_rojo_90x160.png`:** reducida igual que la de riendo (sin pérdida, 90×160, 49 colores). Además del relleno desde el borde, se quitaron 101 pixeles de fondo blanco que quedaban encerrados entre el brazo izquierdo y la cintura (filas 97 a 118, columnas 25 a 33) y entre el brazo y la correa de la bolsa (filas 122 a 127, columnas 22 y 23). Los blancos del hombro y del cuello se dejaron porque parecen brillos de piel.
+- **`Rubi/pixel/rubi_top_rojo_90x160.png`:** reducida igual que la de riendo (sin pérdida, 90×160, 49 colores). Además del relleno desde el borde, se quitaron 101 pixeles de fondo blanco que quedaban encerrados entre el brazo izquierdo y la cintura (filas 97 a 118, columnas 25 a 33) y entre el brazo y la correa de la bolsa (filas 122 a 127, columnas 22 y 23). Los blancos del hombro y del cuello se dejaron porque parecen brillos de piel.
 - **`README.md`:** quién es Rubi, qué hay en cada carpeta, la paleta de la piel y lo pendiente.
+
+## 2026-11-25 (noche, Windows)
+
+### 5. Carpeta en dos secciones y caras de gatos
+
+- **Petición de Aldo:** pensar las variaciones de cara de Rubi; va a imitar las expresiones de unos memes de gatos. Separar la carpeta en una sección **Rubi** (el personaje y lo que tenemos) y otra de **Referencias** (los gatos), con todas las caras.
+- **Acomodo nuevo:**
+  - `referencias/` → `Rubi/ilustraciones/` y `pixel/` → `Rubi/pixel/` (con `git mv`; las rutas de arriba ya están corregidas);
+  - `Referencias/caras_gatos/`: las 16 imágenes bajadas entre las 20:12 y las 20:16, numeradas en orden de descarga y con el nombre de la expresión. La lista y los nombres originales están en `README.md`. Los originales siguen en Descargas.
+- **Cuidado en Windows:** `Referencias` y `referencias` son la misma carpeta para el sistema. Al crear `Referencias/` antes de mover las ilustraciones, la carpeta nueva se fue junto con ellas; se borró y se volvió a crear después de mover. No usar dos carpetas que solo cambien en mayúsculas.
+- El juego no cambia: usa su copia en `pindungeon-daily/public/assets/personajes/`.
+
+### 6. Personalidad de Rubi
+
+- **Según Aldo:** es burlona. Se ríe del jugador cuando le va mal y se molesta cuando le va bien: frunce el ceño si la partida va bien. Quiere aparentar ser lista, pero es tonta.
+
+### 7. Las 16 caras en pixel art
+
+- **Primer intento descartado:** Claude dibujó caras propias tomando como guía los gatos. Aldo dijo que no le gustó el diseño. Las caras salen del diseño de Aldo, no se inventan.
+- **Diseño de Aldo:** `Rubi/ilustraciones/rubi_expresiones_hoja.png`, con 16 paneles; cada cara va junto a su gato.
+- **Conversión a pixel** (script en el área temporal, no en el repo):
+  - **Recorte:** paneles de 320×320 cada 376 pixeles hacia abajo.
+  - **Fondo:** se quita el crema y el punteado que tocan el borde, más el crema que queda encerrado.
+  - **Paleta:** una sola para las 16 caras, sacada con k-means de 32 colores; quedan 30 en uso.
+  - **Reducción a 1/4:** cada bloque de 4×4 queda como un pixel.
+    - Es transparente si menos del 45% del bloque es figura.
+    - Es contorno si el 30% o más del bloque es oscuro.
+    - Si no, toma el color que más se repite en el bloque.
+  - **Limpieza:** se quitan las orillas claras, los puntos sueltos y las manchas de menos de 25 pixeles.
+  - **Resultado:** caras de 80×80.
+- **Hoja para Aseprite:** `Rubi/pixel/rubi_caras_hoja_80x80.png` y `rubi_caras_paleta.gpl`.
+- **Retoque a mano de Aldo en Aseprite:** 518 pixeles en total, sin colores nuevos.
+  - **Cara 15 (curiosa):** ojo redondo y limpio (178 pixeles).
+  - **Cara 16 (dulce):** estrellas doradas de 4 puntas en lugar de las chispas blancas, más ojos y sonrisa (109 pixeles).
+  - **Caras 3 y 7:** contornos de boca, ojos y cejas sin escalones.
+  - **Resto:** limpieza de manchas.
+- **Separadas** en `Rubi/pixel/caras/rubi_cara_XX_nombre.png`. Al volver a unirlas sale la hoja idéntica.
 
 ## Pendiente
 
 1. Ver la pantalla de inicio en Reddit desde el celular.
 2. Elegir el color de ojos (verde agua en las `.webp`, gris verdoso en `rubi_top_rojo`).
-3. Decidir las poses que faltan (por ejemplo: perder la bola, récord, inicio de partida) y redibujarlas en pixel con la misma paleta, usando las `.webp` como guía.
+3. Decidir qué cara de `Rubi/pixel/caras/` va con cada momento del juego (por ejemplo: perder la bola, récord, inicio de partida) y meterlas al juego. Decidir qué hacer con la 13 y la 14 (repetidas).
 4. Decidir si Rubi también sale al perder la bola o en el GAME OVER.
