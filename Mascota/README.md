@@ -7,6 +7,7 @@ Rubi es la mascota del juego (decisión de Aldo, 2026-11-23). Pelo rosa en picos
 - `Rubi/`: el personaje y todo lo que ya tenemos de ella.
   - `Rubi/ilustraciones/`: las imágenes de origen de Rubi. No se editan.
   - `Rubi/pixel/`: los sprites de verdad (1 pixel = 1 pixel del dibujo, fondo transparente). De aquí se copian al juego.
+  - `Rubi/animacion/`: un `.aseprite` por cara con las capas `cara`, `ojos` y `boca` y las etiquetas `reposo`, `parpadeo` y `hablar`, más un GIF de vista previa. Cómo se hace: `GUIA_ANIMACION.md`.
 - `Referencias/`: material de otros que sirve de guía, no es arte del juego.
   - `Referencias/caras_gatos/`: memes de gatos cuyas expresiones va a imitar Rubi (variaciones de cara).
 - En el juego: `pindungeon-daily/public/assets/personajes/`.
