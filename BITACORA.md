@@ -24,7 +24,23 @@ PinReddit es la entrada de Aldo al hackathon **Reddit's Game of the Day 2026** (
   - el selector de bolas (diseño propuesto, falta que Aldo lo apruebe);
   - el README en inglés final, el video y la entrega.
 
+## Sesión del 2026-11-25 (Windows): la mascota Rubi
+
+Todo está en `Mascota/BITACORA.md` (secciones 5 a 8) y en `Mascota/GUIA_ANIMACION.md`:
+
+- `Mascota/` quedó separada en `Rubi/` y `Referencias/caras_gatos/`;
+- las 16 caras de Rubi están en pixel art de 80×80, sacadas del diseño de Aldo y retocadas por él en Aseprite;
+- la guía de animación de la cara;
+- el parpadeo de todas las caras.
+
+## Sesión del 2026-11-26 (Windows): parpadeo retocado y Rubi en 3D
+
+- La boca ya no se anima. Aldo retocó el parpadeo y la 02, la 10 y la 12 se quedan sin parpadeo (`Mascota/BITACORA.md`, sección 9).
+- Rubi en 3D: diseño y plan en `Mascota/DISENO_RUBI_3D.md` y `Mascota/PLAN_RUBI_3D.md`. Aldo rechazó los primeros modelos y pidió investigar primero: `Mascota/INVESTIGACION_LOW_POLY.md`. Falta que elija la ruta.
+
 ## Pendiente para mañana (en este orden)
+
+0. **Mascota:** elegir la ruta de Rubi en 3D (`Mascota/INVESTIGACION_LOW_POLY.md`) y revisar la punta del pelo de la cara 05 (ver `Mascota/BITACORA.md`, "Pendiente").
 
 1. **Probar en el celular** lo nuevo (tablero, animaciones, mapa 05, vallas, luces) y medir los fps del mapa 05.
 2. **Drenaje al centro después del lanzamiento** en el mapa 05 (sección 12): elegir entre pedirle a AGY que cambie el protector del medallón o activar el poste salvador del centro (zona 6) al empezar cada bola.

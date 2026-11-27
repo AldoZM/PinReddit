@@ -48,25 +48,64 @@ Investigación del 2026-11-25 sobre cómo se animan la boca y la cara en los ret
 - **Capas:**
   - `cara`: la cara de Aldo sin cambios, en todos los cuadros;
   - `ojos`: solo en los cuadros del parpadeo. Tapa los ojos con piel y dibuja el párpado;
-  - `boca`: solo en los cuadros de hablar. Tapa la boca con piel y dibuja la boca nueva.
+  - `boca`: quedó vacía. **La boca no se anima** (decisión de Aldo, 2026-11-26).
 - **Etiquetas (tags):**
   - `reposo`: cuadro 1, 1000 ms;
-  - `parpadeo`: cuadros 2 a 4, de 45, 90 y 45 ms;
-  - `hablar`: cuadros 5 a 8, de 90 ms cada uno.
-- Al lado va un `_vista_previa.gif` que simula una línea de diálogo: reposo, parpadeo, hablar, cerrar y parpadeo.
-- **Para editar:** se cambian los pixeles de la capa `ojos` o `boca` en su cuadro. La capa `cara` no se toca, para que la cara no tiemble.
+  - `parpadeo`: cuadros 2 a 4, de 45, 90 y 45 ms.
+- **Caras sin parpadeo:** la 02, la 10 y la 12. Tienen un solo cuadro y solo la etiqueta `reposo`.
+- Al lado va un `_vista_previa.gif` con el parpadeo: dos sueltos y uno doble. Las caras sin parpadeo tienen un GIF quieto.
+- **Para editar:** se cambian los pixeles en Aseprite y se guarda. Después se corre `herramientas/animacion/export_from_aseprite.py`, que rehace el sheet y los GIF sin tocar los `.aseprite`. **No correr `export_all.py`:** genera todo desde los PNG y borra los retoques.
 
 ## Muestras
 
 1. **`rubi_04_neutral`** (2026-11-25): la primera muestra.
    - La boca media y la abierta salieron de la línea de la boca cerrada: 7 pixeles de ancho, centradas en x=40 y y=53.
    - **Corrección de Aldo:** el labio de arriba no se mueve. La línea de la boca cerrada (y=53) queda fija y solo baja la parte de abajo: la media mide 2 filas y la abierta 4, con la lengua.
-   - Aldo aprobó los ojos (medio párpado y cerrados).
+   - Los ojos medio cerrados y cerrados se dibujaron encima de los ojos de Aldo, y él los aprobó.
+   - Se generó por script. De aquí en adelante se corrige a mano en Aseprite.
    - **Retoque de Aldo en el sheet** (cuadro 7, boca abierta, 11 pixeles): de 4 filas pasó a 3.
      - La lengua quedó justo debajo del labio de arriba, a 5 pixeles de ancho.
      - Abajo cierra una fila de 5 pixeles de contorno.
      - Se quitó la fila de abajo, que hacía la boca en forma de "D".
    - El `.aseprite` y el GIF se rehicieron con su boca, y el sheet sale idéntico al que él editó.
+
+2. **Parpadeo de las demás caras** (2026-11-25):
+   - **Las bocas las anima Aldo.** Primero se generaron bocas con las reglas de la 04, pero él decidió animarlas él mismo. Los cuadros de hablar (5 a 8) quedan con su cara sin cambios y la capa `boca` vacía, salvo en la 04.
+   - **Sheet para editar:** `rubi_caras_animacion_sheet.png`, de 640×1120.
+     - Hay una fila por cara: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 15 y 16.
+     - Cada fila tiene los mismos 8 cuadros que la 04.
+   - **Ojos normales** (03, 05, 06, 07, 08, 09, 11 y 16):
+     - se borran el blanco, el iris y las pestañas pegadas al ojo, sin tocar los contornos que pegan con el pelo;
+     - el medio párpado baja hasta la mitad del ojo;
+     - el cerrado es una línea sobre el párpado de abajo.
+   - **Ojos grandes** (01, 02 y 15):
+     - se borra el ojo entero, con su contorno rellenado;
+     - se conservan las orillas que también son contorno del pelo o del fondo;
+     - se quitan los pedazos sueltos de menos de 10 pixeles;
+     - el párpado es una curva suave sin huecos, de 2 pixeles de grueso al centro y de 1 en las puntas;
+     - en el medio párpado es un arco a media altura y en el cerrado una "U" un poco abajo del centro.
+     - Con el método de los ojos normales quedaban puntos sueltos y líneas cortadas.
+   - **Sin parpadeo:** la 10 (lentes) y la 12 (ya ríe con los ojos cerrados).
+   - La 13 y la 14 no se animaron porque repiten la 01 y la 02.
+   - Los GIF de vista previa solo muestran el parpadeo.
+
+3. **Retoques de Aldo al parpadeo** (2026-11-26):
+   - Se comparó cada capa y cada cuadro contra el respaldo de antes (`herramientas/animacion/respaldo_antes_retoque/`).
+   - **Sin cambios:** 01, 02, 07, 10, 11 y 12.
+   - **03 burlona:** en los cuadros 2 a 4 borró de la capa `cara` lo que quedaba del contorno de arriba del ojo abierto (de 22 a 25 pixeles por cuadro), que asomaba encima del párpado.
+   - **15 curiosa:**
+     - en los cuadros 2 a 4 alargó la línea de las pestañas en diagonal (38 a 47 pixeles);
+     - el ojo cerrado lo redibujó como una curva con sus pestañas, más gruesa.
+   - **05 mirada fija:**
+     - al medio párpado y al cerrado les agregó las puntas del delineado en las esquinas de afuera;
+     - parte del trazo quedó en la capa `boca`, sin problema, porque las capas se juntan al exportar.
+   - **16 dulce:**
+     - el medio párpado es una línea más gruesa y más larga;
+     - limpió pixeles sueltos de la orilla del pelo en todos los cuadros.
+   - **04, 06, 08 y 09:** limpió pixeles sueltos de la cara base en todos los cuadros (de 1 a 12 pixeles), como puntos de fondo junto a la chamarra o el pelo.
+   - **Sin parpadeo:** Aldo decidió que la 02 y la 12 no parpadean. La 10 ya no tenía parpadeo. Se dejaron con un solo cuadro.
+   - **A la 16 le faltaba la etiqueta `reposo`;** se volvió a poner.
+   - El sheet nuevo mide 320×1120 (4 cuadros por fila) y sale de `export_from_aseprite.py`. Se comprobó que cada cuadro es idéntico a lo que Aldo dejó en sus capas.
 
 ## Lo que se aprendió de los retoques de Aldo
 
@@ -76,9 +115,12 @@ Investigación del 2026-11-25 sobre cómo se animan la boca y la cara en los ret
   - media: 2 filas (7 y luego 5);
   - abierta: 3 filas (7 de contorno, 7 con 5 de lengua adentro y 5 de contorno).
 - **La lengua se ve en cuanto se abre:** va pegada al labio de arriba, no al fondo de la boca.
+- **Parpadeo: al bajar el párpado se borra todo el contorno de arriba del ojo abierto,** también el que está en la cara base. Si queda, asoma encima del párpado (03).
+- **El ojo cerrado conserva las pestañas y el delineado:** la línea del párpado lleva sus pestañas y las puntas de las esquinas, no es una "U" lisa (05 y 15).
+- **El medio párpado es una línea firme,** más gruesa que un pixel y del largo del ojo (16).
+- **No todas las caras parpadean:** cuando la expresión ya tiene los ojos cerrados o muy marcados (12 riendo, 02 boba, 10 con lentes), se queda quieta.
+- **Antes de animar, la cara base se limpia:** pixeles sueltos de fondo junto al contorno.
 - **El labio de arriba no se mueve;** solo baja la mandíbula.
-   - Los ojos medio cerrados y cerrados se dibujaron encima de los ojos de Aldo.
-   - Se generó por script. De aquí en adelante se corrige a mano en Aseprite.
 
 ## Fuentes
 

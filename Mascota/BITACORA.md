@@ -83,10 +83,55 @@
   - **Caras 3 y 7:** contornos de boca, ojos y cejas sin escalones.
   - **Resto:** limpieza de manchas.
 - **Separadas** en `Rubi/pixel/caras/rubi_cara_XX_nombre.png`. Al volver a unirlas sale la hoja idéntica.
+- **Commit y push:** `edfa58e`.
+
+### 8. Animación de la cara: parpadeo y boca
+
+- **Petición de Aldo:** animar las expresiones cuadro por cuadro en pixel, como en PinDungeon, empezando por la boca. Pidió investigar en internet cómo se animan las bocas.
+- **Investigación:** está en `GUIA_ANIMACION.md`, con las fuentes.
+  - Lo más común en los juegos es la boca que aletea mientras sale el texto, con 3 bocas (cerrada, media, abierta).
+  - Las 9 bocas de Preston Blair solo valen la pena con voz grabada.
+  - El parpadeo dura 45, 90 y 45 ms, a intervalos al azar.
+- **Primera muestra: cara 04 (neutral).** Está en `Rubi/animacion/rubi_04_neutral.aseprite`.
+  - **Capas:** `cara` (el dibujo de Aldo, que no se toca), `ojos` y `boca`.
+  - **Etiquetas:** `reposo`, `parpadeo` y `hablar`.
+  - **Correcciones de Aldo:**
+    - los ojos quedaron aprobados a la primera;
+    - el labio de arriba no se mueve, solo baja la mandíbula;
+    - en el sheet dejó la boca abierta en 3 filas, con la lengua pegada al labio de arriba (11 pixeles): "menos significa más".
+  - Commit y push `6c16ffc`.
+- **Las demás caras:**
+  - primero se generaron también las bocas con esas reglas. Aldo decidió que **las bocas las anima él**, así que esos cuadros quedan con su cara y la capa `boca` vacía (salvo en la 04);
+  - **parpadeo de 12 caras** hecho por script:
+    - ojos normales (03, 05, 06, 07, 08, 09, 11 y 16): se borra el ojo y se dibuja el párpado encima;
+    - ojos grandes (01, 02 y 15): párpado con curva suave y sin huecos, porque con el otro método quedaban puntos sueltos;
+  - sin parpadeo: la 10 (lentes) y la 12 (ya ríe con los ojos cerrados). La 13 y la 14 no se animaron porque repiten la 01 y la 02.
+- **Para editar:** `Rubi/animacion/rubi_caras_animacion_sheet.png`, de 640×1120. Hay una fila por cara y en cada fila van los 8 cuadros: reposo, parpadeo de 3 y hablar de 4. Además hay un `.aseprite` y un GIF de vista previa por cara.
+- **Scripts:** `herramientas/animacion/` (`caras.py`, `ojos_grandes.py` y `export_all.py`). Se corre `python export_all.py` y se necesita Aseprite en `E:\SteamLibrary`. Los `.aseprite` y el sheet salen de ahí.
+- **Sin commit todavía:** el parpadeo de las 13 caras, el sheet, los scripts y este registro.
+
+## 2026-11-26 (Windows)
+
+### 9. Parpadeo retocado por Aldo
+
+- **La boca no se anima** (decisión de Aldo). Se quitaron la etiqueta `hablar` y los cuadros 5 a 8 de los 14 `.aseprite`. La boca de 3 filas de la 04 queda como referencia en `Rubi/animacion/rubi_04_neutral_sheet.png`.
+- **Aldo retocó el parpadeo en Aseprite.** Se comparó capa por capa contra `herramientas/animacion/respaldo_antes_retoque/`; el detalle por cara y lo aprendido están en `GUIA_ANIMACION.md` (muestra 3).
+- **Sin parpadeo:** la 02, la 10 y la 12 quedaron con un solo cuadro (`reposo`). A la 16 se le volvió a poner la etiqueta `reposo`, que se había perdido.
+- **Sheet y GIF nuevos** con `herramientas/animacion/export_from_aseprite.py`, que solo lee los `.aseprite`:
+  - el sheet mide 320×1120 (4 cuadros por fila);
+  - cada cuadro se comprobó idéntico a las capas de Aldo.
+- `export_all.py` quedó marcado como obsoleto.
+- **Para revisar con Aldo:**
+  - en la 05, los cuadros 2 y 4 cambian 16 pixeles de una punta del pelo (arriba a la derecha, x 72 a 79, y 11 a 13) que no cambian en los cuadros 1 y 3, así que esa punta parpadea junto con los ojos;
+  - las caras base de la 04, 06, 08, 09 y 16 (limpieza de pixeles sueltos) ya no son iguales a los PNG de `Rubi/pixel/caras/` ni a la hoja maestra.
 
 ## Pendiente
 
-1. Ver la pantalla de inicio en Reddit desde el celular.
-2. Elegir el color de ojos (verde agua en las `.webp`, gris verdoso en `rubi_top_rojo`).
-3. Decidir qué cara de `Rubi/pixel/caras/` va con cada momento del juego (por ejemplo: perder la bola, récord, inicio de partida) y meterlas al juego. Decidir qué hacer con la 13 y la 14 (repetidas).
-4. Decidir si Rubi también sale al perder la bola o en el GAME OVER.
+1. ~~**Revisar los retoques de Aldo al parpadeo.**~~ Hecho el 2026-11-26 (sección 9).
+2. ~~**Bocas:** las anima Aldo.~~ Descartado el 2026-11-26.
+3. Ver la pantalla de inicio en Reddit desde el celular.
+4. Elegir el color de ojos (verde agua en las `.webp`, gris verdoso en `rubi_top_rojo`).
+5. Decidir qué cara de `Rubi/pixel/caras/` va con cada momento del juego (por ejemplo: perder la bola, récord, inicio de partida) y meterlas al juego. Decidir qué hacer con la 13 y la 14 (repetidas).
+6. Decidir si Rubi también sale al perder la bola o en el GAME OVER.
+7. Revisar la punta del pelo de la 05 en los cuadros 2 y 4, y decidir si los PNG de `Rubi/pixel/caras/` se actualizan con la limpieza de las caras base (sección 9).
+8. **Rubi en 3D:** leer `INVESTIGACION_LOW_POLY.md` y elegir la ruta; después se rehacen las tareas 2 a 5 de `PLAN_RUBI_3D.md`.
