@@ -121,6 +121,7 @@
   - el sheet mide 320×1120 (4 cuadros por fila);
   - cada cuadro se comprobó idéntico a las capas de Aldo.
 - `export_all.py` quedó marcado como obsoleto.
+- **Contorno del pelo limpio:** se quitaron 125 pixeles grises y crema sueltos en la línea negra del pelo de las 14 caras (detalle en `GUIA_ANIMACION.md`). Los PNG de `Rubi/pixel/caras/` todavía los tienen.
 - **Para revisar con Aldo:**
   - en la 05, los cuadros 2 y 4 cambian 16 pixeles de una punta del pelo (arriba a la derecha, x 72 a 79, y 11 a 13) que no cambian en los cuadros 1 y 3, así que esa punta parpadea junto con los ojos;
   - las caras base de la 04, 06, 08, 09 y 16 (limpieza de pixeles sueltos) ya no son iguales a los PNG de `Rubi/pixel/caras/` ni a la hoja maestra.

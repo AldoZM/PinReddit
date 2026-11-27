@@ -106,6 +106,10 @@ Investigación del 2026-11-25 sobre cómo se animan la boca y la cara en los ret
    - **Sin parpadeo:** Aldo decidió que la 02 y la 12 no parpadean. La 10 ya no tenía parpadeo. Se dejaron con un solo cuadro.
    - **A la 16 le faltaba la etiqueta `reposo`;** se volvió a poner.
    - El sheet nuevo mide 320×1120 (4 cuadros por fila) y sale de `export_from_aseprite.py`. Se comprobó que cada cuadro es idéntico a lo que Aldo dejó en sus capas.
+   - **Limpieza del contorno del pelo** (pedido de Aldo):
+     - se quitaron de la capa `cara`, igual en todos los cuadros, los pixeles grises y crema que estaban solos en la línea negra del pelo o en sus puntas: 125 en las 14 caras;
+     - si el pixel tocaba el fondo, se borró; si estaba dentro de la línea, se pintó del negro de al lado;
+     - los dorados del broche y de los aretes no se tocaron.
 
 ## Lo que se aprendió de los retoques de Aldo
 
@@ -120,6 +124,7 @@ Investigación del 2026-11-25 sobre cómo se animan la boca y la cara en los ret
 - **El medio párpado es una línea firme,** más gruesa que un pixel y del largo del ojo (16).
 - **No todas las caras parpadean:** cuando la expresión ya tiene los ojos cerrados o muy marcados (12 riendo, 02 boba, 10 con lentes), se queda quieta.
 - **Antes de animar, la cara base se limpia:** pixeles sueltos de fondo junto al contorno.
+- **El contorno del pelo es negro, sin pixeles grises ni crema sueltos** en la línea o en las puntas. Quedaron de pasar la ilustración a pixel; Aldo los señaló el 2026-11-26 y se quitaron de las 14 caras.
 - **El labio de arriba no se mueve;** solo baja la mandíbula.
 
 ## Fuentes
