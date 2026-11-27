@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/tests",
+    "tsBuildInfoFile": "../dist/types/tests/tsconfig.tsbuildinfo",
+    "types": ["node"],
+    "rootDir": "../src",
+    "allowImportingTsExtensions": true,
+    "emitDeclarationOnly": true
+  },
+  "include": [
+    "../src/**/*.test.ts",
+    "../src/client/menu/motion.ts",
+    "../src/client/menu/nav.ts",
+    "../src/client/menu/records.ts",
+    "../src/client/menu/ballShade.ts"
+  ],
+  "exclude": []
+}

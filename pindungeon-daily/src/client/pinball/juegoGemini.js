@@ -14,6 +14,7 @@ import { Tablero } from "./tablero.js";
 import { leerMesaNocturna } from "./mesaNocturna.js";
 import datosGemini from "./mesa_gemini.json";
 import datosNocturna from "./mesa_nocturna.json";
+import { browserStore, recordGame } from "../menu/records.ts";
 
 // mesas disponibles; se cambia con ?mesa=gemini|nocturna, con la tecla T o tocando el tablero de arriba
 const MESAS = {
@@ -486,6 +487,7 @@ function efecto(ev) {
       nivel("fin", { titulo: "BALL LOST" });
       break;
     case "game_over":
+      recordGame(browserStore(), ev.score); // the menu's RECORD screen reads it
       nivel("gameover");
       break;
   }

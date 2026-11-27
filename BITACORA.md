@@ -38,19 +38,37 @@ Todo está en `Mascota/BITACORA.md` (secciones 5 a 8) y en `Mascota/GUIA_ANIMACI
 - La boca ya no se anima. Aldo retocó el parpadeo y la 02, la 10 y la 12 se quedan sin parpadeo (`Mascota/BITACORA.md`, sección 9).
 - Rubi en 3D: diseño y plan en `Mascota/DISENO_RUBI_3D.md` y `Mascota/PLAN_RUBI_3D.md`. Aldo rechazó los primeros modelos y pidió investigar primero: `Mascota/INVESTIGACION_LOW_POLY.md`. Falta que elija la ruta.
 
+## Sesión del 2026-11-26 y 27 (Windows): menú de inicio
+
+- **Investigación y maquetas:** `MenuInicio/INVESTIGACION_MENU.md` y `MenuInicio/referencias.html`. Aldo eligió la opción A, estilo Balatro, sin Rubi en la portada.
+- **Menú v1 ya en el juego** (resumen en `MenuInicio/DISENO_MENU.md`):
+  - tarjeta del feed en canvas pixel art con PINDUNGEON;
+  - la "O" es una bola al azar que cae, rebota y rueda;
+  - pantallas BALLS (carrusel de las 50 bolas) y RECORD (récord local);
+  - transición de diamantes entre pantallas y al entrar al juego;
+  - intro con LOADING mientras carga la mesa;
+  - botón MENU para volver a la tarjeta;
+  - 27 pruebas, que pasan junto con los tipos, el lint y el build.
+- **Menú v2, diseñado y con plan, sin empezar:** `MenuInicio/DISENO_MENU_V2.md` y `MenuInicio/PLAN_MENU_V2.md` (9 tareas). Incluye:
+  - botón RANDOM;
+  - publicar la mejor puntuación como comentario del jugador, en respuesta a un comentario fijado (regla de Reddit);
+  - fuente arcade de PinDungeon;
+  - bolas animadas, con brillo y con líquido en el menú;
+  - líquido 3D en la mesa: esfera interior recortada por un plano.
+
 ## Pendiente para mañana (en este orden)
 
-0. **Mascota:** elegir la ruta de Rubi en 3D (`Mascota/INVESTIGACION_LOW_POLY.md`) y revisar la punta del pelo de la cara 05 (ver `Mascota/BITACORA.md`, "Pendiente").
-
-1. **Probar en el celular** lo nuevo (tablero, animaciones, mapa 05, vallas, luces) y medir los fps del mapa 05.
-2. **Drenaje al centro después del lanzamiento** en el mapa 05 (sección 12): elegir entre pedirle a AGY que cambie el protector del medallón o activar el poste salvador del centro (zona 6) al empezar cada bola.
-3. **Elegir el orden de las 8 zonas** del mapa 05 que faltan e implementarlas una por una.
-4. **Feedback del amigo** con el build de itch.io.
-5. **Decidir la mesa de la entrega:** el mapa 05 replica una mesa comercial (lo dice AGY) y su tema se parece a John Wick. Hace falta un acomodo y un tema propios; lo hecho en el código se reusa si el mapa nuevo conserva los nombres de curvas y zonas.
-6. **Aprobar el diseño del selector de bolas** (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
-7. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el arte de Space Invaders y Pac-Man del fondo de arcade.
-8. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
-9. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
+0. **Menú v2:** Aldo revisa `MenuInicio/PLAN_MENU_V2.md` y elige cómo ejecutarlo. Claude recomienda hacerlo en una sola sesión con un revisor al final. Después, probar todo en Reddit con `npm run dev`; publicar la puntuación y el paso de la tarjeta al juego solo se pueden probar ahí.
+1. **Mascota:** elegir la ruta de Rubi en 3D (`Mascota/INVESTIGACION_LOW_POLY.md`) y revisar la punta del pelo de la cara 05 (ver `Mascota/BITACORA.md`, "Pendiente").
+2. **Probar en el celular** lo nuevo (tablero, animaciones, mapa 05, vallas, luces) y medir los fps del mapa 05.
+3. **Drenaje al centro después del lanzamiento** en el mapa 05 (sección 12): elegir entre pedirle a AGY que cambie el protector del medallón o activar el poste salvador del centro (zona 6) al empezar cada bola.
+4. **Elegir el orden de las 8 zonas** del mapa 05 que faltan e implementarlas una por una.
+5. **Feedback del amigo** con el build de itch.io.
+6. **Decidir la mesa de la entrega:** el mapa 05 replica una mesa comercial (lo dice AGY) y su tema se parece a John Wick. Hace falta un acomodo y un tema propios; lo hecho en el código se reusa si el mapa nuevo conserva los nombres de curvas y zonas.
+7. **Bolas que se ganan:** el selector ya existe en el menú (BALLS); falta decidir cómo se desbloquean (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
+8. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el arte de Space Invaders y Pac-Man del fondo de arcade.
+9. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
+10. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
 
 ## El hackathon
 
