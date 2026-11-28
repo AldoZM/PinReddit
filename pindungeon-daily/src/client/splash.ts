@@ -6,7 +6,9 @@ import { conComas } from './pinball/marcador.js';
 import { C, aadvance, acentered, aheight, atext, awidth, bricks, button, drawBall, drawWipe, glow, glyph, inside, liveBall, liveOpts, loadArcadeFont, loadBallTextures, stepLive, torch, type BallInfo, type Button, type LiveBall } from './menu/draw';
 import { dropPose, logicalSize, pickBall, wrapIndex } from './menu/motion';
 import { closeAll, coverage, createNav, navigate, reveal, stepNav, type Nav, type Screen } from './menu/nav';
-import { browserStore, dailyKey, readChosenBall, readRecords, readShared, saveChosenBall, saveShared } from './menu/records';
+import { browserStore, dailyKey, readChosenBall, readRecords, readShared, readTableBest, saveChosenBall, saveShared } from './menu/records';
+import { savePlayChoice } from './menu/play';
+import { TABLES, TABLE_NAMES, isTable, tableOfDay, type TableId } from '../shared/tables';
 import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type ShareState } from './menu/share';
 import type { BallTexture } from './menu/ballShade';
 
@@ -27,6 +29,17 @@ const USER = context?.username ?? null;
 const POST = context?.postId ?? null;
 // today's daily best lives under this post (or today's UTC date outside Reddit)
 const DAY_KEY = dailyKey(POST, Date.now());
+// the table of this post (saved when the post was made), or the table of the day
+function postTable(): TableId | null {
+  try {
+    const data: unknown = context?.postData;
+    const t: unknown = typeof data === 'object' && data !== null ? Reflect.get(data, 'table') : null;
+    return isTable(t) ? t : null;
+  } catch {
+    return null;
+  }
+}
+const DAILY_TABLE: TableId = postTable() ?? tableOfDay(Date.now());
 
 void loadArcadeFont();
 const store = browserStore();
@@ -44,6 +57,7 @@ let logoBall: string | null = params.get('ball');
 let dropStart: number | null = null;
 let idx = 0;
 let carouselStart = 0;
+let tableIdx = Math.max(0, TABLES.indexOf(DAILY_TABLE)); // free-play carousel
 let now = 0;
 let frameDt = 0;
 // each ball on screen keeps its own animation and liquid
@@ -101,6 +115,28 @@ fetch('assets/bolas/bolas.json')
     ballsFailed = true;
   });
 
+// table thumbnails (36 x 64, herramientas/miniaturas.py); a missing one draws as a dark box
+const thumbs = new Map<TableId, HTMLImageElement>();
+for (const t of TABLES) {
+  const img = new Image();
+  img.onload = () => thumbs.set(t, img);
+  img.src = `assets/mesas/${t}.png`;
+}
+function drawThumb(t: TableId, x: number, y: number, k: number): void {
+  const w = 36 * k;
+  const h = 64 * k;
+  g.fillStyle = C.contorno;
+  g.fillRect(x - 2, y - 2, w + 4, h + 4);
+  const img = thumbs.get(t);
+  if (img) {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, x, y, w, h);
+  } else {
+    g.fillStyle = C.junta;
+    g.fillRect(x, y, w, h);
+  }
+}
+
 // --- layout -----------------------------------------------------------------------------------------
 const SLATE = { color: C.pizarra, light: C.pizarraLuz, dark: C.pizarraOsc };
 const carousel = () => {
@@ -119,6 +155,16 @@ function buttonsFor(s: Screen): Button[] {
   }
   const by = H - 52;
   const back: Button = { id: 'back', label: 'BACK', x: W / 2 - 52, y: by, w: 104, h: 34, ...SLATE, tk: 1 };
+  if (s === 'play') {
+    const cy = 118 + 64; // middle of the free-play thumbnail
+    return [
+      { id: 'daily', label: '', x: 16, y: 22, w: W - 32, h: 76, color: C.rojo, light: C.rojoLuz, dark: C.rojoOsc, tk: 2 },
+      { id: 'tprev', label: '', icon: 'left', x: W / 2 - 170, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
+      { id: 'tnext', label: '', icon: 'right', x: W / 2 + 126, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
+      { ...back, x: W / 2 - 130, w: 96 },
+      { id: 'go', label: 'GO', x: W / 2 + 34, y: by, w: 96, h: 34, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
+    ];
+  }
   if (s === 'record') {
     if (!canShare(records.best, shared, USER, POST)) return [back];
     const done = records.best <= shared;
@@ -199,6 +245,9 @@ function step(dir: number): void {
   idx = wrapIndex(idx + dir, balls.length);
   carouselStart = now;
 }
+function stepTable(dir: number): void {
+  tableIdx = wrapIndex(tableIdx + dir, TABLES.length);
+}
 
 // --- actions ----------------------------------------------------------------------------------------
 function launch(e: MouseEvent, b: Button): void {
@@ -236,7 +285,27 @@ document.addEventListener('visibilitychange', () => {
 function act(b: Button, e: MouseEvent): void {
   switch (b.id) {
     case 'play':
+      records = readRecords(store, DAY_KEY);
+      tableIdx = Math.max(0, TABLES.indexOf(DAILY_TABLE));
+      go('play', b);
+      break;
+    case 'daily':
+      savePlayChoice(store, { mode: 'daily' });
       launch(e, b);
+      break;
+    case 'go': {
+      const t = TABLES[tableIdx];
+      if (t) {
+        savePlayChoice(store, { mode: 'free', table: t });
+        launch(e, b);
+      }
+      break;
+    }
+    case 'tprev':
+      stepTable(-1);
+      break;
+    case 'tnext':
+      stepTable(1);
       break;
     case 'balls':
       idx = Math.max(0, balls.findIndex((x) => x.id === chosen));
@@ -299,6 +368,7 @@ cv.addEventListener('pointerup', (e) => {
   // swipe on the ball screen
   const dx = pointer.x - pointer.startX;
   if (nav.phase === 'idle' && nav.screen === 'balls' && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  else if (nav.phase === 'idle' && nav.screen === 'play' && pointer.y > 100 && Math.abs(dx) > 40) stepTable(dx < 0 ? 1 : -1);
 });
 cv.addEventListener('click', (e) => {
   if (nav.phase !== 'idle') return;
@@ -311,6 +381,11 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' || e.key === 'Backspace') {
     if (nav.screen !== 'share') go('title', null);
     else if (shareState !== 'sending' && shareState !== 'done') go('record', null);
+  }
+  if (nav.screen === 'play') {
+    if (e.key === 'ArrowLeft') stepTable(-1);
+    if (e.key === 'ArrowRight') stepTable(1);
+    return;
   }
   if (nav.screen !== 'balls') return;
   if (e.key === 'ArrowLeft') step(-1);
@@ -382,7 +457,7 @@ function drawTitle(t: number): void {
   const who = (context?.username ?? '').toUpperCase().slice(0, 20);
   if (who) atext(g, `HEY ${who}`, 6, 4, 1, 'arcade', C.crema);
   if (records.best > 0) {
-    const best = `BEST ${conComas(records.best)}`;
+    const best = `TODAY'S BEST ${conComas(records.best)}`;
     atext(g, best, W - 6 - awidth(best, 1), 4, 1, 'arcade', C.crema);
   }
 }
@@ -421,12 +496,31 @@ function drawRecord(): void {
     return;
   }
   const top = Math.round(H * 0.2);
-  acentered(g, 'BEST', W / 2, top, 1, 'arcade', C.gris);
+  acentered(g, `TODAY'S BEST · ${TABLE_NAMES[DAILY_TABLE]}`, W / 2, top, 1, 'arcade', C.gris);
   const best = conComas(records.best);
   const k = Math.max(1, Math.min(4, Math.floor((W - 40) / Math.max(1, awidth(best, 1)))));
   acentered(g, best, W / 2, top + 20, k, 'titulo');
   acentered(g, `LAST GAME ${conComas(records.last)}`, W / 2, H - 118, 1, 'arcade', C.crema);
   acentered(g, `GAMES PLAYED ${records.games}`, W / 2, H - 96, 1, 'arcade', C.crema);
+}
+
+// PLAY: the daily table (drawn over its button, see drawPlayOver) and the free-play carousel
+function drawPlay(): void {
+  if (USER) atext(g, `u/${USER}`, 6, 4, 1, 'arcade', C.gris);
+  atext(g, 'FREE PLAY', 18, 102, 1, 'arcade', C.oro1);
+  const t = TABLES[tableIdx] ?? DAILY_TABLE;
+  drawThumb(t, W / 2 - 110, 118, 2);
+  atext(g, TABLE_NAMES[t], W / 2 - 24, 150, 1, 'arcade', C.blanco);
+  const best = readTableBest(store, t);
+  atext(g, best > 0 ? `BEST ${conComas(best)}` : 'NO SCORE YET', W / 2 - 24, 176, 1, 'arcade', C.crema);
+}
+
+// on top of the red DAILY button, after the buttons are drawn
+function drawPlayOver(): void {
+  drawThumb(DAILY_TABLE, 28, 28, 1);
+  atext(g, `TODAY: ${TABLE_NAMES[DAILY_TABLE]}`, 76, 38, 1, 'arcade', C.blanco);
+  const today = records.best > 0 ? `TODAY'S BEST ${conComas(records.best)}` : "PLAY TO SET TODAY'S BEST";
+  atext(g, today, 76, 64, 1, 'arcade', C.crema);
 }
 
 function drawShare(): void {
@@ -466,12 +560,14 @@ function frame(ms: number): void {
   if (nav.screen === 'title') drawTitle(now);
   else if (nav.screen === 'balls') drawBalls(now);
   else if (nav.screen === 'share') drawShare();
+  else if (nav.screen === 'play') drawPlay();
   else drawRecord();
   const idle = nav.phase === 'idle';
   for (const b of buttonsFor(nav.screen)) {
     const over = idle && inside(pointer, b);
     button(g, b, over, over && pointer.down);
   }
+  if (nav.screen === 'play') drawPlayOver();
   drawWipe(g, W, H, coverage(nav), origin.x, origin.y, nav.phase === 'opening');
   requestAnimationFrame(frame);
 }

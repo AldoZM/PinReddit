@@ -67,3 +67,11 @@ void test('an opening wipe clears the origin first and the edges last', () => {
 void test('record can open the share screen', () => {
   assert.equal(navigate(createNav('record'), 'share').phase, 'closing');
 });
+
+void test('the play screen opens from the title and goes back', () => {
+  let n = run(navigate(createNav(), 'play'), WIPE_S * 2.5);
+  assert.equal(n.screen, 'play');
+  assert.equal(coverage(n), 0);
+  n = run(navigate(n, 'title'), WIPE_S * 2.5);
+  assert.equal(n.screen, 'title');
+});

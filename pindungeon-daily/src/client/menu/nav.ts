@@ -1,7 +1,7 @@
 // Screen navigation with a covering wipe: the current screen is covered, swapped while hidden, and
 // uncovered. closeAll covers everything and waits (used when the game opens); reveal uncovers again.
 
-export type Screen = 'title' | 'balls' | 'record' | 'share';
+export type Screen = 'title' | 'balls' | 'record' | 'share' | 'play';
 export type Phase = 'idle' | 'closing' | 'covered' | 'opening';
 export type Nav = { screen: Screen; target: Screen | null; phase: Phase; p: number };
 
