@@ -75,6 +75,26 @@ Todo está en `Mascota/BITACORA.md` (secciones 5 a 8) y en `Mascota/GUIA_ANIMACI
 - **Sala arcade de AGY en 3D** en pantalla ancha: el canvas cubre la ventana y la cámara ve más allá de la mesa, que queda en el mismo lugar. En pantalla angosta solo se ve la mesa. La copia del juego (`public/assets/fondo_arcade.glb`) sale de `herramientas/limpiar_fondo_arcade.py`, que cambia por arte propio la pantalla de Space Invaders (ahora un pinball), la de Pac-Man (mapa de calabozo con Rubi), el póster del marciano (bola sobre llamas) y el letrero de neón del marciano (paleta golpeando la bola). El archivo de AGY no se tocó.
 - 68 pruebas; tipos, lint y build limpios.
 
+## Sesión del 28 de noviembre: lanzador 0–100% y Skill Shot
+
+Plan: `docs/superpowers/plans/2026-11-28-lanzador-0-100.md` (diseño en `docs/superpowers/specs/2026-11-28-lanzador-0-100-design.md`). Hecho en Windows, commits de `171c929` a `443c458`.
+
+- **Lo hecho:**
+  - Carga de 0 a 100% en 2 s; al 100% se queda lleno (`lanzador.ts`, módulo puro con 9 pruebas).
+  - DMD: `HOLD TO LAUNCH` (táctil: `HOLD RIGHT`) alterna con `BALL N` cada 2.5 s; al cargar, pantalla `POWER  74%` con barra de 100 columnas, marcas de la franja y `0 / 50 / 100`; `SKILL SHOT!` dentro de la franja y `MAX POWER!` parpadeando al 100%. El HUD ya no dice `launch XX%`.
+  - Cajita pixel art junto al carril (`fx.js` sobre `<canvas id="fx">`): número, barra con el color de la zona y marcas cian de la franja; destella al acertar.
+  - Émbolo 3D (`plunger3d.js`): la cabeza baja hacia el jugador, el resorte se aplasta desde su extremo fijo, tiembla arriba de 85% y la bola baja con él (solo en el dibujo).
+  - Skill Shot en la física: soltar entre 72 y 84% da `+1,500`, un intento por bola (el primer saque); `npm run test:fisica` lo prueba en las 5 mesas.
+- **Piezas del émbolo por mesa (`__embolo`):**
+  - `nocturna`: Plate, Rod, HandleKnob, Spring y el medidor (Face, Plate, Tick_0..4); no trae `PlungerKnob`. `bajadaMax` 26.
+  - `gemini`: Collar, HousingPlate, Knob, Rod, RubberTip, Spring; no trae `Plunger_Red`. `bajadaMax` 24.6 (lo limita el largo del resorte).
+  - `ciberciudad`, `espacio`, `templo`: Plate, Rod, HandleKnob, Spring. `bajadaMax` 26.
+- **Medición (Chromium sin ventana, 1280×800):** 60 fps y peor cuadro de 16.8 ms antes y después en las 5 mesas. Mallas juntadas: 44/37/30/30/31 antes y 43/36/29/29/30 después (las piezas del émbolo ya no se juntan).
+- **Simulación** (`sim_gemini.mjs 200 nocturna`): rebotes, rieles y drenajes iguales; la puntuación sube de 1,535,950 a 1,567,450 (21 Skill Shots).
+- **Ajustes por mesa:** ninguno; la cajita en `x 240..264, y 150..274` no tapa el carril en ninguna mesa.
+- **Para revisar con Aldo:** en `nocturna` el émbolo queda casi oculto por el medidor y los ticks ya traen color propio, así que el encendido apenas se nota.
+- **Pendientes:** proyecto 2 (feedback de puntos en `#fx`: números flotantes, chispas, racha) y proyecto 3 (objetos de bonus por logro y semilla del día, bola extra ganada).
+
 ## Pendiente para mañana (en este orden)
 
 0. **Probar en Reddit** (`npm run dev` en `pindungeon-daily`):
