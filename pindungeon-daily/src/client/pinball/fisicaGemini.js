@@ -41,6 +41,9 @@ export const TUNING = {
   // pinballs de video; no cuenta si esta sobre una paleta (ahi el jugador decide cuando tirar)
   nudgeAfter: 1.5,
   nudgeSpeed: 420,
+  // skill shot: releasing the plunger inside this band (whole percent, as shown) scores PUNTOS.skill
+  skillMin: 0.72,
+  skillMax: 0.84,
 };
 // Puntos de cada cosa (primera version; se ajustan cuando se disene el juego diario)
 export const PUNTOS = {
@@ -56,6 +59,7 @@ export const PUNTOS = {
   rampa: 2000, // la rampa en U o la de la torre hasta el manifold
   hotel: 5000, // el elevador del hotel
   metro: 3000, // el tunel del metro
+  skill: 1500, // soltar el lanzador dentro de la franja, una vez por bola
 };
 export const VALLA_PASADAS = 2; // pasadas que aguanta cada valla de outlane por bola
 const WALL_BIT = 0x0002; // las paletas no chocan con los muros (los embudos tocan su base)
@@ -88,6 +92,7 @@ export class MesaGemini {
     this.nudgeSeed = 11;
     this.plunger = 0;
     this.inLane = true;
+    this.skillListo = true; // the first launch of each ball can be a skill shot
     this.stats = {
       balcon: 0, balconIntentos: 0, cripta: 0, criptaIntentos: 0, regresos: 0,
       bumpers: 0, slings: 0, blancos: 0, kickouts: 0, drains: 0,
@@ -235,6 +240,13 @@ export class MesaGemini {
     const v = TUNING.launchMin + (TUNING.launchMax - TUNING.launchMin) * Math.max(0, Math.min(1, power));
     this.ball.setLinearVelocity(new Vec2(0, -m(v)));
     this.inLane = false;
+    if (this.skillListo) {
+      this.skillListo = false;
+      const pct = Math.round(Math.max(0, Math.min(1, power)) * 100);
+      if (pct >= Math.round(TUNING.skillMin * 100) && pct <= Math.round(TUNING.skillMax * 100)) {
+        this.events.push({ kind: "skill", puntos: this.sumar("skill") });
+      }
+    }
   }
 
   resetBall() {
@@ -248,6 +260,7 @@ export class MesaGemini {
     this.ball.setLinearVelocity(new Vec2(0, 0));
     this.ball.setAngularVelocity(0);
     this.inLane = true;
+    this.skillListo = true;
   }
 
   detener(modo, x, y, t) {
