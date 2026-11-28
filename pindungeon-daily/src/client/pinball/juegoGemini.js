@@ -11,8 +11,9 @@ import { MesaGemini, PX, TUNING, VALLA_PASADAS } from "./fisicaGemini.js";
 import { K } from "./mesaGemini.js";
 import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
-import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, zona } from "./lanzador.ts";
+import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
 import { Cajita } from "./fx.js";
+import { montarEmbolo } from "./plunger3d.js";
 import { leerMesaNocturna } from "./mesaNocturna.js";
 import { leerMesaAGY } from "./mesaAGY.js";
 import datosGemini from "./mesa_gemini.json";
@@ -418,6 +419,7 @@ const giro = new THREE.Quaternion();
 const eje = new THREE.Vector3();
 
 const paletas = []; // { fl, pivot }
+let embolo = null; // the 3D plunger, once the model is loaded
 const destellos = new Map(); // nombre de pieza de fisica -> materiales que destellan
 
 function quitarDelModelo(o) {
@@ -450,6 +452,8 @@ new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
     }
   }
   juntarFijas(mallas);
+  embolo = montarEmbolo(scene, mallas);
+  window.__embolo = embolo; // piezas and bajadaMax, to check each table from the console
   // paletas: sus vertices vienen en coordenadas del mundo; se pasan a un pivote en el eje para girarlas
   for (const fl of table.flippers) {
     const lado = fl.def.right ? "Right" : "Left";
@@ -520,7 +524,7 @@ function juntarFijas(mallas) {
   const grupos = new Map();
   for (const o of mallas) {
     if (!o.parent || !o.userData.matKey || o.userData.destella) continue;
-    if (/^(Pinball_|Flipper_)/.test(o.name) || animables.some((a) => o.name.startsWith(a))) continue;
+    if (/^(Pinball_|Flipper_|Plunger)/.test(o.name) || animables.some((a) => o.name.startsWith(a))) continue;
     const g = o.geometry;
     const key = `${o.userData.matKey}|${Object.keys(g.attributes).sort().join(",")}|${g.index ? 1 : 0}`;
     if (!grupos.has(key)) grupos.set(key, []);
@@ -562,6 +566,12 @@ function draw(now) {
   const b = table.ballPos();
   antes.copy(ball.position);
   ball.position.copy(toV(b.x, b.y, b.z + table.mesa.rBola));
+  // the ball rides back a little with the plunger and shakes with it (drawing only, not physics)
+  if (embolo) {
+    embolo.actualizar(lanzador);
+    ball.position.z += Math.max(0, tiron(lanzador)) * 8;
+    ball.position.x += temblor(lanzador) * 0.5;
+  }
   // rodar: gira alrededor del eje perpendicular al recorrido; el angulo es recorrido / radio
   const dx = ball.position.x - antes.x;
   const dz = ball.position.z - antes.z;
