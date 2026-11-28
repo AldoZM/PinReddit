@@ -52,6 +52,14 @@ body {
   image-rendering: pixelated;
 }
 
+/* launcher box over the table, drawn by fx.js in the table's own 288 x 512 pixels */
+#fx {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
 /* en la mesa de Gemini los cuadros por segundo van abajo a la derecha, para no tapar el marcador */
 #dmd ~ #hud {
   top: auto;
