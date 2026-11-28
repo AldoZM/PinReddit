@@ -95,6 +95,28 @@ Plan: `docs/superpowers/plans/2026-11-28-lanzador-0-100.md` (diseño en `docs/su
 - **Para revisar con Aldo:** en `nocturna` el émbolo queda casi oculto por el medidor y los ticks ya traen color propio, así que el encendido apenas se nota.
 - **Pendientes:** proyecto 2 (feedback de puntos en `#fx`: números flotantes, chispas, racha) y proyecto 3 (objetos de bonus por logro y semilla del día, bola extra ganada).
 
+## Sesión del 28 de noviembre: selector de mesas
+
+Plan: `docs/superpowers/plans/2026-11-28-selector-de-mesas.md` (diseño en `docs/superpowers/specs/2026-11-28-selector-de-mesas-design.md`). Hecho en Windows después del lanzador, commits de `b405885` a `d818010`.
+
+- **Lo hecho:**
+  - PLAY abre una pantalla nueva: arriba el botón rojo del Daily (miniatura de la mesa del post, `TODAY: <MESA>` y `TODAY'S BEST` o `PLAY TO SET TODAY'S BEST`); abajo el carrusel `FREE PLAY` con la imagen de cada mesa a 2× y `BEST <n>` o `NO SCORE YET`; `◄ ►`, flechas del teclado y deslizar cambian de mesa; GO abre esa mesa; BACK y Escape regresan.
+  - El juego escoge la mesa con `pickTable` (`menu/play.ts`): `?mesa=` (juego libre, para pruebas) > elección libre del menú > mesa del post (Daily) > mesa del día. El DMD avisa `FREE PLAY` o el nombre de la mesa del día.
+  - Récords: el del Daily es por post y el del juego libre por mesa. RECORD dice `TODAY'S BEST · <MESA>` y SHARE MY BEST publica solo el del día. El título dice `TODAY'S BEST`.
+  - Los nombres en inglés de las mesas viven en `shared/tables.ts` (`TABLE_NAMES`), los usan el menú y el DMD.
+- **Claves nuevas del navegador:**
+  - `pdd_jugar`: la elección del menú (`daily` o `free:<mesa>`); el juego la usa una vez y la regresa a `daily`.
+  - `pdd_best:<postId>` (fuera de Reddit `pdd_best:<YYYY-MM-DD UTC>`): récord del Daily.
+  - `pdd_best_mesa:<mesa>`: récord del juego libre.
+  - `pdd_best` (el récord global de antes) ya no se lee ni se escribe. `pdd_last` y `pdd_games` cuentan todas las partidas.
+- **Miniaturas:** `game.html?mesa=<mesa>&foto=1` descarga una toma limpia de 288×512 cuando el modelo ya cargó; `python herramientas/miniaturas.py <carpeta con las 5 tomas>` las baja a 36×64 en Endesga 32 y las guarda en `public/assets/mesas/`. En esta sesión las tomas se sacaron con Playwright sin ventana.
+- **Acomodo:** no hizo falta mover nada; probado a 400×320, 1280×800 y 390×700.
+- **Para revisar con Aldo:**
+  - las miniaturas de CRYPT TABLE y NIGHT CITY quedan algo revueltas a 36×64;
+  - en una tarjeta alta (celular vertical) la pantalla PLAY queda arriba y deja un hueco grande antes de BACK y GO.
+- **Falta (con Aldo):** playtest en Reddit con `npm run dev`: que salga `u/<usuario>`, que el récord del Daily sea solo del post, que FREE PLAY no cambie `TODAY'S BEST` y que SHARE MY BEST publique el del día.
+- **Pendientes:** proyecto 2 del lanzador (feedback de puntos en `#fx`) y proyecto 3 (objetos de bonus por logro y semilla del día, bola extra ganada).
+
 ## Pendiente para mañana (en este orden)
 
 0. **Probar en Reddit** (`npm run dev` en `pindungeon-daily`):
