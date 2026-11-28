@@ -3,6 +3,15 @@
 export const TABLES = ['gemini', 'ciberciudad', 'espacio', 'templo', 'nocturna'] as const;
 export type TableId = (typeof TABLES)[number];
 
+// names shown to the player (menu and score display)
+export const TABLE_NAMES: Record<TableId, string> = {
+  gemini: 'CRYPT TABLE',
+  ciberciudad: 'NEON CITY',
+  espacio: 'SPACE STATION',
+  templo: 'JUNGLE TEMPLE',
+  nocturna: 'NIGHT CITY',
+};
+
 const DAY_MS = 86_400_000;
 
 export const isTable = (x: unknown): x is TableId => TABLES.some((t) => t === x);
