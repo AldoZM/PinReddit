@@ -63,3 +63,7 @@ void test('an opening wipe clears the origin first and the edges last', () => {
   assert.equal(wipeSize(1, 0, true), 1);
   assert.equal(wipeSize(1, 1, true), 1);
 });
+
+void test('record can open the share screen', () => {
+  assert.equal(navigate(createNav('record'), 'share').phase, 'closing');
+});

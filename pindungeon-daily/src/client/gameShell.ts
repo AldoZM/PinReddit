@@ -2,7 +2,7 @@
 // wall with LOADING, and when the table is ready a diamond wipe uncovers it (same wipe as the menu).
 // Inside Reddit a MENU button covers the table again and returns to the feed card.
 import { exitExpandedMode, getWebViewMode } from '@devvit/web/client';
-import { C, bricks, button, centered, drawBall, drawWipe, loadBallTexture, type Button } from './menu/draw';
+import { C, acentered, awidth, bricks, button, drawBall, drawWipe, liveBall, liveOpts, loadArcadeFont, loadBallTextures, stepLive, type BallInfo, type Button, type LiveBall } from './menu/draw';
 import { dropPose } from './menu/motion';
 import { WIPE_S } from './menu/nav';
 import { browserStore, readChosenBall } from './menu/records';
@@ -15,10 +15,26 @@ const ctx = el instanceof HTMLCanvasElement ? el.getContext('2d') : null;
 const MIN_INTRO_S = 1.3;
 const OPEN_S = WIPE_S * 2;
 
+// the MENU button is painted again once the font is in
+const fontReady = loadArcadeFont();
 let tex: BallTexture | null = null;
-void loadBallTexture(readChosenBall(browserStore()) ?? 'acero')
-  .then((t) => {
-    tex = t;
+let glowTex: BallTexture | null = null;
+let ballInfo: BallInfo | null = null;
+let ballLive: LiveBall | null = null;
+const chosenId = readChosenBall(browserStore()) ?? 'acero';
+void fetch('assets/bolas/bolas.json')
+  .then((r) => r.json())
+  .then((list: BallInfo[]) => {
+    const info = list.find((b) => b.id === chosenId) ?? list.find((b) => b.id === 'acero');
+    if (!info) return null;
+    ballInfo = info;
+    ballLive = liveBall(info);
+    return loadBallTextures(info);
+  })
+  .then((l) => {
+    if (!l) return;
+    tex = l.tex;
+    glowTex = l.glow;
   })
   .catch(() => {});
 
@@ -56,10 +72,14 @@ if (el instanceof HTMLCanvasElement && ctx) {
   let closingAt: number | null = null;
   let origin = { x: 0, y: 0 };
   let running = true;
+  let introOver = false;
   const mask = document.createElement('canvas');
 
+  let lastT: number | null = null;
   const frame = (ms: number) => {
     const t = ms / 1000;
+    const dt = lastT === null ? 0 : Math.min(0.1, Math.max(0, t - lastT));
+    lastT = t;
     start ??= t;
     if (tex && dropStart === null) dropStart = t;
     const r = Math.round(Math.min(W, H) * 0.12);
@@ -80,16 +100,20 @@ if (el instanceof HTMLCanvasElement && ctx) {
     if (open >= 1) {
       cv.style.display = 'none';
       running = false;
+      introOver = true;
       return; // the intro is over; the canvas comes back only for the MENU wipe
     }
     // the intro scene: dungeon wall, the chosen ball dropping in and LOADING
     g.drawImage(bg, 0, 0);
     if (tex && dropStart !== null) {
       const pose = dropPose(t - dropStart, cy + r + 4);
-      drawBall(g, tex, W / 2, cy + pose.y + r * (1 - pose.sy), r, pose.spin, pose.sx, pose.sy);
+      const by = cy + pose.y + r * (1 - pose.sy);
+      if (ballLive) stepLive(ballLive, by, r, pose.impact, dt);
+      const opts = ballInfo ? liveOpts(ballInfo, ballLive, glowTex, t) : { glow: glowTex };
+      drawBall(g, tex, W / 2, by, r, pose.spin, pose.sx, pose.sy, opts);
     }
     const dots = '.'.repeat(1 + (Math.floor(t * 3) % 3));
-    centered(g, `LOADING${dots}`, W / 2, cy + r + 18, 2, C.crema);
+    acentered(g, `LOADING${dots}`, W / 2, cy + r + 14, 1, 'arcade', C.crema);
     if (open > 0) {
       // the wipe uncovers the table from the ball outward: keep the scene only where it still covers
       // (the diamonds go to a mask first: destination-in per diamond would erase the others)
@@ -106,12 +130,52 @@ if (el instanceof HTMLCanvasElement && ctx) {
   };
   requestAnimationFrame(frame);
 
+  // On a computer the game only gets the keys once the player clicks it (inside Reddit it is a frame of the
+  // page): until then a big notice over the table asks for that click. Phones play by touch: never shown
+  const hint = document.getElementById('focus-hint');
+  const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (hint instanceof HTMLCanvasElement && desktop) {
+    const hg = hint.getContext('2d');
+    const LINES = ['ARROWS: FLIPPERS', 'SPACE: LAUNCH'];
+    const paintHint = (blink: boolean) => {
+      if (!hg) return;
+      const pw = Math.max(awidth('CLICK TO PLAY', 1), ...LINES.map((l) => awidth(l, 1))) + 24;
+      const ph = 66;
+      if (hint.width !== pw) hint.width = pw;
+      hint.height = ph;
+      // pixel panel: dark outline, gold frame, night fill
+      hg.fillStyle = C.contorno;
+      hg.fillRect(0, 0, pw, ph);
+      hg.fillStyle = C.oro3;
+      hg.fillRect(2, 2, pw - 4, ph - 4);
+      hg.fillStyle = C.junta;
+      hg.fillRect(4, 4, pw - 8, ph - 8);
+      acentered(hg, 'CLICK TO PLAY', pw / 2, 8, 1, 'titulo', blink ? C.blanco : undefined);
+      LINES.forEach((l, i) => acentered(hg, l, pw / 2, 28 + i * 16, 1, 'arcade', C.crema));
+      // css size: whole pixels, about half the width of the table
+      const s = Math.max(2, Math.floor(Math.min(innerWidth * 0.7, innerHeight * 0.45, 420) / pw));
+      hint.style.width = `${pw * s}px`;
+      hint.style.height = `${ph * s}px`;
+    };
+    let tick = 0;
+    setInterval(() => {
+      const show = introOver && closingAt === null && !document.hasFocus();
+      hint.style.display = show ? 'block' : 'none';
+      if (show) paintHint(++tick % 4 < 2);
+    }, 250);
+    // a click on the notice focuses the frame like a click on the table
+    hint.addEventListener('pointerdown', () => {
+      window.focus();
+      hint.style.display = 'none';
+    });
+  }
+
   // MENU button (only inside Reddit, where there is a feed card to go back to)
   const btn = document.getElementById('menu-button');
   if (btn instanceof HTMLCanvasElement && inReddit()) {
-    const b: Button = { id: 'menu', label: 'MENU', x: 2, y: 2, w: 34, h: 15, ...{ color: C.pizarra, light: C.pizarraLuz, dark: C.pizarraOsc }, tk: 1 };
-    btn.width = 38;
-    btn.height = 22;
+    const b: Button = { id: 'menu', label: 'MENU', x: 1, y: 1, w: 42, h: 19, ...{ color: C.pizarra, light: C.pizarraLuz, dark: C.pizarraOsc }, tk: 1 };
+    btn.width = 44;
+    btn.height = 24;
     const bg2 = btn.getContext('2d');
     const paint = (down: boolean) => {
       if (!bg2) return;
@@ -119,6 +183,7 @@ if (el instanceof HTMLCanvasElement && ctx) {
       button(bg2, b, false, down, 1);
     };
     paint(false);
+    void fontReady.then(() => paint(false));
     // shown only while the ball waits in the launcher or the game is over, so it never gets in the way
     // of the flippers (on phones it sits over the corner of the title board)
     const between = () => {

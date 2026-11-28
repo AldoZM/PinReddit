@@ -597,7 +597,27 @@
     0.0,
     1.0
    ]
-  ]
+  ],
+  "liquido": {
+   "fill": 0.55,
+   "ramp": [
+    "ffffff",
+    "2ce8f5",
+    "0099db",
+    "124e89"
+   ],
+   "floaters": [
+    {
+     "shape": "wisp",
+     "cols": [
+      "ffffff",
+      "124e89"
+     ],
+     "off": 0.0,
+     "pos": 0.1
+    }
+   ]
+  }
  },
  {
   "id": "gelatina",
@@ -621,7 +641,36 @@
     0.0,
     1.0
    ]
-  ]
+  ],
+  "liquido": {
+   "fill": 0.75,
+   "ramp": [
+    "2ce8f5",
+    "0099db",
+    "124e89",
+    "193c3e"
+   ],
+   "floaters": [
+    {
+     "shape": "dagger",
+     "cols": [
+      "c0cbdc",
+      "feae34"
+     ],
+     "off": -0.25,
+     "pos": 0.2
+    },
+    {
+     "shape": "coin",
+     "cols": [
+      "feae34",
+      "fee761"
+     ],
+     "off": 0.3,
+     "pos": 0.3
+    }
+   ]
+  }
  },
  {
   "id": "geoda",
@@ -741,7 +790,27 @@
     0.2439,
     0.78847
    ]
-  ]
+  ],
+  "liquido": {
+   "fill": 0.48,
+   "ramp": [
+    "63c74d",
+    "3e8948",
+    "265c42",
+    "193c3e"
+   ],
+   "floaters": [
+    {
+     "shape": "skull",
+     "cols": [
+      "ead4aa",
+      "265c42"
+     ],
+     "off": 0.0,
+     "pos": 0.38
+    }
+   ]
+  }
  },
  {
   "id": "magma",
@@ -861,7 +930,27 @@
     0.0,
     1.0
    ]
-  ]
+  ],
+  "liquido": {
+   "fill": 0.5,
+   "ramp": [
+    "ffffff",
+    "63c74d",
+    "3e8948",
+    "265c42"
+   ],
+   "floaters": [
+    {
+     "shape": "soul",
+     "cols": [
+      "ffffff",
+      "63c74d"
+     ],
+     "off": 0.0,
+     "pos": 0.15
+    }
+   ]
+  }
  },
  {
   "id": "ocho",
@@ -1029,7 +1118,17 @@
     -0.3429,
     0.93937
    ]
-  ]
+  ],
+  "liquido": {
+   "fill": 0.42,
+   "ramp": [
+    "f6757a",
+    "e43b44",
+    "a22633",
+    "3e2731"
+   ],
+   "floaters": []
+  }
  },
  {
   "id": "polilla",
@@ -1077,7 +1176,27 @@
     0.0,
     1.0
    ]
-  ]
+  ],
+  "liquido": {
+   "fill": 0.6,
+   "ramp": [
+    "2ce8f5",
+    "0099db",
+    "124e89",
+    "262b44"
+   ],
+   "floaters": [
+    {
+     "shape": "pearl",
+     "cols": [
+      "c0cbdc",
+      "ffffff"
+     ],
+     "off": 0.0,
+     "pos": 0.45
+    }
+   ]
+  }
  },
  {
   "id": "sapo",

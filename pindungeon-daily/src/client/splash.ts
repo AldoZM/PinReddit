@@ -3,13 +3,12 @@
 // Every screen change goes through a diamond wipe; PLAY covers the card and opens the game.
 import { context, requestExpandedMode } from '@devvit/web/client';
 import { conComas } from './pinball/marcador.js';
-import { C, bricks, button, centered, drawBall, drawWipe, fontSafe, glow, glyph, inside, loadBallTexture, text, torch, tw, type Button } from './menu/draw';
+import { C, aadvance, acentered, aheight, atext, awidth, bricks, button, drawBall, drawWipe, glow, glyph, inside, liveBall, liveOpts, loadArcadeFont, loadBallTextures, stepLive, torch, type BallInfo, type Button, type LiveBall } from './menu/draw';
 import { dropPose, logicalSize, pickBall, wrapIndex } from './menu/motion';
 import { closeAll, coverage, createNav, navigate, reveal, stepNav, type Nav, type Screen } from './menu/nav';
-import { browserStore, readChosenBall, readRecords, saveChosenBall } from './menu/records';
+import { browserStore, readChosenBall, readRecords, readShared, saveChosenBall, saveShared } from './menu/records';
+import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type ShareState } from './menu/share';
 import type { BallTexture } from './menu/ballShade';
-
-type BallInfo = { id: string; nombre: string };
 
 const el = document.getElementById('menu');
 if (!(el instanceof HTMLCanvasElement)) throw new Error('menu canvas missing');
@@ -23,7 +22,11 @@ const g = ctx;
 const params = new URLSearchParams(location.search);
 const AT = params.get('at');
 const START: Screen = params.get('screen') === 'balls' ? 'balls' : params.get('screen') === 'record' ? 'record' : 'title';
+// who is playing and on which post (both missing outside Reddit or for a logged-out viewer)
+const USER = context?.username ?? null;
+const POST = context?.postId ?? null;
 
+void loadArcadeFont();
 const store = browserStore();
 let W = 400;
 let H = 320;
@@ -31,12 +34,19 @@ let bg = bricks(W, H, 2);
 let balls: BallInfo[] = [];
 let ballsFailed = false;
 let records = readRecords(store);
+let shared = POST ? readShared(store, POST) : 0;
+let shareState: ShareState = 'confirm';
+let sharedAt: number | null = null;
 let chosen = readChosenBall(store) ?? 'acero';
 let logoBall: string | null = params.get('ball');
 let dropStart: number | null = null;
 let idx = 0;
 let carouselStart = 0;
 let now = 0;
+let frameDt = 0;
+// each ball on screen keeps its own animation and liquid
+let logoLive: LiveBall | null = null;
+let carouselLive: LiveBall | null = null;
 let away = false;
 let awaySince = 0;
 // start covered and uncover from the middle, so the card opens with the same wipe
@@ -44,16 +54,25 @@ let nav: Nav = AT !== null ? createNav(START) : reveal({ screen: START, target: 
 let origin = { x: W / 2, y: H / 2 };
 const pointer = { x: -1, y: -1, down: false, startX: 0 };
 
+// the live state of a ball on screen, made again when the ball changes
+function live(cur: LiveBall | null, id: string): LiveBall | null {
+  if (cur?.id === id) return cur;
+  const info = balls.find((b) => b.id === id);
+  return info ? liveBall(info) : null;
+}
+
 // --- ball textures, loaded on demand ---------------------------------------------------------------
-const textures = new Map<string, BallTexture>();
+type Loaded = { tex: BallTexture; glow: BallTexture | null };
+const textures = new Map<string, Loaded>();
 const loading = new Set<string>();
-function texture(id: string): BallTexture | null {
+function texture(id: string): Loaded | null {
   const t = textures.get(id);
   if (t) return t;
-  if (!loading.has(id)) {
+  const info = balls.find((b) => b.id === id);
+  if (info && !loading.has(id)) {
     loading.add(id);
-    loadBallTexture(id)
-      .then((tex) => textures.set(id, tex))
+    loadBallTextures(info)
+      .then((l) => textures.set(id, l))
       .catch(() => loading.delete(id));
   }
   return null;
@@ -66,6 +85,7 @@ function newLogoBall(): void {
     logoBall
   );
   dropStart = null;
+  logoLive = null;
 }
 
 fetch('assets/bolas/bolas.json')
@@ -90,21 +110,38 @@ function buttonsFor(s: Screen): Button[] {
   if (s === 'title') {
     const by = H - 70;
     return [
-      { id: 'play', label: 'PLAY', x: W / 2 - 60, y: by, w: 120, h: 44, color: C.rojo, light: C.rojoLuz, dark: C.rojoOsc, tk: 4 },
-      { id: 'balls', label: 'BALLS', x: W / 2 - 178, y: by + 8, w: 98, h: 32, color: C.azul, light: C.azulLuz, dark: C.azulOsc, tk: 2 },
-      { id: 'record', label: 'RECORD', x: W / 2 + 80, y: by + 8, w: 98, h: 32, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 2 },
+      { id: 'play', label: 'PLAY', x: W / 2 - 60, y: by, w: 120, h: 44, color: C.rojo, light: C.rojoLuz, dark: C.rojoOsc, tk: 2 },
+      { id: 'balls', label: 'BALLS', x: W / 2 - 178, y: by + 8, w: 98, h: 32, color: C.azul, light: C.azulLuz, dark: C.azulOsc, tk: 1 },
+      { id: 'record', label: 'RECORD', x: W / 2 + 80, y: by + 8, w: 98, h: 32, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
     ];
   }
   const by = H - 52;
-  const back: Button = { id: 'back', label: 'BACK', x: W / 2 - 52, y: by, w: 104, h: 34, ...SLATE, tk: 2 };
-  if (s === 'record') return [back];
+  const back: Button = { id: 'back', label: 'BACK', x: W / 2 - 52, y: by, w: 104, h: 34, ...SLATE, tk: 1 };
+  if (s === 'record') {
+    if (!canShare(records.best, shared, USER, POST)) return [back];
+    const done = records.best <= shared;
+    return [
+      { ...back, x: W / 2 - 130, w: 96 },
+      { id: 'share', label: done ? 'SHARED' : 'SHARE MY BEST', x: W / 2 - 26, y: by, w: 156, h: 34, ...(done ? SLATE : { color: C.azul, light: C.azulLuz, dark: C.azulOsc }), tk: 1 },
+    ];
+  }
+  if (s === 'share') {
+    if (shareState === 'confirm')
+      return [
+        { id: 'cancel', label: 'CANCEL', x: W / 2 - 130, y: by, w: 96, h: 34, ...SLATE, tk: 1 },
+        { id: 'post', label: 'POST AS ME', x: W / 2 - 26, y: by, w: 156, h: 34, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
+      ];
+    // while posting and right after, no buttons; on a failure only BACK
+    return shareState === 'sending' || shareState === 'done' ? [] : [back];
+  }
   const { r, cy } = carousel();
   const current = balls[idx]?.id;
   return [
     { id: 'prev', label: '', icon: 'left', x: W / 2 - r - 64, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
     { id: 'next', label: '', icon: 'right', x: W / 2 + r + 20, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
-    { ...back, x: W / 2 - 114 },
-    { id: 'select', label: current === chosen ? 'CHOSEN' : 'SELECT', x: W / 2 + 10, y: by, w: 104, h: 34, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 2 },
+    { ...back, x: W / 2 - 154, w: 96 },
+    { id: 'random', label: 'RANDOM', x: W / 2 - 48, y: by, w: 96, h: 34, color: C.azul, light: C.azulLuz, dark: C.azulOsc, tk: 1 },
+    { id: 'select', label: current === chosen ? 'CHOSEN' : 'SELECT', x: W / 2 + 58, y: by, w: 96, h: 34, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
   ];
 }
 
@@ -115,6 +152,44 @@ function go(to: Screen, from: Button | null): void {
   if (next === nav) return;
   nav = next;
   origin = from ? centerOf(from) : { x: W / 2, y: H / 2 };
+}
+
+// RANDOM: a ball other than yours drops into the carousel and becomes your ball
+function randomBall(): void {
+  const id = pickBall(
+    balls.map((b) => b.id),
+    Math.random,
+    chosen
+  );
+  const i = balls.findIndex((b) => b.id === id);
+  if (!id || i < 0) return;
+  idx = i;
+  carouselStart = now;
+  chosen = id;
+  saveChosenBall(store, id);
+}
+
+// POST AS ME: one request at a time; the button is gone while it is in flight
+function postBest(): void {
+  if (shareState !== 'confirm') return;
+  shareState = 'sending';
+  const score = records.best;
+  fetch('/api/share-score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ score }) })
+    .then((r) => r.json())
+    .then((x: unknown) => readResponse(x))
+    .catch(() => null)
+    .then((res) => {
+      shareState = stateFrom(res);
+      // posted now, or the server already has this score from another device: either way it is shared
+      if (shareState === 'done' || shareState === 'already') {
+        shared = score;
+        if (POST) saveShared(store, POST, score);
+      }
+      if (shareState === 'done') sharedAt = now;
+    })
+    .catch(() => {
+      shareState = 'error';
+    });
 }
 
 function step(dir: number): void {
@@ -168,16 +243,32 @@ function act(b: Button, e: MouseEvent): void {
       break;
     case 'record':
       records = readRecords(store);
+      shared = POST ? readShared(store, POST) : 0;
       go('record', b);
       break;
     case 'back':
-      go('title', b);
+      go(nav.screen === 'share' ? 'record' : 'title', b);
+      break;
+    case 'share':
+      if (records.best > shared) {
+        shareState = 'confirm';
+        go('share', b);
+      }
+      break;
+    case 'cancel':
+      go('record', b);
+      break;
+    case 'post':
+      postBest();
       break;
     case 'prev':
       step(-1);
       break;
     case 'next':
       step(1);
+      break;
+    case 'random':
+      randomBall();
       break;
     case 'select': {
       const id = balls[idx]?.id;
@@ -215,10 +306,14 @@ cv.addEventListener('click', (e) => {
 });
 addEventListener('keydown', (e) => {
   if (nav.phase !== 'idle' || nav.screen === 'title') return;
-  if (e.key === 'Escape' || e.key === 'Backspace') go('title', null);
+  if (e.key === 'Escape' || e.key === 'Backspace') {
+    if (nav.screen !== 'share') go('title', null);
+    else if (shareState !== 'sending' && shareState !== 'done') go('record', null);
+  }
   if (nav.screen !== 'balls') return;
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
+  if (e.key === 'r' || e.key === 'R') randomBall();
   if (e.key === 'Enter') {
     const b = buttonsFor('balls').find((x) => x.id === 'select');
     if (b) act(b, new MouseEvent('click'));
@@ -236,29 +331,35 @@ resize();
 
 // --- screens ----------------------------------------------------------------------------------------
 function drawTitle(t: number): void {
-  const k = 5;
+  const k = 3;
   const word = 'PINDUNGEON';
-  const yLogo = Math.round(H * 0.31);
-  glow(g, W / 2 + Math.sin(t * 0.7) * 70, yLogo + 20 + Math.cos(t * 0.5) * 20, 200, 0.12 + 0.03 * Math.sin(t * 5));
+  const yLogo = Math.round(H * 0.2);
+  glow(g, W / 2 + Math.sin(t * 0.7) * 70, yLogo + 24 + Math.cos(t * 0.5) * 20, 200, 0.12 + 0.03 * Math.sin(t * 5));
   for (const tx of [W / 2 - 160, W / 2 + 160]) {
-    glow(g, tx, yLogo + 10, 56, 0.3 + 0.06 * Math.sin(t * 13 + tx));
-    torch(g, tx, yLogo + 18, t, 4);
+    glow(g, tx, yLogo + 14, 56, 0.3 + 0.06 * Math.sin(t * 13 + tx));
+    torch(g, tx, yLogo + 22, t, 4);
   }
-  const r = 3.5 * k;
-  const rest = yLogo + 3.5 * k + 1;
+  const r = Math.round(4.5 * k);
+  const rest = yLogo + Math.round(aheight(k) / 2);
   const tex = logoBall ? texture(logoBall) : null;
   if (tex && dropStart === null) dropStart = t; // the drop starts once its texture is ready
   const tau = AT !== null ? Number(AT) : dropStart === null ? 0 : t - dropStart;
   const pose = dropPose(tau, rest + r + 4);
   const wave = Math.min(1, Math.max(0, (tau - 1.15) / 0.5)); // the ball joins the letter wave after settling
   const dip = pose.impact ? Math.round(k * 0.6) : 0; // letters flinch on the first impact
-  let x = Math.round(W / 2 - tw(word, k) / 2);
+  let x = Math.round(W / 2 - awidth(word, k) / 2);
   [...word].forEach((ch, i) => {
     const dy = Math.round(Math.sin(t * 2.2 + i * 0.55) * k * 0.8);
     if (i === 8 && !ballsFailed) {
       if (tex) {
-        const cx = x + 2.5 * k;
-        drawBall(g, tex, cx, rest + pose.y + r * (1 - pose.sy) + dy * wave, r, pose.spin, pose.sx, pose.sy);
+        // center of the O box (the advance leaves out the 2 px of outline and shadow)
+        const cx = x + Math.round(aadvance(ch, k) / 2 + k);
+        const by = rest + pose.y + r * (1 - pose.sy) + dy * wave;
+        const info = balls.find((b) => b.id === logoBall);
+        if (logoBall) logoLive = live(logoLive, logoBall);
+        if (logoLive) stepLive(logoLive, by, r, pose.impact, frameDt);
+        const opts = info ? liveOpts(info, logoLive, tex.glow, t) : { glow: tex.glow };
+        drawBall(g, tex.tex, cx, by, r, pose.spin, pose.sx, pose.sy, opts);
         if (tau > 0.45 && tau < 0.8) {
           // dust puff on the first impact
           const p = (tau - 0.45) / 0.35;
@@ -269,26 +370,26 @@ function drawTitle(t: number): void {
         }
       }
     } else glyph(g, ch, x, yLogo + dy + dip, k);
-    x += 6 * k;
+    x += aadvance(ch, k);
   });
-  centered(g, 'DAILY', W / 2, yLogo + 50, 3, C.crema);
+  acentered(g, 'DAILY', W / 2, yLogo + aheight(k) + 4, 2, 'arcade', C.crema);
   const ball = balls.find((b) => b.id === chosen);
-  if (ball) centered(g, `YOUR BALL: ${fontSafe(ball.nombre)}`, W / 2, yLogo + 80, 1, C.gris);
+  if (ball) acentered(g, `YOUR BALL: ${ball.nombre.toUpperCase()}`, W / 2, yLogo + aheight(k) + 40, 1, 'arcade', C.gris);
   // "press start" blink above the buttons, like an arcade attract screen
-  if (Math.floor(t * 1.6) % 2) centered(g, 'TAP PLAY', W / 2, H - 88, 1, C.oro1);
-  const who = fontSafe(context?.username ?? '').slice(0, 20);
-  if (who) text(g, `HEY ${who}`, 6, 6, 1, C.crema);
+  if (Math.floor(t * 1.6) % 2) acentered(g, 'TAP PLAY', W / 2, H - 92, 1, 'arcade', C.oro1);
+  const who = (context?.username ?? '').toUpperCase().slice(0, 20);
+  if (who) atext(g, `HEY ${who}`, 6, 4, 1, 'arcade', C.crema);
   if (records.best > 0) {
     const best = `BEST ${conComas(records.best)}`;
-    text(g, best, W - 6 - tw(best, 1), 6, 1, C.crema);
+    atext(g, best, W - 6 - awidth(best, 1), 4, 1, 'arcade', C.crema);
   }
 }
 
 function drawBalls(t: number): void {
-  centered(g, 'CHOOSE YOUR BALL', W / 2, 16, 2, C.crema);
+  acentered(g, 'CHOOSE YOUR BALL', W / 2, 8, 2, 'titulo');
   const cur = balls[idx];
   if (!cur) {
-    centered(g, ballsFailed ? 'BALLS UNAVAILABLE' : 'LOADING...', W / 2, H / 2 - 7, 2, C.gris);
+    acentered(g, ballsFailed ? 'BALLS UNAVAILABLE' : 'LOADING...', W / 2, H / 2 - 8, 1, 'arcade', C.gris);
     return;
   }
   const { r, cy } = carousel();
@@ -301,32 +402,47 @@ function drawBalls(t: number): void {
   const tex = texture(cur.id);
   if (tex) {
     const pose = dropPose(t - carouselStart, 34);
-    drawBall(g, tex, W / 2, cy + pose.y + r * (1 - pose.sy), r, pose.spin, pose.sx, pose.sy);
+    const by = cy + pose.y + r * (1 - pose.sy);
+    carouselLive = live(carouselLive, cur.id);
+    if (carouselLive) stepLive(carouselLive, by, r, pose.impact, frameDt);
+    drawBall(g, tex.tex, W / 2, by, r, pose.spin, pose.sx, pose.sy, liveOpts(cur, carouselLive, tex.glow, t));
   }
-  const name = fontSafe(cur.nombre);
-  const k = tw(name, 2) <= W - 24 ? 2 : 1;
-  centered(g, name, W / 2, cy + r + 14, k, cur.id === chosen ? C.oro1 : C.crema);
-  centered(g, `${idx + 1}/${balls.length}`, W / 2, cy + r + 36, 1, C.gris);
+  acentered(g, cur.nombre.toUpperCase(), W / 2, cy + r + 10, 1, 'arcade', cur.id === chosen ? C.oro1 : C.crema);
+  acentered(g, `${idx + 1}/${balls.length}`, W / 2, cy + r + 28, 1, 'arcade', C.gris);
 }
 
 function drawRecord(): void {
-  centered(g, 'YOUR RECORD', W / 2, 16, 2, C.crema);
+  acentered(g, 'YOUR RECORD', W / 2, 8, 2, 'titulo');
   if (records.games === 0) {
-    centered(g, 'NO GAMES YET', W / 2, Math.round(H * 0.36), 2, C.crema);
-    centered(g, 'PLAY ONE TO SET YOUR BEST', W / 2, Math.round(H * 0.36) + 24, 1, C.gris);
+    acentered(g, 'NO GAMES YET', W / 2, Math.round(H * 0.36), 1, 'arcade', C.crema);
+    acentered(g, 'PLAY ONE TO SET YOUR BEST', W / 2, Math.round(H * 0.36) + 22, 1, 'arcade', C.gris);
     return;
   }
   const top = Math.round(H * 0.2);
-  centered(g, 'BEST', W / 2, top, 2, C.gris);
+  acentered(g, 'BEST', W / 2, top, 1, 'arcade', C.gris);
   const best = conComas(records.best);
-  const k = Math.max(2, Math.min(5, Math.floor((W - 40) / (6 * best.length))));
-  let x = Math.round(W / 2 - tw(best, k) / 2);
-  for (const ch of best) {
-    glyph(g, ch, x, top + 24, k);
-    x += 6 * k;
-  }
-  centered(g, `LAST GAME ${conComas(records.last)}`, W / 2, H - 122, 2, C.crema);
-  centered(g, `GAMES PLAYED ${records.games}`, W / 2, H - 98, 2, C.crema);
+  const k = Math.max(1, Math.min(4, Math.floor((W - 40) / Math.max(1, awidth(best, 1)))));
+  acentered(g, best, W / 2, top + 20, k, 'titulo');
+  acentered(g, `LAST GAME ${conComas(records.last)}`, W / 2, H - 118, 1, 'arcade', C.crema);
+  acentered(g, `GAMES PLAYED ${records.games}`, W / 2, H - 96, 1, 'arcade', C.crema);
+}
+
+function drawShare(): void {
+  acentered(g, 'SHARE YOUR BEST', W / 2, 8, 2, 'titulo');
+  acentered(g, `u/${USER ?? ''} WILL REPLY:`, W / 2, 54, 1, 'arcade', C.gris);
+  // the exact comment, in a box like a Reddit reply
+  const line = scoreComment(records.best);
+  const bw = Math.min(W - 24, awidth(line, 1) + 24);
+  const bx = Math.round(W / 2 - bw / 2);
+  g.fillStyle = C.contorno;
+  g.fillRect(bx - 2, 74, bw + 4, 38);
+  g.fillStyle = C.junta;
+  g.fillRect(bx, 76, bw, 34);
+  acentered(g, line, W / 2, 85, 1, 'arcade', C.blanco);
+  acentered(g, 'UNDER THE PINNED COMMENT OF THIS POST.', W / 2, 126, 1, 'arcade', C.crema);
+  acentered(g, 'EVERYONE WILL SEE YOUR USERNAME.', W / 2, 146, 1, 'arcade', C.crema);
+  const msg = shareMessage(shareState);
+  if (msg) acentered(g, msg, W / 2, Math.min(H - 84, 186), 1, 'arcade', shareState === 'done' || shareState === 'sending' ? C.oro1 : C.rojoLuz);
 }
 
 // --- loop -------------------------------------------------------------------------------------------
@@ -335,12 +451,19 @@ function frame(ms: number): void {
   now = AT !== null ? Number(AT) : ms / 1000;
   const dt = Math.min(0.1, Math.max(0, now - last));
   last = now;
+  frameDt = dt;
   const before = nav.screen;
   nav = stepNav(nav, dt);
   if (nav.screen !== before && nav.screen === 'title') newLogoBall();
+  // after POSTED! the share screen goes back to RECORD on its own
+  if (sharedAt !== null && now - sharedAt > 1.2 && nav.phase === 'idle' && nav.screen === 'share') {
+    sharedAt = null;
+    go('record', null);
+  }
   g.drawImage(bg, 0, 0);
   if (nav.screen === 'title') drawTitle(now);
   else if (nav.screen === 'balls') drawBalls(now);
+  else if (nav.screen === 'share') drawShare();
   else drawRecord();
   const idle = nav.phase === 'idle';
   for (const b of buttonsFor(nav.screen)) {

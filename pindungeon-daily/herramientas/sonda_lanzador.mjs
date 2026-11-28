@@ -1,8 +1,12 @@
 // Sonda del lanzador: para cada fuerza, a donde va la bola sin tocar las paletas en los primeros segundos.
-// Uso: node herramientas/sonda_lanzador.mjs [gemini|nocturna]
+// Uso: node herramientas/sonda_lanzador.mjs [gemini|nocturna|ciberciudad|espacio|templo]
 import { readFileSync } from "fs";
 import { MesaGemini, TUNING } from "../src/client/pinball/fisicaGemini.js";
 import { leerMesaNocturna } from "../src/client/pinball/mesaNocturna.js";
+import { leerMesaAGY } from "../src/client/pinball/mesaAGY.js";
+
+// reader of each table (gemini uses the default one)
+const LECTORES = { nocturna: leerMesaNocturna, ciberciudad: leerMesaAGY, espacio: leerMesaAGY, templo: leerMesaAGY };
 
 const MAPA = process.argv[2] || "nocturna";
 const datos = JSON.parse(readFileSync(new URL(`../src/client/pinball/mesa_${MAPA}.json`, import.meta.url), "utf8"));
@@ -11,7 +15,7 @@ for (let f = 0; f <= 1.0001; f += 0.1) {
   const res = { izq: 0, der: 0, centro: 0, sigue: 0 };
   const v0 = [];
   for (let k = 0; k < 20; k++) {
-    const t = new MesaGemini(datos, { bolas: Infinity, leer: MAPA === "nocturna" ? leerMesaNocturna : undefined });
+    const t = new MesaGemini(datos, { bolas: Infinity, leer: LECTORES[MAPA] });
     // un poco de variacion: la fuerza +-2 %
     t.launch(Math.min(1, Math.max(0, f + (k - 10) * 0.002)));
     let ultimo = null;

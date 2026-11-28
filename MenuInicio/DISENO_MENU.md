@@ -33,6 +33,15 @@ Fecha: 2026-11-26. Basado en la maqueta "opción A sin Rubi" (estilo Balatro) qu
 - `npm run test:unit`: 27 pruebas (`src/client/menu/*.test.ts`) de la caída, el sorteo de la bola, la transición, el récord y el sombreado de la bola.
 - Parámetros para capturas: `?ball=<id>` fija la bola, `?screen=balls|record` abre esa pantalla y `?at=<s>` congela el tiempo.
 
-## Siguiente: menú v2
+## Menú v2 (2026-11-27, sin commit)
 
-Aldo pidió RANDOM, publicar la mejor puntuación, la fuente arcade de PinDungeon y las bolas con líquido. Diseño en `DISENO_MENU_V2.md` y plan en `PLAN_MENU_V2.md`; todavía sin empezar.
+Diseño en `DISENO_MENU_V2.md` y plan en `PLAN_MENU_V2.md`, las 9 tareas hechas.
+
+- **Fuente arcade de PinDungeon** (`public/assets/fuente/`, `menu/font.ts`): logo y títulos con la dorada (`titulo`), el resto con la gris teñida (`arcade`). Si no carga, vuelve la letra 5×7. Los nombres de las bolas ya salen con acentos.
+- **Bolas vivas en el menú y la intro:** cuadros de animación, luz propia y líquido. El líquido (`menu/liquid.ts`, traducción de `liquid.lua`) se agita con la caída.
+- **RANDOM** en BALLS (botón y tecla R): elige otra bola al azar, la deja caer y queda como tu bola.
+- **SHARE MY BEST** en RECORD (solo dentro de Reddit y con sesión): pantalla que enseña el comentario exacto y pide POST AS ME. El servidor (`POST /api/share-score`) responde al comentario fijado del post con la cuenta del jugador y no deja repetir una puntuación igual o menor. El comentario fijado se crea con el post o con el primer SHARE.
+- **Líquido en la mesa 3D:** esfera recortada por un plano, disco en la superficie, burbujas y cosas que flotan, con un vidrio delgado del color del líquido.
+- **Pruebas:** 65 (`npm run test:unit`).
+
+Solo se puede probar dentro de Reddit: el comentario fijado real, publicar como el usuario y el permiso en el playtest (`npm run dev`).

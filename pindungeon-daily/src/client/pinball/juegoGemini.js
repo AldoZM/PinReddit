@@ -7,26 +7,66 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LW, LH, PALETTE_SHADER, toon } from "./render.js";
-import { MesaGemini, VALLA_PASADAS } from "./fisicaGemini.js";
+import { MesaGemini, PX, VALLA_PASADAS } from "./fisicaGemini.js";
 import { K } from "./mesaGemini.js";
 import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
 import { leerMesaNocturna } from "./mesaNocturna.js";
+import { leerMesaAGY } from "./mesaAGY.js";
 import datosGemini from "./mesa_gemini.json";
 import datosNocturna from "./mesa_nocturna.json";
+import datosCiberciudad from "./mesa_ciberciudad.json";
+import datosEspacio from "./mesa_espacio.json";
+import datosTemplo from "./mesa_templo.json";
+import { context } from "@devvit/web/client";
+import { isTable } from "../../shared/tables.ts";
 import { browserStore, recordGame } from "../menu/records.ts";
+import { SHAPES, capRadius, createDrive, createLiquid, driveStep, floaterPos, stepLiquid, surfaceNormal } from "../menu/liquid.ts";
 
-// mesas disponibles; se cambia con ?mesa=gemini|nocturna, con la tecla T o tocando el tablero de arriba
+// the five tables of the daily rotation (shared/tables.ts): name on the score display and the names of
+// their rails for the animations. For testing: ?mesa=<id>, the T key, or a tap on the board above
 const MESAS = {
-  nocturna: { datos: datosNocturna, glb: "assets/mapa_05_nocturna.glb", leer: leerMesaNocturna },
-  gemini: { datos: datosGemini, glb: "assets/mapa3d_v3.glb" },
+  nocturna: { datos: datosNocturna, glb: "assets/mapa_05_nocturna.glb", leer: leerMesaNocturna, nombre: "NIGHT CITY" },
+  gemini: { datos: datosGemini, glb: "assets/mapa3d_v3.glb", nombre: "CRYPT TABLE" },
+  ciberciudad: {
+    datos: datosCiberciudad,
+    glb: "assets/mapa_02_ciberciudad.glb",
+    leer: leerMesaAGY,
+    nombre: "NEON CITY",
+    rieles: { r1: "CYBER RAMP", r2: "U-TURN", r3: "TOWER" },
+  },
+  espacio: {
+    datos: datosEspacio,
+    glb: "assets/mapa_03_espacio.glb",
+    leer: leerMesaAGY,
+    nombre: "SPACE STATION",
+    rieles: { r1: "ORBIT", r2: "HYPERSPACE" },
+  },
+  templo: {
+    datos: datosTemplo,
+    glb: "assets/mapa_04_templo.glb",
+    leer: leerMesaAGY,
+    nombre: "JUNGLE TEMPLE",
+    rieles: { r1: "BRIDGE", r2: "GOLEM" },
+  },
 };
 // fuera de Reddit (build de itch.io para probar con amigos) solo va el mapa 05: la mesa de Gemini copia el
 // acomodo de Space Cadet y no se comparte
 if (import.meta.env.MODE === "itch") delete MESAS.gemini;
+// the table of this Reddit post (saved when the post was made), or null outside Reddit and on old posts
+function mesaDelPost() {
+  try {
+    const t = context.postData?.table;
+    return isTable(t) && MESAS[t] ? t : null;
+  } catch {
+    return null; // itch.io build or local file: no Devvit host
+  }
+}
+const MESA_DEL_POST = mesaDelPost();
 function leerMesaElegida() {
   const q = new URLSearchParams(location.search).get("mesa");
   if (MESAS[q]) return q;
+  if (MESA_DEL_POST) return MESA_DEL_POST;
   try {
     const g = localStorage.getItem("pdd_mesa");
     if (MESAS[g]) return g;
@@ -56,8 +96,9 @@ const hud = document.getElementById("hud");
 const help = document.getElementById("help");
 const marcador = new Marcador(document.getElementById("dmd"));
 const tablero = new Tablero(document.getElementById("tablero"));
-document.getElementById("tablero").addEventListener("pointerdown", cambiarMesa);
-marcador.avisar(MESA === "nocturna" ? "NIGHT CITY" : "CRYPT TABLE", 2.5);
+// a daily post keeps its table: a tap on the board only switches tables outside Reddit
+if (!MESA_DEL_POST) document.getElementById("tablero").addEventListener("pointerdown", cambiarMesa);
+marcador.avisar(MESAS[MESA].nombre, 2.5);
 const table = new MesaGemini(MESAS[MESA].datos, { leer: MESAS[MESA].leer });
 // celular (toque) o computadora (teclado): cambia la ayuda en pantalla; los dos controles funcionan siempre
 const tactil = matchMedia("(pointer: coarse)").matches;
@@ -84,18 +125,8 @@ function acomodar() {
   const left = Math.floor((innerWidth - w) / 2);
   Object.assign(bg.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hBg}px` });
   Object.assign(dmd.style, { left: `${left}px`, top: `${top + hBg}px`, width: `${w}px`, height: `${hDmd}px` });
-  Object.assign(canvas.style, {
-    left: `${left}px`,
-    top: `${top + hBg + hDmd}px`,
-    width: `${w}px`,
-    height: `${hMesa}px`,
-    transform: "none",
-    maxWidth: "none",
-    maxHeight: "none",
-  });
+  encuadrar({ left, top: top + hBg + hDmd, w, h: hMesa });
 }
-acomodar();
-addEventListener("resize", acomodar);
 const toV = (x, y, z = 0) => new THREE.Vector3(x / K - 200, z / K, y / K - 380);
 
 // --- dibujo ---------------------------------------------------------------------------------------------
@@ -104,6 +135,7 @@ r.setPixelRatio(1);
 r.setSize(LW, LH, false);
 r.shadowMap.enabled = true;
 r.shadowMap.type = THREE.BasicShadowMap;
+r.localClippingEnabled = true; // the liquid inside the glass balls is a sphere cut by a plane
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#181425");
@@ -127,6 +159,46 @@ postMat.uniforms.tNormal.value = rtN.texture;
 postMat.uniforms.near.value = cam.near;
 postMat.uniforms.far.value = cam.far;
 post.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+// AGY's arcade room around the machine (herramientas/limpiar_fondo_arcade.py makes the copy with original
+// art). It only shows on a wide screen: there the canvas covers the whole window and the camera sees past
+// the table, which stays exactly where it was. A narrow screen (phone) keeps the canvas on the table only
+const sala = new THREE.Group();
+sala.visible = false;
+scene.add(sala);
+// the frame of the table on the screen (css px), from acomodar()
+function encuadrar(m) {
+  const ancho = innerWidth - m.w > 48;
+  const sc = m.h / LH; // css px per render px
+  const rw = ancho ? Math.ceil(innerWidth / sc) : LW;
+  const rh = ancho ? Math.ceil(innerHeight / sc) : LH;
+  r.setSize(rw, rh, false);
+  rt.setSize(rw, rh);
+  rtN.setSize(rw, rh);
+  postMat.uniforms.res.value.set(rw, rh);
+  const caja = ancho ? { left: 0, top: 0, width: rw * sc, height: rh * sc } : { left: m.left, top: m.top, width: m.w, height: m.h };
+  Object.assign(canvas.style, {
+    left: `${caja.left}px`,
+    top: `${caja.top}px`,
+    width: `${caja.width}px`,
+    height: `${caja.height}px`,
+    transform: "none",
+    maxWidth: "none",
+    maxHeight: "none",
+  });
+  // the camera keeps the table's view and widens it by whole render pixels around it
+  const alto = cam.near * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  const u = (2 * alto) / LH; // view units per render px at the near plane
+  const x0 = ancho ? m.left / sc : 0;
+  const y0 = ancho ? m.top / sc : 0;
+  const izq = -alto * (LW / LH) - x0 * u;
+  const arriba = alto + y0 * u;
+  cam.projectionMatrix.makePerspective(izq, izq + rw * u, arriba, arriba - rh * u, cam.near, cam.far);
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  sala.visible = ancho;
+}
+acomodar();
+addEventListener("resize", acomodar);
 
 const amb = new THREE.AmbientLight("#ffffff", 1.15);
 const sun = new THREE.DirectionalLight("#ffffff", 2.4);
@@ -173,6 +245,125 @@ scene.add(ball);
 const glint = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
 const GLINT = new THREE.Vector3(-3.2, 6.2, 3.4);
 scene.add(glint);
+// liquid of the 6 glass balls: a sphere inside the glass cut by the surface plane, a disc on the cut,
+// and bubbles and floating things on the surface. It does not roll with the ball; menu/liquid.ts moves it
+const R_LIQ = 0.86 * R_BOLA;
+const liqPlane = new THREE.Plane();
+const liqGroup = new THREE.Group();
+liqGroup.visible = false;
+scene.add(liqGroup);
+const liqBodyMat = toon({ color: "#ffffff", clippingPlanes: [liqPlane] });
+const liqBody = new THREE.Mesh(new THREE.SphereGeometry(R_LIQ, 24, 16), liqBodyMat);
+liqGroup.add(liqBody);
+const liqTopMat = toon({ color: "#ffffff", side: THREE.DoubleSide });
+const liqTop = new THREE.Mesh(new THREE.CircleGeometry(1, 24), liqTopMat);
+liqGroup.add(liqTop);
+const liqBubbleMat = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+const liqBubbles = Array.from({ length: 6 }, () => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.07 * R_BOLA, 6, 4), liqBubbleMat);
+  liqGroup.add(m);
+  return m;
+});
+// the glass over the liquid: the ball texture drops its glass pixels (alphaTest) and this thin shell, tinted
+// with the color of the liquid, stands in for them (white glass over the liquid turned it gray in the palette)
+const liqGlassMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.2 });
+const liqGlass = new THREE.Mesh(new THREE.SphereGeometry(0.99 * R_BOLA, 24, 16), liqGlassMat);
+liqGlass.renderOrder = 2; // after the floating things, which sit inside it
+liqGroup.add(liqGlass);
+let liqFloaters = []; // { f, sprite }
+let liquido = null;
+let liqDrive = createDrive();
+const Z_AXIS = new THREE.Vector3(0, 0, 1);
+const liqN = new THREE.Vector3();
+const liqP = new THREE.Vector3();
+
+// pixel sprite of a floating thing ('#' first color, 'o' second)
+function floaterSprite(f) {
+  const rows = SHAPES[f.shape] ?? [];
+  const w = Math.max(1, ...rows.map((row) => row.length));
+  const h = Math.max(1, rows.length);
+  const cv = document.createElement("canvas");
+  cv.width = w;
+  cv.height = h;
+  const g = cv.getContext("2d");
+  rows.forEach((row, y) => {
+    [...row].forEach((ch, x) => {
+      if (ch === ".") return;
+      g.fillStyle = "#" + (ch === "#" ? f.cols[0] : f.cols[1]);
+      g.fillRect(x, y, 1, 1);
+    });
+  });
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  t.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+  const alto = 0.35 * R_BOLA;
+  sp.scale.set((alto * w) / h, alto, 1);
+  return sp;
+}
+
+function ponerLiquido(info) {
+  for (const { sprite } of liqFloaters) {
+    liqGroup.remove(sprite);
+    sprite.material.map.dispose();
+    sprite.material.dispose();
+  }
+  liqFloaters = [];
+  const q = info.liquido;
+  liquido = q ? createLiquid({ fill: q.fill, ramp: q.ramp, floaters: q.floaters ?? [] }, 7) : null;
+  liqGroup.visible = !!liquido;
+  liqDrive = createDrive();
+  if (!liquido) return;
+  liqTopMat.color.set("#" + q.ramp[0]);
+  liqBodyMat.color.set("#" + q.ramp[1]);
+  liqBubbleMat.color.set("#" + q.ramp[0]);
+  liqGlassMat.color.set("#" + q.ramp[1]);
+  liqFloaters = liquido.spec.floaters.map((f) => {
+    const sprite = floaterSprite(f);
+    sprite.renderOrder = 1;
+    liqGroup.add(sprite);
+    return { f, sprite };
+  });
+}
+
+// a point of the liquid surface over (x, y) in ball units, a hair above it; null outside the sphere
+function enSuperficie(x, y, out) {
+  if (Math.abs(liqN.y) < 1e-3) return null;
+  const h = (liquido.d0 - liqN.x * x - liqN.z * y) / liqN.y;
+  if (x * x + h * h + y * y > 0.95) return null;
+  return out.set(x, h, y).multiplyScalar(R_LIQ).addScaledVector(liqN, -0.03 * R_BOLA).add(ball.position);
+}
+
+// each frame: the liquid feels the ball's acceleration on the table, taken from the physics body's velocity
+// (differences of positions jitter with the fixed physics step); on rails and stops it settles
+function moverLiquido(dt) {
+  if (!liquido || dt <= 0) return;
+  const v = table.modo === "mesa" ? table.ball.getLinearVelocity() : null;
+  const { ax, ay, kick } = driveStep(liqDrive, v ? v.x * PX : 0, v ? v.y * PX : 0, dt);
+  stepLiquid(liquido, ax, ay, dt, 720, kick);
+  const [nx, ny, nz] = surfaceNormal(liquido);
+  liqN.set(nx, ny, nz);
+  liqBody.position.copy(ball.position);
+  liqGlass.position.copy(ball.position);
+  liqPlane.set(liqN, -liqN.dot(ball.position) - liquido.d0 * R_LIQ);
+  // the disc covers the cut, facing the air side
+  liqTop.position.copy(ball.position).addScaledVector(liqN, liquido.d0 * R_LIQ);
+  liqTop.quaternion.setFromUnitVectors(Z_AXIS, liqP.copy(liqN).negate());
+  const rc = capRadius(liquido.d0) * R_LIQ * 0.98;
+  liqTop.scale.set(rc, rc, 1);
+  liqTop.visible = rc > 0.01;
+  liqBubbles.forEach((m, i) => {
+    const bb = liquido.bubbles[i];
+    const p = bb ? enSuperficie(bb.x, bb.y, m.position) : null;
+    m.visible = !!p;
+  });
+  for (const { f, sprite } of liqFloaters) {
+    const [fx, fy] = floaterPos(liquido, f);
+    sprite.visible = !!enSuperficie(fx, fy, sprite.position);
+  }
+}
+
 const texturas = new THREE.TextureLoader();
 const pixel = (t) => {
   t.magFilter = t.minFilter = THREE.NearestFilter;
@@ -204,6 +395,9 @@ function ponerBola(info) {
   ballMat.emissiveMap = info.luz ? pixel(texturas.load(`assets/bolas/${info.id}_luz.png`)) : null;
   if (ballMat.emissiveMap) ballMat.emissiveMap.repeat.set(1 / info.frames, 1);
   ballMat.emissive.set(info.luz ? "#ffffff" : "#000000");
+  // glass balls: the glass pixels of the texture (alpha 96) are dropped and the liquid shows inside
+  ballMat.alphaTest = info.liquido ? 0.5 : 0;
+  ponerLiquido(info);
   ballMat.needsUpdate = true;
   guardarBola(info.id);
 }
@@ -273,7 +467,45 @@ new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
   scene.add(root);
   window.__ready = true;
   requestAnimationFrame(loop);
+  cargarSala();
 });
+
+// the room is loaded after the table, so the game starts as soon as its table is in
+function cargarSala() {
+  new GLTFLoader().load("assets/fondo_arcade.glb", (gltf) => {
+    const root = gltf.scene;
+    root.scale.setScalar(200);
+    let neon = null;
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      o.material = toon({ color: m.color, emissive: m.emissive, emissiveIntensity: Math.min(1, m.emissiveIntensity || 0), map: m.map || null });
+      if (o.name === "Arcade_A_Neon_Green") neon = o.material;
+    });
+    sala.add(root);
+    if (neon) sala.add(letreroNeon(neon));
+  });
+}
+
+// neon sign on the back wall where AGY's room had a copied alien: a flipper hitting a ball. Same size and
+// place as that sign (cells of 0.10 m, centered at x -4.38 m and 2.92 m high, in front of the wall)
+const LETRERO = ["00000001110", "00000011111", "00000011111", "00000001110", "11000000000", "11111000000", "01111111000", "00011111110"];
+function letreroNeon(mat) {
+  const CELDA = 20;
+  const [cx, cy, z] = [-876, 584, -1310];
+  const piezas = [];
+  LETRERO.forEach((fila, j) => {
+    for (const m of fila.matchAll(/1+/g)) {
+      const largo = m[0].length;
+      const g = new THREE.BoxGeometry(largo * CELDA, CELDA, 14);
+      const x = cx + (m.index + largo / 2 - fila.length / 2) * CELDA;
+      const y = cy + (LETRERO.length / 2 - j - 0.5) * CELDA;
+      g.translate(x, y, z);
+      piezas.push(g);
+    }
+  });
+  return new THREE.Mesh(mergeGeometries(piezas, false), mat);
+}
 
 // Las piezas que no se mueven ni destellan se juntan en una malla por material: el mapa 05 trae 1078 mallas y
 // cada una costaba un dibujo por pasada (color, normales y sombra). Se dejan sueltas las paletas, las que
@@ -335,6 +567,8 @@ function draw(now) {
     ball.quaternion.premultiply(giro);
   }
   glint.position.copy(ball.position).add(GLINT);
+  moverLiquido(Math.min(0.1, (now - (draw.antesLiq ?? now)) / 1000));
+  draw.antesLiq = now;
   // bolas animadas (varios cuadros en la textura)
   if (bolaActual && bolaActual.frames > 1 && ballMat.map) {
     const f = Math.floor(now / bolaActual.frameMs) % bolaActual.frames;
@@ -426,8 +660,25 @@ addEventListener("keyup", (e) => {
 });
 // tactil: mitad izquierda = paleta izquierda; mitad derecha = paleta derecha, o el lanzador si la bola espera
 const touches = new Map();
+// Reddit shows the game in an iframe: preventDefault keeps the click from focusing it, so focus by hand
+// or the keyboard keeps going to the Reddit page
+window.focus();
+// inside Reddit the frame can't take the focus by itself: until the player clicks it, the keys go to the
+// page, so on a computer the score display asks for that click (gameShell.ts shows the big notice too)
+const PIDE_CLIC = "CLICK TO PLAY";
+const escritorio = matchMedia("(hover: hover) and (pointer: fine)").matches;
+function avisoFoco() {
+  if (!escritorio) return;
+  const conFoco = document.hasFocus();
+  if (!conFoco) marcador.avisar(PIDE_CLIC, 1e6);
+  else if (marcador.mensaje === PIDE_CLIC) marcador.mensajeHasta = 0;
+}
+addEventListener("focus", avisoFoco);
+addEventListener("blur", avisoFoco);
+avisoFoco();
 canvas.addEventListener("pointerdown", (e) => {
   e.preventDefault();
+  window.focus();
   const rect = canvas.getBoundingClientRect();
   const side = e.clientX - rect.left < rect.width / 2 ? "L" : "R";
   const what = table.gameOver || (side === "R" && table.inLane) ? "P" : side;
@@ -447,7 +698,10 @@ canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
 
 // --- animaciones: cada cosa de la mesa tiene su nivel (ver marcador.js) ---------------------------------
-const NOMBRES = { cripta: "CRYPT", balcon: "BALCONY", domo: "DOME", u: "U-TURN", torre: "TOWER", hotel: "ELEVATOR", metro: "SUBWAY" };
+const NOMBRES = {
+  ...{ cripta: "CRYPT", balcon: "BALCONY", domo: "DOME", u: "U-TURN", torre: "TOWER", hotel: "ELEVATOR", metro: "SUBWAY" },
+  ...(MESAS[MESA].rieles ?? {}),
+};
 const GRANDES = { balcon: { titulo: "BALCONY!", dibujo: "estrella" }, hotel: { titulo: "ROOFTOP!", dibujo: "estrella" } };
 const PORTAL = { hotel: "GOING UP", metro: "UNDERGROUND" };
 function efecto(ev) {
@@ -507,7 +761,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   worst = Math.max(worst, now - last);
   last = now;
-  if (keys.plunger) charge = Math.min(1, charge + dt * 1.2);
+  if (keys.plunger) charge = Math.min(1, charge + dt * 0.6); // full power after 1.7 s held
   acc += dt;
   let n = 0;
   while (acc >= DT && n < 12) {

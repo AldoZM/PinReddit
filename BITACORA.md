@@ -56,9 +56,32 @@ Todo está en `Mascota/BITACORA.md` (secciones 5 a 8) y en `Mascota/GUIA_ANIMACI
   - bolas animadas, con brillo y con líquido en el menú;
   - líquido 3D en la mesa: esfera interior recortada por un plano.
 
+## Sesión del 2026-11-27 (Windows): menú v2, 5 mesas diarias y sala arcade
+
+- **Menú v2 hecho** (las 9 tareas de `MenuInicio/PLAN_MENU_V2.md`, con revisión final y 4 arreglos; detalle en `MenuInicio/DISENO_MENU.md`):
+  - fuente arcade de PinDungeon (dorada en títulos, gris en lo demás);
+  - bolas vivas en el menú y en la intro: cuadros, brillo y líquido en las 6 de vidrio;
+  - RANDOM en BALLS (botón o tecla R);
+  - SHARE MY BEST en RECORD: comentario del jugador (`runAs: USER`) en respuesta al comentario fijado del bot; permiso `reddit.scope: "user"`;
+  - líquido 3D en la mesa (esfera recortada por un plano, burbujas y cosas que flotan).
+- **Ya está en Reddit en playtest** (r/pindungeon_daily_dev, v0.0.1.29 en adelante). Falta probar SHARE con un post real.
+- **Teclado en computadora:** Reddit pone el juego en un marco y el marco no toma el teclado hasta que el jugador hace clic. El juego se enfoca al hacer clic en la mesa. Mientras no tiene el teclado, sale un panel grande "CLICK TO PLAY" con los controles, solo en computadora (`(hover: hover) and (pointer: fine)`); en el celular nunca sale. La vista "Mobile" del simulador de Reddit es del desarrollador y empieza sola en móvil.
+- **Lanzador:** 1400 a 1800 px/s (la física frena toda bola arriba de 1800) y la carga tarda 1.7 s en llegar a 100 %.
+- **5 mesas en rotación diaria** (`src/shared/tables.ts`): al crear el post se guarda `postData.table` con la mesa del día (cambia a medianoche UTC) y el post se queda con ella. Orden: Crypt Table (gemini), Neon City (02), Space Station (03), Jungle Temple (04) y Night City (05). Los posts viejos, sin `postData`, siguen con Night City. En un post diario tocar el tablero ya no cambia la mesa; la tecla T y `?mesa=` siguen para probar.
+- **Mapas 02, 03 y 04 de AGY jugables** con un lector propio (`pinball/mesaAGY.js`). Correcciones solo en la física, no en los generadores:
+  - outlane izquierdo: la bola se quedaba para siempre en (50, 660) entre la guía del outlane, el poste del divisor y el inicio del embudo (19.4 y 20 px para una bola de 20). El poste no choca y el embudo empieza 6 px después;
+  - outlane derecho: mide 17.4 px y la bola se acuñaba encima; se cierra con una rampa que la manda al inlane;
+  - con la sonda (`node herramientas/sim_gemini.mjs 150 <mapa>`): 0 atorones y todos los lanzamientos llegan a la mesa.
+- **Sala arcade de AGY en 3D** en pantalla ancha: el canvas cubre la ventana y la cámara ve más allá de la mesa, que queda en el mismo lugar. En pantalla angosta solo se ve la mesa. La copia del juego (`public/assets/fondo_arcade.glb`) sale de `herramientas/limpiar_fondo_arcade.py`, que cambia por arte propio la pantalla de Space Invaders (ahora un pinball), la de Pac-Man (mapa de calabozo con Rubi), el póster del marciano (bola sobre llamas) y el letrero de neón del marciano (paleta golpeando la bola). El archivo de AGY no se tocó.
+- 68 pruebas; tipos, lint y build limpios.
+
 ## Pendiente para mañana (en este orden)
 
-0. **Menú v2:** Aldo revisa `MenuInicio/PLAN_MENU_V2.md` y elige cómo ejecutarlo. Claude recomienda hacerlo en una sola sesión con un revisor al final. Después, probar todo en Reddit con `npm run dev`; publicar la puntuación y el paso de la tarjeta al juego solo se pueden probar ahí.
+0. **Probar en Reddit** (`npm run dev` en `pindungeon-daily`):
+   - SHARE con un post nuevo (comentario fijado y comentario como el jugador);
+   - las 5 mesas;
+   - los cuadros por segundo con la sala arcade en computadora (en el navegador de prueba sin tarjeta de video bajó de 11 a 4).
+   Faltan decidir: récords por mesa (hoy hay uno para todas) y si una tarea crea el post de cada día sola.
 1. **Mascota:** elegir la ruta de Rubi en 3D (`Mascota/INVESTIGACION_LOW_POLY.md`) y revisar la punta del pelo de la cara 05 (ver `Mascota/BITACORA.md`, "Pendiente").
 2. **Probar en el celular** lo nuevo (tablero, animaciones, mapa 05, vallas, luces) y medir los fps del mapa 05.
 3. **Drenaje al centro después del lanzamiento** en el mapa 05 (sección 12): elegir entre pedirle a AGY que cambie el protector del medallón o activar el poste salvador del centro (zona 6) al empezar cada bola.
@@ -66,7 +89,7 @@ Todo está en `Mascota/BITACORA.md` (secciones 5 a 8) y en `Mascota/GUIA_ANIMACI
 5. **Feedback del amigo** con el build de itch.io.
 6. **Decidir la mesa de la entrega:** el mapa 05 replica una mesa comercial (lo dice AGY) y su tema se parece a John Wick. Hace falta un acomodo y un tema propios; lo hecho en el código se reusa si el mapa nuevo conserva los nombres de curvas y zonas.
 7. **Bolas que se ganan:** el selector ya existe en el menú (BALLS); falta decidir cómo se desbloquean (ver "Bolas: diseño propuesto"). Aldo ya decidió: "solo look, se ganan".
-8. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el arte de Space Invaders y Pac-Man del fondo de arcade.
+8. **Pedirle a AGY** que quite de los generadores las menciones a John Wick, Star Wars y King Kong, y que cambie el arte de Space Invaders y Pac-Man del fondo de arcade (en el juego ya va la copia limpia, pero el generador y el `.blend` siguen con ese arte).
 9. **Diseño escrito del juego diario** (en `docs/`, antes de programar): mesa del día con semilla, 3 bolas, tabla del día en Redis, compartir resultado como comentario, racha, snoovatar en la tabla.
 10. Después: comunidad (mesas de jugadores), README en inglés, video de menos de 1 minuto, entrega.
 

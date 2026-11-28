@@ -1,10 +1,14 @@
 // Sonda sin ventana de la mesa de Gemini. Un bot lanza y mueve las paletas cuando la bola baja cerca.
 // Mide: lanzamientos que llegan a la mesa, atorones (y donde), por donde se pierden las bolas, rampas
 // completas y regresos, bumpers, slingshots, blancos y kickouts.
-// Uso: node herramientas/sim_gemini.mjs [LANZAMIENTOS] [gemini|nocturna]
+// Uso: node herramientas/sim_gemini.mjs [LANZAMIENTOS] [gemini|nocturna|ciberciudad|espacio|templo]
 import { readFileSync } from "fs";
 import { MesaGemini, PX } from "../src/client/pinball/fisicaGemini.js";
 import { leerMesaNocturna } from "../src/client/pinball/mesaNocturna.js";
+import { leerMesaAGY } from "../src/client/pinball/mesaAGY.js";
+
+// reader of each table (gemini uses the default one)
+const LECTORES = { nocturna: leerMesaNocturna, ciberciudad: leerMesaAGY, espacio: leerMesaAGY, templo: leerMesaAGY };
 
 const MAPA = process.argv[3] || "gemini";
 const datos = JSON.parse(readFileSync(new URL(`../src/client/pinball/mesa_${MAPA}.json`, import.meta.url), "utf8"));
@@ -13,7 +17,7 @@ const LAUNCHES = Number(process.argv[2] || 200);
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-const t = new MesaGemini(datos, { bolas: Infinity, leer: MAPA === "nocturna" ? leerMesaNocturna : undefined });
+const t = new MesaGemini(datos, { bolas: Infinity, leer: LECTORES[MAPA] });
 // como llega la bola a cada boca: rapidez a lo largo del riel (px/s) y direccion (grados, 90 = hacia arriba)
 const bocas = Object.fromEntries(Object.entries(t.rieles).filter(([, r]) => r.def.boca).map(([n]) => [n, []]));
 const entrarBoca = t.entrarBoca.bind(t);

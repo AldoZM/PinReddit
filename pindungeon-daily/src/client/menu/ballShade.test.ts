@@ -39,3 +39,47 @@ void test('only the first frame is sampled and spin moves the texture', () => {
   assert.equal(a[1], 0, 'never samples the green second frame');
   assert.notDeepEqual(a, b);
 });
+
+const solid = (w: number, h: number, frameW: number, px: (x: number) => number[]) => {
+  const t = { w, h, frameW, data: new Uint8ClampedArray(w * h * 4) };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) t.data.set(px(x), (y * w + x) * 4);
+  return t;
+};
+const at = (out: Uint8ClampedArray, i: number, j: number, d = 20) => [...out.slice((j * d + i) * 4, (j * d + i) * 4 + 3)];
+
+void test('frame picks the matching part of the strip', () => {
+  const strip = solid(16, 4, 8, (x) => (x < 8 ? [200, 0, 0, 255] : [0, 0, 200, 255]));
+  const c = at(shadeBall(strip, 10, 0, { frame: 1 }), 10, 10);
+  assert.equal(c[0], 0);
+  assert.ok((c[2] ?? 0) > 0);
+});
+
+void test('a glowing pixel keeps the glow color without light bands', () => {
+  const base = solid(8, 4, 8, () => [100, 100, 100, 255]);
+  const glow = solid(8, 4, 8, () => [255, 255, 255, 255]);
+  assert.deepEqual(at(shadeBall(base, 10, 0, { glow }), 10, 10), [255, 255, 255]);
+});
+
+type Hit = { kind: 'body' | 'top'; depth: number } | null;
+const glassTex = solid(8, 4, 8, () => [192, 203, 220, 96]);
+const ramp = ['ff0000', '00ff00', '0000ff', '333333'];
+
+void test('glass shows the liquid where look finds it', () => {
+  const liquid = {
+    look: (_qx: number, qy: number): Hit => (qy > 0 ? { kind: 'body', depth: 0.1 } : null),
+    ramp,
+    dots: [],
+  };
+  const out = shadeBall(glassTex, 10, 0, { liquid });
+  assert.deepEqual(at(out, 10, 15), [0, 255, 0]);
+  assert.notDeepEqual(at(out, 10, 4), [0, 255, 0]);
+});
+
+void test('a liquid dot paints the center with its color', () => {
+  const liquid = {
+    look: (): Hit => ({ kind: 'body', depth: 0.1 }),
+    ramp,
+    dots: [{ x: 0, y: 0, color: 'fee761' }],
+  };
+  assert.deepEqual(at(shadeBall(glassTex, 10, 0, { liquid }), 10, 10), [254, 231, 97]);
+});

@@ -16,6 +16,10 @@
       }
     }
   },
+  "permissions": {
+    "redis": true,
+    "reddit": { "enable": true, "scope": "user", "asUser": ["SUBMIT_COMMENT"] }
+  },
   "server": {
     "dir": "dist/server",
     "entry": "index.cjs"

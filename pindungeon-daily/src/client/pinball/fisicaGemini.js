@@ -30,8 +30,8 @@ export const TUNING = {
   maxSpeed: 1800,
   bumperKick: 620,
   slingKick: 520,
-  launchMin: 1250,
-  launchMax: 1750,
+  launchMin: 1400,
+  launchMax: 1800, // the table caps every ball at maxSpeed, so more than this does nothing
   // cuanto cuesta subir en cada riel (ver rail.js); se calibra con la sonda
   zCost: { balcon: 0.3, cripta: 0.3, r3: 1, r4: 1 },
   lockTime: 0.8,

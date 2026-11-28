@@ -13,7 +13,13 @@
     "../src/client/menu/motion.ts",
     "../src/client/menu/nav.ts",
     "../src/client/menu/records.ts",
-    "../src/client/menu/ballShade.ts"
+    "../src/client/menu/ballShade.ts",
+    "../src/client/menu/liquid.ts",
+    "../src/client/menu/font.ts",
+    "../src/server/core/share.ts",
+    "../src/client/menu/share.ts",
+    "../src/shared/api.ts",
+    "../src/shared/tables.ts"
   ],
   "exclude": []
 }

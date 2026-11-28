@@ -1,6 +1,8 @@
 # Menú v2 de PinDungeon Daily
 
-Fecha: 2026-11-27. Sigue a `DISENO_MENU.md` (menú v1, ya en el juego, sin commit).
+Fecha: 2026-11-27. Sigue a `DISENO_MENU.md` (menú v1, ya en el juego).
+
+**Estado (2026-11-27):** implementado en `prueba-tecnica`, sin commit. Falta probar SHARE dentro de Reddit (`npm run dev`).
 
 ## Lo que pidió Aldo
 
@@ -50,3 +52,11 @@ El menú tiene que verse como parte del juego: misma letra que PinDungeon y las 
 ## Lo que queda a quien construye
 
 Tamaños exactos de la letra por pantalla, la posición de las burbujas y de las cosas que flotan en 3D, y los colores de los estados de "publicando".
+
+## Cambios al construir
+
+- **Vidrio en 3D:** en la mesa, el vidrio casi blanco encima del líquido quedaba gris con la paleta de 32 colores. La textura descarta el vidrio y una capa delgada del color del líquido lo sustituye.
+- **Burbujas y cosas que flotan en 3D:** van sobre la superficie del líquido. Dentro de la esfera no se veían desde la cámara.
+- **Caída del menú:** el líquido siente la aceleración escalada al tamaño de la bola y con tope. Con la caída tal cual se volteaba de cabeza.
+- **Permiso de Reddit:** `scope: "user"` (el esquema de Devvit 0.15.4 dice que `asUser` todavía no se usa) y se deja también `asUser: ["SUBMIT_COMMENT"]`.
+- **Doble toque:** además del botón bloqueado, el servidor toma un candado en Redis por usuario mientras publica.

@@ -27,6 +27,7 @@ body {
 #hud,
 #help {
   position: absolute;
+  z-index: 2;
   left: 8px;
   color: #c0cbdc;
   font: 12px monospace;
@@ -47,6 +48,7 @@ body {
 #tablero,
 #dmd {
   position: absolute;
+  z-index: 1; /* over the table canvas, which covers the whole window on a wide screen */
   image-rendering: pixelated;
 }
 
@@ -68,14 +70,26 @@ body {
   image-rendering: pixelated;
 }
 
+/* notice on a computer until the game has the keyboard (drawn by gameShell.ts) */
+#focus-hint {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: 55%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
 /* MENU button, only inside Reddit (gameShell.ts shows it) */
 #menu-button {
   display: none;
   position: fixed;
   left: 6px;
   top: 6px;
-  width: 76px;
-  height: 44px;
+  width: 88px;
+  height: 48px;
   z-index: 5;
   image-rendering: pixelated;
   cursor: pointer;

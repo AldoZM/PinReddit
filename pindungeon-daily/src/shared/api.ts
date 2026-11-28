@@ -16,6 +16,12 @@ export type TelemetryReport = {
   ua: string;
 };
 
+// Sharing the best score as a comment from the player's account (POST /api/share-score)
+export type ShareScoreRequest = { score: number };
+export type ShareScoreResponse =
+  | { type: 'share'; ok: true }
+  | { type: 'share'; ok: false; reason: 'invalid' | 'already' | 'anonymous' | 'error' };
+
 export type TelemetryResponse = {
   type: 'telemetry';
   ok: boolean;
