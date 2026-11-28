@@ -97,7 +97,7 @@ Tamaño lógico mínimo 400×320 (`logicalSize`), fondo de ladrillos, letra arca
 ### Imágenes de las mesas
 
 - `juegoGemini.js` con `?foto=1`: oculta HUD, DMD, tablero y ayuda, espera a que el modelo cargue, dibuja un cuadro limpio de la mesa (288×512) y descarga `<mesa>.png`. Solo para desarrollo.
-- `herramientas/miniaturas.py`: reduce cada toma a 54×96 (misma proporción que la mesa) con vecino más cercano y la cuantiza a Endesga 32.
+- `herramientas/miniaturas.py`: reduce cada toma a 36×64 (1/8 exacto de la mesa, para dibujarla a 1× en el botón del Daily y a 2× en el carrusel sin escalas fraccionarias) promediando bloques de 8×8, y la cuantiza a Endesga 32.
 - Se guardan en `public/assets/mesas/<mesa>.png` y van al repo. Si una no carga, el carrusel dibuja un recuadro con el nombre de la mesa.
 
 ### `src/client/pinball/juegoGemini.js` (modificar)
