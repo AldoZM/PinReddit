@@ -51,6 +51,7 @@ export const LETRA = {
   ":": [0, 12, 12, 0, 12, 12, 0],
   "-": [0, 0, 0, 31, 0, 0, 0],
   "+": [0, 4, 4, 31, 4, 4, 0],
+  "%": [25, 25, 2, 4, 8, 19, 19],
 };
 
 export const conComas = (n) => Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -170,7 +171,9 @@ export class Marcador {
 
   // --- pantallas ------------------------------------------------------------------------------------------
   normal(estado, ahora) {
-    const arriba = ahora < this.mensajeHasta ? this.mensaje : `BALL ${estado.bola}`;
+    // ball waiting in the lane: every 2.5 s the top line tells a new player how to launch
+    const pista = estado.enCarril && Math.floor(ahora / 2500) % 2 === 1 ? (estado.tactil ? "HOLD RIGHT" : "HOLD TO LAUNCH") : `BALL ${estado.bola}`;
+    const arriba = ahora < this.mensajeHasta ? this.mensaje : pista;
     this.centrar(arriba, 1);
     const texto = conComas(this.mostrado);
     this.centrar(texto, 11, this.ancho(texto, 2) <= COLS ? 2 : 1);
@@ -180,6 +183,40 @@ export class Marcador {
       const y = 8 - 7 * salida(Math.min(1, c.t / 0.25));
       if (c.t < 0.4 || Math.floor(c.t * 20) % 2 === 0) this.escribir(c.texto, COLS - this.ancho(c.texto) - 1, y);
     }
+  }
+
+  // power screen while charging: title, 100 columns (1 per percent), band marks and 0 / 50 / 100
+  potencia(c, ahora) {
+    let titulo = `POWER ${String(c.pct).padStart(3, " ")}%`;
+    if (c.pct >= 100) titulo = Math.floor(ahora / 90) % 2 === 0 ? "MAX POWER!" : "";
+    else if (c.enFranja) titulo = "SKILL SHOT!";
+    if (titulo) this.centrar(titulo, 1);
+    const X0 = 14; // first of the 100 columns (14..113)
+    const Y0 = 13; // bar rows 13..20
+    const ALTO = 8;
+    for (let x = X0 - 2; x <= X0 + 101; x++) {
+      this.punto(x, Y0 - 2);
+      this.punto(x, Y0 + ALTO + 1);
+    }
+    for (let y = Y0 - 2; y <= Y0 + ALTO + 1; y++) {
+      this.punto(X0 - 2, y);
+      this.punto(X0 + 101, y);
+    }
+    // inside the band the filled part blinks fast (the display has one color)
+    const llenas = c.enFranja && Math.floor(ahora / 60) % 2 === 1 ? 0 : c.pct;
+    for (let i = 0; i < llenas; i++) for (let y = Y0; y < Y0 + ALTO; y++) this.punto(X0 + i, y);
+    if (c.franja) {
+      for (const p of [c.franja.min, c.franja.max]) {
+        const x = X0 + Math.round(p * 100) - 1;
+        this.punto(x - 1, Y0 - 4);
+        this.punto(x, Y0 - 4);
+        this.punto(x + 1, Y0 - 4);
+        this.punto(x, Y0 - 3);
+      }
+    }
+    this.escribir("0", X0 - 2, 24);
+    this.centrar("50", 24);
+    this.escribir("100", X0 + 102 - this.ancho("100"), 24);
   }
 
   pantallaGameOver(estado, ahora) {
@@ -257,7 +294,7 @@ export class Marcador {
     if (t > 0.5) this.centrar("GAME OVER", 9, 2, 0);
   }
 
-  // estado: { score, bola, gameOver, ayuda }
+  // estado: { score, bola, gameOver, ayuda, enCarril, tactil, carga }
   dibujar(estado, dt) {
     this.mostrado = estado.score < this.mostrado ? estado.score : Math.min(estado.score, this.mostrado + Math.max(40, (estado.score - this.mostrado) * 8 * dt));
     this.puntos.fill(0);
@@ -272,6 +309,7 @@ export class Marcador {
     }
     if (this.anim) this[this.anim.tipo](this.anim);
     else if (estado.gameOver) this.pantallaGameOver(estado, ahora);
+    else if (estado.carga?.cargando) this.potencia(estado.carga, ahora);
     else this.normal(estado, ahora);
     this.pintar();
   }

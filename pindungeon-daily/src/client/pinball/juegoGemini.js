@@ -7,10 +7,11 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LW, LH, PALETTE_SHADER, toon } from "./render.js";
-import { MesaGemini, PX, VALLA_PASADAS } from "./fisicaGemini.js";
+import { MesaGemini, PX, TUNING, VALLA_PASADAS } from "./fisicaGemini.js";
 import { K } from "./mesaGemini.js";
 import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
+import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, zona } from "./lanzador.ts";
 import { leerMesaNocturna } from "./mesaNocturna.js";
 import { leerMesaAGY } from "./mesaAGY.js";
 import datosGemini from "./mesa_gemini.json";
@@ -621,8 +622,8 @@ function draw(now) {
 }
 
 // --- controles: teclado y tactil ------------------------------------------------------------------------
-const keys = { plunger: false };
-let charge = 0;
+const FRANJA = { min: TUNING.skillMin, max: TUNING.skillMax };
+const lanzador = crearLanzador();
 const setFlip = (i, v) => table.setFlipper(i, v);
 function plunger(v) {
   // al terminar la partida, Espacio o un toque empiezan otra
@@ -630,12 +631,21 @@ function plunger(v) {
     table.nuevaPartida();
     return;
   }
-  if (v && table.inLane) keys.plunger = true;
-  if (!v && keys.plunger) {
-    keys.plunger = false;
-    table.launch(charge);
-    charge = 0;
-  }
+  if (v && table.inLane && lanzador.fase !== "cargando") empezar(lanzador);
+  if (!v && lanzador.fase === "cargando") table.launch(soltar(lanzador));
+}
+// what the displays read each frame; the band only shows while this ball still has its skill shot
+function estadoCarga() {
+  const franja = table.skillListo ? FRANJA : null;
+  const c = cargaMostrada(lanzador);
+  return {
+    cargando: lanzador.fase === "cargando",
+    visible: lanzador.fase !== "listo",
+    pct: porcentaje(c),
+    enFranja: enFranja(c, franja),
+    franja,
+    zona: zona(c, franja),
+  };
 }
 addEventListener("keydown", (e) => {
   if (e.repeat) return;
@@ -737,6 +747,9 @@ function efecto(ev) {
     case "valla":
       nivel("mediano", { titulo: "SAVED!", sub: ev.quedan ? `${ev.quedan} GATE LEFT` : "GATE DOWN" });
       break;
+    case "skill":
+      nivel("mediano", { titulo: "SKILL SHOT!", sub: mas(ev.puntos) });
+      break;
     case "drain":
       nivel("fin", { titulo: "BALL LOST" });
       break;
@@ -761,7 +774,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   worst = Math.max(worst, now - last);
   last = now;
-  if (keys.plunger) charge = Math.min(1, charge + dt * 0.6); // full power after 1.7 s held
+  avanzar(lanzador, dt);
   acc += dt;
   let n = 0;
   while (acc >= DT && n < 12) {
@@ -773,7 +786,11 @@ function loop(now) {
     efecto(ev);
   }
   draw(now);
-  marcador.dibujar({ score: table.score, bola: table.bola, gameOver: table.gameOver, ayuda: AYUDA.otra }, dt);
+  const carga = estadoCarga();
+  marcador.dibujar(
+    { score: table.score, bola: table.bola, gameOver: table.gameOver, ayuda: AYUDA.otra, enCarril: table.inLane && !table.gameOver, tactil, carga },
+    dt
+  );
   tablero.dibujar(dt, table.gameOver);
   frames++;
   if (now - lastFpsAt >= 1000) {
@@ -785,7 +802,7 @@ function loop(now) {
     worst = 0;
     lastFpsAt = now;
   }
-  hud.textContent = fpsText + (table.inLane && !table.gameOver ? ` \u00b7 launch ${Math.round(charge * 100)}%` : "");
+  hud.textContent = fpsText;
   requestAnimationFrame(loop);
 }
 window.__table = table;
