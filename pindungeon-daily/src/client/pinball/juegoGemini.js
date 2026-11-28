@@ -102,6 +102,8 @@ function cambiarMesa() {
 }
 
 const DT = 1 / 240;
+// dev: ?foto=1 downloads a clean 288 x 512 shot of the table (menu thumbnails, herramientas/miniaturas.py)
+const FOTO = new URLSearchParams(location.search).has("foto");
 const canvas = document.getElementById("c");
 const hud = document.getElementById("hud");
 const help = document.getElementById("help");
@@ -144,7 +146,7 @@ function acomodar() {
 const toV = (x, y, z = 0) => new THREE.Vector3(x / K - 200, z / K, y / K - 380);
 
 // --- dibujo ---------------------------------------------------------------------------------------------
-const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+const r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: FOTO });
 r.setPixelRatio(1);
 r.setSize(LW, LH, false);
 r.shadowMap.enabled = true;
@@ -181,6 +183,7 @@ const sala = new THREE.Group();
 sala.visible = false;
 scene.add(sala);
 // the frame of the table on the screen (css px), from acomodar()
+let encuadre = { x0: 0, y0: 0 }; // where the table starts on the render canvas (render px)
 function encuadrar(m) {
   const ancho = innerWidth - m.w > 48;
   const sc = m.h / LH; // css px per render px
@@ -205,6 +208,7 @@ function encuadrar(m) {
   const u = (2 * alto) / LH; // view units per render px at the near plane
   const x0 = ancho ? m.left / sc : 0;
   const y0 = ancho ? m.top / sc : 0;
+  encuadre = { x0, y0 };
   const izq = -alto * (LW / LH) - x0 * u;
   const arriba = alto + y0 * u;
   cam.projectionMatrix.makePerspective(izq, izq + rw * u, arriba, arriba - rh * u, cam.near, cam.far);
@@ -794,6 +798,17 @@ let lastFpsAt = performance.now();
 let last = performance.now();
 let acc = 0;
 window.__stats = { fps: 0, worstMs: 0, samples: [] };
+let fotoDesde = null;
+function tomarFoto() {
+  const c = document.createElement("canvas");
+  c.width = LW;
+  c.height = LH;
+  c.getContext("2d").drawImage(canvas, encuadre.x0, encuadre.y0, LW, LH, 0, 0, LW, LH);
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = `${MESA}.png`;
+  a.click();
+}
 function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   worst = Math.max(worst, now - last);
@@ -810,6 +825,13 @@ function loop(now) {
     efecto(ev);
   }
   draw(now);
+  if (FOTO && embolo && fotoDesde !== -1) { // embolo is set once the model is loaded
+    fotoDesde ??= now;
+    if (now - fotoDesde > 1500) {
+      fotoDesde = -1;
+      tomarFoto();
+    }
+  }
   const carga = estadoCarga();
   marcador.dibujar(
     { score: table.score, bola: table.bola, gameOver: table.gameOver, ayuda: AYUDA.otra, enCarril: table.inLane && !table.gameOver, tactil, carga },
