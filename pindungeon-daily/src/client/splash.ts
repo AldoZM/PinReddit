@@ -6,7 +6,7 @@ import { conComas } from './pinball/marcador.js';
 import { C, aadvance, acentered, aheight, atext, awidth, bricks, button, drawBall, drawWipe, glow, glyph, inside, liveBall, liveOpts, loadArcadeFont, loadBallTextures, stepLive, torch, type BallInfo, type Button, type LiveBall } from './menu/draw';
 import { dropPose, logicalSize, pickBall, wrapIndex } from './menu/motion';
 import { closeAll, coverage, createNav, navigate, reveal, stepNav, type Nav, type Screen } from './menu/nav';
-import { browserStore, readChosenBall, readRecords, readShared, saveChosenBall, saveShared } from './menu/records';
+import { browserStore, dailyKey, readChosenBall, readRecords, readShared, saveChosenBall, saveShared } from './menu/records';
 import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type ShareState } from './menu/share';
 import type { BallTexture } from './menu/ballShade';
 
@@ -25,6 +25,8 @@ const START: Screen = params.get('screen') === 'balls' ? 'balls' : params.get('s
 // who is playing and on which post (both missing outside Reddit or for a logged-out viewer)
 const USER = context?.username ?? null;
 const POST = context?.postId ?? null;
+// today's daily best lives under this post (or today's UTC date outside Reddit)
+const DAY_KEY = dailyKey(POST, Date.now());
 
 void loadArcadeFont();
 const store = browserStore();
@@ -33,7 +35,7 @@ let H = 320;
 let bg = bricks(W, H, 2);
 let balls: BallInfo[] = [];
 let ballsFailed = false;
-let records = readRecords(store);
+let records = readRecords(store, DAY_KEY);
 let shared = POST ? readShared(store, POST) : 0;
 let shareState: ShareState = 'confirm';
 let sharedAt: number | null = null;
@@ -217,7 +219,7 @@ function launch(e: MouseEvent, b: Button): void {
 // back from the game (or a failed launch): fresh records, a new logo ball and the wipe opens again
 function comeBack(): void {
   away = false;
-  records = readRecords(store);
+  records = readRecords(store, DAY_KEY);
   chosen = readChosenBall(store) ?? chosen;
   newLogoBall();
   origin = { x: W / 2, y: H / 2 };
@@ -242,7 +244,7 @@ function act(b: Button, e: MouseEvent): void {
       go('balls', b);
       break;
     case 'record':
-      records = readRecords(store);
+      records = readRecords(store, DAY_KEY);
       shared = POST ? readShared(store, POST) : 0;
       go('record', b);
       break;

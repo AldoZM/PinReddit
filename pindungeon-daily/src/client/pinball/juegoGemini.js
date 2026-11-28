@@ -22,34 +22,35 @@ import datosCiberciudad from "./mesa_ciberciudad.json";
 import datosEspacio from "./mesa_espacio.json";
 import datosTemplo from "./mesa_templo.json";
 import { context } from "@devvit/web/client";
-import { isTable } from "../../shared/tables.ts";
-import { browserStore, recordGame } from "../menu/records.ts";
+import { TABLES, TABLE_NAMES, isTable, tableOfDay } from "../../shared/tables.ts";
+import { browserStore, dailyKey, recordGame } from "../menu/records.ts";
+import { pickTable, readPlayChoice, savePlayChoice } from "../menu/play.ts";
 import { SHAPES, capRadius, createDrive, createLiquid, driveStep, floaterPos, stepLiquid, surfaceNormal } from "../menu/liquid.ts";
 
 // the five tables of the daily rotation (shared/tables.ts): name on the score display and the names of
 // their rails for the animations. For testing: ?mesa=<id>, the T key, or a tap on the board above
 const MESAS = {
-  nocturna: { datos: datosNocturna, glb: "assets/mapa_05_nocturna.glb", leer: leerMesaNocturna, nombre: "NIGHT CITY" },
-  gemini: { datos: datosGemini, glb: "assets/mapa3d_v3.glb", nombre: "CRYPT TABLE" },
+  nocturna: { datos: datosNocturna, glb: "assets/mapa_05_nocturna.glb", leer: leerMesaNocturna, nombre: TABLE_NAMES.nocturna },
+  gemini: { datos: datosGemini, glb: "assets/mapa3d_v3.glb", nombre: TABLE_NAMES.gemini },
   ciberciudad: {
     datos: datosCiberciudad,
     glb: "assets/mapa_02_ciberciudad.glb",
     leer: leerMesaAGY,
-    nombre: "NEON CITY",
+    nombre: TABLE_NAMES.ciberciudad,
     rieles: { r1: "CYBER RAMP", r2: "U-TURN", r3: "TOWER" },
   },
   espacio: {
     datos: datosEspacio,
     glb: "assets/mapa_03_espacio.glb",
     leer: leerMesaAGY,
-    nombre: "SPACE STATION",
+    nombre: TABLE_NAMES.espacio,
     rieles: { r1: "ORBIT", r2: "HYPERSPACE" },
   },
   templo: {
     datos: datosTemplo,
     glb: "assets/mapa_04_templo.glb",
     leer: leerMesaAGY,
-    nombre: "JUNGLE TEMPLE",
+    nombre: TABLE_NAMES.templo,
     rieles: { r1: "BRIDGE", r2: "GOLEM" },
   },
 };
@@ -66,19 +67,26 @@ function mesaDelPost() {
   }
 }
 const MESA_DEL_POST = mesaDelPost();
-function leerMesaElegida() {
-  const q = new URLSearchParams(location.search).get("mesa");
-  if (MESAS[q]) return q;
-  if (MESA_DEL_POST) return MESA_DEL_POST;
+const POST_ID = (() => {
   try {
-    const g = localStorage.getItem("pdd_mesa");
-    if (MESAS[g]) return g;
+    return context.postId ?? null;
   } catch {
-    /* sin almacenamiento */
+    return null; // itch.io build or local file: no Devvit host
   }
-  return "nocturna";
-}
-const MESA = leerMesaElegida();
+})();
+const ALMACEN = browserStore();
+const DISPONIBLES = TABLES.filter((t) => MESAS[t]);
+// what the menu's PLAY screen chose: the daily table or free play on one table (?mesa= for testing)
+const ELEGIDA = pickTable({
+  query: new URLSearchParams(location.search).get("mesa"),
+  choice: readPlayChoice(ALMACEN, DISPONIBLES),
+  postTable: MESA_DEL_POST,
+  dayTable: tableOfDay(Date.now()),
+  available: DISPONIBLES,
+});
+savePlayChoice(ALMACEN, { mode: "daily" }); // the choice is for this opening only
+const MESA = ELEGIDA.table;
+const MODO = ELEGIDA.mode;
 function cambiarMesa() {
   const lista = Object.keys(MESAS);
   if (lista.length < 2) return;
@@ -102,7 +110,7 @@ const tablero = new Tablero(document.getElementById("tablero"));
 const cajita = new Cajita(document.getElementById("fx"));
 // a daily post keeps its table: a tap on the board only switches tables outside Reddit
 if (!MESA_DEL_POST) document.getElementById("tablero").addEventListener("pointerdown", cambiarMesa);
-marcador.avisar(MESAS[MESA].nombre, 2.5);
+marcador.avisar(MODO === "free" ? "FREE PLAY" : MESAS[MESA].nombre, 2.5);
 const table = new MesaGemini(MESAS[MESA].datos, { leer: MESAS[MESA].leer });
 // celular (toque) o computadora (teclado): cambia la ayuda en pantalla; los dos controles funcionan siempre
 const tactil = matchMedia("(pointer: coarse)").matches;
@@ -769,7 +777,8 @@ function efecto(ev) {
       nivel("fin", { titulo: "BALL LOST" });
       break;
     case "game_over":
-      recordGame(browserStore(), ev.score); // the menu's RECORD screen reads it
+      // daily games count for this post's best (the one that can be shared); free play for this table's
+      recordGame(ALMACEN, ev.score, MODO === "daily" ? { mode: "daily", key: dailyKey(POST_ID, Date.now()) } : { mode: "free", table: MESA });
       nivel("gameover");
       break;
   }

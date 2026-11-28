@@ -1,10 +1,21 @@
 // Player records and chosen ball, kept in the browser (localStorage) until the server keeps them.
-// Every access is guarded: storage can be missing or blocked inside Reddit's web view.
+// The daily best is kept per post (one table per day) and free play keeps a best per table; only the
+// daily best is shared. Every access is guarded: storage can be missing or blocked inside Reddit's web view.
+import type { TableId } from '../../shared/tables';
 
 export type KeyStore = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 export type Records = { best: number; last: number; games: number };
+// where a finished game counts: the daily table of a post (or of a UTC day outside Reddit), or free play
+export type Where = { mode: 'daily'; key: string } | { mode: 'free'; table: TableId };
 
-const KEYS = { best: 'pdd_best', last: 'pdd_last', games: 'pdd_games', ball: 'pdd_bola', shared: 'pdd_shared:' } as const;
+const KEYS = {
+  daily: 'pdd_best:',
+  table: 'pdd_best_mesa:',
+  last: 'pdd_last',
+  games: 'pdd_games',
+  ball: 'pdd_bola',
+  shared: 'pdd_shared:',
+} as const;
 
 function read(store: KeyStore | null, key: string): string | null {
   try {
@@ -25,19 +36,27 @@ const count = (v: string | null) => {
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 
-export function readRecords(store: KeyStore | null): Records {
-  return { best: count(read(store, KEYS.best)), last: count(read(store, KEYS.last)), games: count(read(store, KEYS.games)) };
+export const dailyKey = (postId: string | null, nowMs: number): string => postId ?? new Date(nowMs).toISOString().slice(0, 10);
+
+export const readDailyBest = (store: KeyStore | null, key: string) => count(read(store, KEYS.daily + key));
+export const readTableBest = (store: KeyStore | null, table: TableId) => count(read(store, KEYS.table + table));
+
+// best = today's best (the one RECORD shows and SHARE MY BEST posts); last and games count every mode
+export function readRecords(store: KeyStore | null, key: string): Records {
+  return { best: readDailyBest(store, key), last: count(read(store, KEYS.last)), games: count(read(store, KEYS.games)) };
 }
 
-export function recordGame(store: KeyStore | null, score: number): Records & { newBest: boolean } {
-  const before = readRecords(store);
+export function recordGame(store: KeyStore | null, score: number, where: Where): Records & { newBest: boolean } {
+  const k = where.mode === 'daily' ? KEYS.daily + where.key : KEYS.table + where.table;
+  const before = count(read(store, k));
   const last = count(String(score));
-  const newBest = last > before.best;
-  const now = { best: newBest ? last : before.best, last, games: before.games + 1 };
-  write(store, KEYS.best, String(now.best));
-  write(store, KEYS.last, String(now.last));
-  write(store, KEYS.games, String(now.games));
-  return { ...now, newBest };
+  const newBest = last > before;
+  const best = newBest ? last : before;
+  const games = count(read(store, KEYS.games)) + 1;
+  write(store, k, String(best));
+  write(store, KEYS.last, String(last));
+  write(store, KEYS.games, String(games));
+  return { best, last, games, newBest };
 }
 
 // the game (juegoGemini.js) loads the ball saved under this same key
