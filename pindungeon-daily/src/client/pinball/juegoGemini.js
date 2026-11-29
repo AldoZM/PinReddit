@@ -12,7 +12,7 @@ import { K, QUITADAS } from "./mesaGemini.js";
 import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
 import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
-import { Cajita } from "./fx.js";
+import { montarLeds } from "./ledsRiel.js";
 import { montarEmbolo } from "./plunger3d.js";
 import { leerMesaNocturna } from "./mesaNocturna.js";
 import { leerMesaAGY } from "./mesaAGY.js";
@@ -109,7 +109,6 @@ const hud = document.getElementById("hud");
 const help = document.getElementById("help");
 const marcador = new Marcador(document.getElementById("dmd"));
 const tablero = new Tablero(document.getElementById("tablero"));
-const cajita = new Cajita(document.getElementById("fx"));
 // a daily post keeps its table: a tap on the board only switches tables outside Reddit
 if (!MESA_DEL_POST) document.getElementById("tablero").addEventListener("pointerdown", cambiarMesa);
 marcador.avisar(MODO === "free" ? "FREE PLAY" : MESAS[MESA].nombre, 2.5);
@@ -139,8 +138,6 @@ function acomodar() {
   const left = Math.floor((innerWidth - w) / 2);
   Object.assign(bg.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hBg}px` });
   Object.assign(dmd.style, { left: `${left}px`, top: `${top + hBg}px`, width: `${w}px`, height: `${hDmd}px` });
-  const fx = document.getElementById("fx");
-  Object.assign(fx.style, { left: `${left}px`, top: `${top + hBg + hDmd}px`, width: `${w}px`, height: `${hMesa}px` });
   encuadrar({ left, top: top + hBg + hDmd, w, h: hMesa });
 }
 const toV = (x, y, z = 0) => new THREE.Vector3(x / K - 200, z / K, y / K - 380);
@@ -432,6 +429,7 @@ const eje = new THREE.Vector3();
 
 const paletas = []; // { fl, pivot }
 let embolo = null; // the 3D plunger, once the model is loaded
+let leds = null; // the power LEDs on the right cabinet rail (null if the table has no rail)
 const destellos = new Map(); // nombre de pieza de fisica -> materiales que destellan
 
 function quitarDelModelo(o) {
@@ -468,6 +466,7 @@ new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
       destellos.get(key).push(...mats.map((mt) => ({ mt, base: mt.emissive.clone(), baseI: mt.emissiveIntensity })));
     }
   }
+  leds = montarLeds(scene, mallas); // before juntarFijas merges the rail away
   juntarFijas(mallas);
   embolo = montarEmbolo(scene, mallas);
   window.__embolo = embolo; // piezas and bajadaMax, to check each table from the console
@@ -780,7 +779,7 @@ function efecto(ev) {
       break;
     case "skill":
       nivel("mediano", { titulo: "SKILL SHOT!", sub: mas(ev.puntos) });
-      cajita.acertar();
+      leds?.acertar();
       break;
     case "drain":
       nivel("fin", { titulo: "BALL LOST" });
@@ -842,7 +841,7 @@ function loop(now) {
     { score: table.score, bola: table.bola, gameOver: table.gameOver, ayuda: AYUDA.otra, enCarril: table.inLane && !table.gameOver, tactil, carga },
     dt
   );
-  cajita.dibujar(carga, dt, now);
+  leds?.actualizar(carga, dt, now);
   tablero.dibujar(dt, table.gameOver);
   frames++;
   if (now - lastFpsAt >= 1000) {
