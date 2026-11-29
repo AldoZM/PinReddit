@@ -99,6 +99,10 @@ export const AJUSTES = {
   },
 };
 
+// Pieces of the model taken out of the game (physics and drawing). The generator still makes them.
+// Medal_1..3: the three gold medals above the left flipper got in the way (Aldo, 2026-11-28)
+export const QUITADAS = /^Medal_\d_/;
+
 // Rellenos que solo existen en la fisica: bolsas sin salida donde la bola caia y ya no salia.
 export const RELLENOS = [
   // entre la columna de hazards derechos (x 339), el divisor del carril (x 362) y el techo del chute (y 300)
@@ -124,7 +128,7 @@ export function leerMesa(datos) {
   };
 
   for (const p of pz) {
-    if (NO_SOLIDOS.test(p.nombre) || AJUSTES.sinChoque[p.nombre]) continue;
+    if (NO_SOLIDOS.test(p.nombre) || AJUSTES.sinChoque[p.nombre] || QUITADAS.test(p.nombre)) continue;
     const f = AJUSTES.forma[p.nombre];
     if (f) {
       const puntos = Array.isArray(f) ? f.map(p2) : cajaDeSegmento(p2(f.a), p2(f.b), s(f.grosor));

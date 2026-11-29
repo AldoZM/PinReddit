@@ -8,7 +8,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LW, LH, PALETTE_SHADER, toon } from "./render.js";
 import { MesaGemini, PX, TUNING, VALLA_PASADAS } from "./fisicaGemini.js";
-import { K } from "./mesaGemini.js";
+import { K, QUITADAS } from "./mesaGemini.js";
 import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
 import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
@@ -31,7 +31,7 @@ import { SHAPES, capRadius, createDrive, createLiquid, driveStep, floaterPos, st
 // their rails for the animations. For testing: ?mesa=<id>, the T key, or a tap on the board above
 const MESAS = {
   nocturna: { datos: datosNocturna, glb: "assets/mapa_05_nocturna.glb", leer: leerMesaNocturna, nombre: TABLE_NAMES.nocturna },
-  gemini: { datos: datosGemini, glb: "assets/mapa3d_v3.glb", nombre: TABLE_NAMES.gemini },
+  gemini: { datos: datosGemini, glb: "assets/mapa3d_v3.glb", nombre: TABLE_NAMES.gemini, quitar: QUITADAS },
   ciberciudad: {
     datos: datosCiberciudad,
     glb: "assets/mapa_02_ciberciudad.glb",
@@ -454,6 +454,11 @@ new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
     o.castShadow = o.receiveShadow = true;
     // las bolas del modelo eran de muestra: la bola de verdad es la de la fisica
     if (/^Pinball_/.test(o.name)) quitarDelModelo(o);
+    // pieces this table leaves out of the game (mesaGemini.js QUITADAS)
+    if (MESAS[MESA].quitar?.test(o.name)) {
+      quitarDelModelo(o);
+      continue;
+    }
     // piezas que destellan al golpe: la tapa de cada bumper y el cuerpo de cofres, hazards y medallas
     const m = o.name.match(/^(Bumper_\w+?)_(GlowRing|CapBase)$|^(Chest_Center_\d|Hazard_\w\d|Medal_\d)_(Body|Base|TopGem|Crest)$/);
     if (m) {
