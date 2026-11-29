@@ -18,6 +18,7 @@
     "../src/client/menu/font.ts",
     "../src/client/menu/play.ts",
     "../src/client/pinball/lanzador.ts",
+    "../src/client/pinball/leds.ts",
     "../src/server/core/share.ts",
     "../src/client/menu/share.ts",
     "../src/shared/api.ts",
