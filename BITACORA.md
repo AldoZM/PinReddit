@@ -82,7 +82,7 @@ Plan: `docs/superpowers/plans/2026-11-28-lanzador-0-100.md` (diseño en `docs/su
 - **Lo hecho:**
   - Carga de 0 a 100% en 2 s; al 100% se queda lleno (`lanzador.ts`, módulo puro con 9 pruebas).
   - DMD: `HOLD TO LAUNCH` (táctil: `HOLD RIGHT`) alterna con `BALL N` cada 2.5 s; al cargar, pantalla `POWER  74%` con barra de 100 columnas, marcas de la franja y `0 / 50 / 100`; `SKILL SHOT!` dentro de la franja y `MAX POWER!` parpadeando al 100%. El HUD ya no dice `launch XX%`.
-  - Cajita pixel art junto al carril (`fx.js` sobre `<canvas id="fx">`): número, barra con el color de la zona y marcas cian de la franja; destella al acertar.
+  - ~~Cajita pixel art junto al carril (`fx.js`)~~: cambiada el mismo día por los LEDs del riel (abajo); `fx.js` y `<canvas id="fx">` ya no existen.
   - Émbolo 3D (`plunger3d.js`): la cabeza baja hacia el jugador, el resorte se aplasta desde su extremo fijo, tiembla arriba de 85% y la bola baja con él (solo en el dibujo).
   - Skill Shot en la física: soltar entre 72 y 84% da `+1,500`, un intento por bola (el primer saque); `npm run test:fisica` lo prueba en las 5 mesas.
 - **Piezas del émbolo por mesa (`__embolo`):**
@@ -91,9 +91,15 @@ Plan: `docs/superpowers/plans/2026-11-28-lanzador-0-100.md` (diseño en `docs/su
   - `ciberciudad`, `espacio`, `templo`: Plate, Rod, HandleKnob, Spring. `bajadaMax` 26.
 - **Medición (Chromium sin ventana, 1280×800):** 60 fps y peor cuadro de 16.8 ms antes y después en las 5 mesas. Mallas juntadas: 44/37/30/30/31 antes y 43/36/29/29/30 después (las piezas del émbolo ya no se juntan).
 - **Simulación** (`sim_gemini.mjs 200 nocturna`): rebotes, rieles y drenajes iguales; la puntuación sube de 1,535,950 a 1,567,450 (21 Skill Shots).
-- **Ajustes por mesa:** ninguno; la cajita en `x 240..264, y 150..274` no tapa el carril en ninguna mesa.
+- **LEDs de potencia en el riel** (pedido de Aldo: la barra en la pared de la máquina, siempre ahí pero discreta). Diseño `docs/superpowers/specs/2026-11-28-leds-riel-design.md`, plan `docs/superpowers/plans/2026-11-28-leds-riel.md`, commits `d874d7b` y `925dcc8`.
+  - 20 LEDs (5% cada uno) sobre `Cabinet_SideRail_R` en las 5 mesas, del émbolo hacia arriba (`z 326 - i*9.5`); la altura y el color del riel se leen del modelo antes de `juntarFijas()` (`ledsRiel.js`). Qué LED va de qué color: `leds.ts`, puro, 6 pruebas.
+  - Apagados: color del riel ×0.7, cada uno en un zócalo oscuro (riel ×0.3); los 3 de la franja (72–84%) en azul oscuro mientras la bola tiene su Skill Shot. Prendidos: verde, amarillo, naranja, rojo según su altura y cian en la franja; al 100% la fila parpadea; al acertar destellan cian/blanco 0.35 s.
+  - Ajustes que hicieron falta al verlo: el zócalo (el LED amarillo desaparecía sobre el riel amarillo, y el cian lo haría en `ciberciudad`) y el emisivo convertido una vez más a lineal (la pasada de paleta compara en sRGB contra la paleta lineal: con color + emisivo salía blanco y solo emisivo salía tramado).
+  - **Para revisar con Aldo:** en la vista de celular (390×844) el riel queda fuera del cuadro desde la mitad de la mesa hacia abajo, así que ahí los LEDs no se ven; en celular la barra `POWER` del DMD sigue siendo el medidor. En pantalla el naranja (71–95%) se ve casi tan rojo como el último LED (la mesa 3D muestra cada color de la paleta en su versión lineal).
+  - Medición: 60 fps y peor cuadro de 16.7–16.8 ms en las 5 mesas, igual que antes; 95 pruebas.
+- **Medallas de CRYPT TABLE:** se quitaron `Medal_1..3` (física y dibujo, `QUITADAS` en `mesaGemini.js`), commit `9086d34`; `prueba_piezas.mjs` lo prueba dentro de `npm run test:fisica`.
 - **Para revisar con Aldo:** en `nocturna` el émbolo queda casi oculto por el medidor y los ticks ya traen color propio, así que el encendido apenas se nota.
-- **Pendientes:** proyecto 2 (feedback de puntos en `#fx`: números flotantes, chispas, racha) y proyecto 3 (objetos de bonus por logro y semilla del día, bola extra ganada).
+- **Pendientes:** proyecto 2 (feedback de puntos: números flotantes, chispas, racha; el canvas `#fx` ya no existe) y proyecto 3 (objetos de bonus por logro y semilla del día, bola extra ganada).
 
 ## Sesión del 28 de noviembre: selector de mesas
 
