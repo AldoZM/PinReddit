@@ -52,7 +52,7 @@ Audio/
   fl/            mecanica.flp, espacio.flp, gemini.flp, ciberciudad.flp, templo.flp, nocturna.flp
   midi/<proyecto>/NN-<sonido>-<capa>.mid
   recetas/<proyecto>.md      ajustes de cada canal (plugin, perillas, efectos del insert)
-  herramientas/generar_midi.py, procesar_render.py
+  herramientas/gen_midi.py, process_render.py
   render/<proyecto>/         lo que exporta FL (se ignora en git)
   masters_wav/               WAV finales recortados, 48 kHz (se suben al repo)
 pindungeon-daily/public/assets/sfx/   .m4a para el juego + sfx_manifest.json
@@ -71,7 +71,7 @@ pindungeon-daily/public/assets/sfx/   .m4a para el juego + sfx_manifest.json
 ### Exportar y procesar
 
 1. En FL: File > Export > WAV con **"Split mixer tracks"**: sale un WAV por insert y el script solo usa los buses `sfx_*`.
-2. `procesar_render.py <proyecto>`:
+2. `process_render.py <proyecto>`:
    - corta cada archivo de bus donde hay silencio largo (≥ 0.6 s), una parte por variación, numeradas en orden;
    - quita el silencio del inicio (0 ms antes del primer sonido) y el del final, con un fade de 5 ms;
    - revisa el pico y el volumen contra los niveles objetivo de la guía (sección 8.1) y avisa qué sonido se sale (el ajuste se hace en el fader del bus, en FL);
