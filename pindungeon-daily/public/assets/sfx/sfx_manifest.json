@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sounds": {
+    "flipper_up": {
+      "project": "mecanica",
+      "files": [
+        "sfx_flipper_up_01.m4a",
+        "sfx_flipper_up_02.m4a",
+        "sfx_flipper_up_03.m4a"
+      ],
+      "duration_s": [
+        0.0655,
+        0.0656,
+        0.0677
+      ],
+      "peak_db": [
+        -5.3,
+        -5.95,
+        -5.25
+      ],
+      "channels": 1,
+      "level": 2,
+      "loop": false
+    }
+  }
+}
