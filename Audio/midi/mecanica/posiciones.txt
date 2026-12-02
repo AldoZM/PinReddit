@@ -1,1 +1,10 @@
 1  flipper_up
+5  flipper_down
+8  plunger_tick
+10  plunger_release_soft
+12  plunger_release_hard
+14  bumper_mech
+18  sling
+22  target_mech
+25  drain
+27  game_over

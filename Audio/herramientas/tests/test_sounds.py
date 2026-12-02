@@ -72,3 +72,20 @@ def test_playlist_positions(monkeypatch):
     b = _sound("b", 1, 2, (0,))
     monkeypatch.setattr(gen_midi, "by_project", lambda p: [a, b])
     assert playlist_positions("test") == [("a", 1), ("b", 5)]
+
+
+BLOCK1 = ["flipper_up", "flipper_down", "plunger_tick", "plunger_release_soft", "plunger_release_hard",
+          "bumper_mech", "sling", "target_mech", "drain", "game_over"]
+
+
+def test_block1_catalog_order_and_inserts():
+    from sounds import by_project
+    mec = by_project("mecanica")
+    assert [s.name for s in mec] == BLOCK1
+    assert sum(len(s.layers) + 1 for s in mec) == 30           # 20 layers + 10 buses
+    assert sum(s.variations for s in mec) == 18                 # 18 files in block 1
+
+
+def test_block1_only_game_over_is_stereo():
+    from sounds import by_project
+    assert [s.name for s in by_project("mecanica") if s.stereo] == ["game_over"]

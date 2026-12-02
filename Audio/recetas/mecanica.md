@@ -46,3 +46,89 @@ Luego: `python Audio/herramientas/process_render.py mecanica`.
 - Fruity Limiter (ranura 2): Ceiling 0.4667 (−1.0 dB), Attack 0.05 (0.73 ms), Gain 0.5 (0 dB).
 - Fader: 0.725 normalizado. Picos procesados: −5.3, −6.0 y −5.2 dBFS (el ruido del clic cambia en cada render, ±0.7 dB).
 - Color de canales e inserts: `#D68C3C`.
+
+### `flipper_down` (nivel 1, 2 variaciones, 30 a 45 ms, mono)
+
+Misma estructura que `flipper_up` (receta 1, versión Down).
+
+**Canal `flipper_down · clic`**: 3x Osc igual que el de `flipper_up` (nota con velocidad 0.5, unos −6 dB).
+- Insert: EQ 2 con Low pass en 2,200 Hz (suena a paleta que reposa en el tope de goma).
+
+**Canal `flipper_down · bobina`**: Fruit Kick 150 → 65 Hz, la caída de tono más corta que en Up; la nota dura 30 ms.
+- Insert: EQ 2 con High pass en 55 Hz y −3 dB en 350 Hz.
+
+**Bus `sfx_flipper_down`**: Convolver con `gabinete_35ms.wav` (wet −15 dB) y Limiter con techo −1 dB. Fader: pico entre −10 y −7 dBFS (nivel 1).
+
+### `plunger_tick` (nivel 2, 1 variación, 25 ms, mono)
+
+**Canal `plunger_tick · tick`**: Fruity DX10 (receta 2.1), nota C6.
+- Modulador con relación ≈ 3.7 (COARSE y FINE del modulador), cantidad de FM ≈ 35 %.
+- Envolvente de volumen: ataque 0, caída 22 ms, sostenido 0.
+- Caída de tono de +600 cents a 0 en 12 ms (envolvente de PITCH del canal en Channel settings).
+- Insert: EQ 2 con High pass en 800 Hz.
+
+**Bus `sfx_plunger_tick`**: Limiter con techo −1 dB. En el juego se sube el `playbackRate` de 0.85 a 1.45 en cada 10 % de carga.
+
+### `plunger_release_soft` y `plunger_release_hard` (nivel 3, 1 variación, 160 a 240 ms, mono)
+
+**Canal `<sonido> · resorte`**: Fruity DX10 (receta 2.3), relación del modulador ≈ 2.4, FM ≈ 45 %.
+- Envolvente de PITCH del canal: sube +900 cents en 25 ms y baja a −200 cents en 120 ms.
+- Insert: Fruity Convolver con un IR de resorte recortado a 140 ms (`Patches/Impulses/Spring Reverb`), wet 25 %.
+
+**Canal `<sonido> · golpe`**: Fruit Kick 300 → 110 Hz, la nota empieza a los 15 ms y dura 30 ms.
+
+**Diferencias:**
+- `soft`: EQ 2 en el bus con Low pass en 2,400 Hz.
+- `hard`: agudos abiertos hasta 10 kHz y Distructor con saturación ligera en el bus.
+
+**Bus**: Limiter con techo −1 dB. Fader: pico entre −4 y −2.5 dBFS (nivel 3).
+
+### `bumper_mech` (nivel 3, 3 variaciones, 70 a 95 ms, mono)
+
+**Canal `bumper_mech · bobina`**: Fruit Kick 320 → 95 Hz, caída de tono ≈ 22 ms, click 25 %; la nota dura 65 ms.
+- Insert: Fruity WaveShaper con un arco suave convexo (más armónicos de 150 a 400 Hz, que se oyen en bocinas de celular).
+
+**Canal `bumper_mech · aro`**: Fruity DX10 en G5, relación del modulador ≈ 4.1, FM ≈ 55 %, caída de volumen 40 ms.
+- Insert: EQ 2 con High pass en 1,100 Hz.
+
+**Variaciones:** velocidades 1.0, 0.93 y 0.97; el aro se retrasa 0, 1 y 2 ms.
+
+**Bus `sfx_bumper_mech`**: Convolver con `gabinete_35ms.wav` y Limiter con techo −1 dB. Pico entre −4 y −2.5 dBFS.
+
+### `sling` (nivel 2, 3 variaciones, 45 a 60 ms, mono)
+
+**Canal `sling · goma`**: 3x Osc con ruido, caída de volumen 28 ms.
+- Insert: EQ 2 con una banda Band pass (Q ≈ 3) cuya frecuencia sube de 750 a 2,400 Hz en 25 ms, automatizada dentro del patrón (o el filtro de Distructor).
+
+**Canal `sling · bobina`**: Fruit Kick 210 → 115 Hz; la nota dura 35 ms.
+
+**Canal `sling · ping`**: Fruity DX10 en C6, 30 ms, velocidad 0.4 (unos −8 dB).
+
+**Bus `sfx_sling`**: Limiter con techo −1 dB. Pico entre −6 y −4 dBFS.
+
+### `target_mech` (nivel 3, 2 variaciones, 55 a 75 ms, mono)
+
+**Canal `target_mech · tok`**: Fruity DX10 en C6, relación del modulador ≈ 2.8, FM ≈ 60 %, caída 60 ms.
+- Insert: EQ 2 con Band pass en 1,300 Hz (sustituye al filtro BP de Sytrus).
+
+**Canal `target_mech · ruido`**: 3x Osc con ruido, 20 ms, en el mismo Band pass de 1,300 Hz.
+
+**Bus `sfx_target_mech`**: Limiter con techo −1 dB. Pico entre −4 y −2.5 dBFS.
+
+### `drain` (nivel 4, 1 variación, ~420 ms, mono)
+
+**Canal `drain · caida`**: Fruity DX10 con onda suave (receta 11): G4, D4 y A3 de 90 ms cada una, a 0, 95 y 190 ms.
+
+**Canal `drain · canaleta`**: Fruit Kick a ~120 Hz; la nota empieza a los 300 ms y dura 100 ms.
+- Insert: EQ 2 con Low pass en 600 Hz.
+
+**Bus `sfx_drain`**: Limiter con techo −1 dB. Pico entre −2.5 y −1.5 dBFS.
+
+### `game_over` (nivel 5, 1 variación, ~1.4 s, estéreo)
+
+**Canal `game_over · melodia`**: Fruity DX10: G4, F#4 y F4 de 250 ms (a 0, 280 y 560 ms) y E4 de 500 ms (a 840 ms), con vibrato leve en la última (LFO de PITCH del canal).
+
+**Canal `game_over · apagado`**: 3x Osc con ruido, empieza a los 1,050 ms y dura 300 ms.
+- Insert: EQ 2 con Low pass que baja de 2,000 a 150 Hz (automatizado dentro del patrón).
+
+**Bus `sfx_game_over`**: Fruity Reeverb 2 corto para dar estéreo y Limiter con techo −1 dB. Pico entre −3 y −1 dBFS.

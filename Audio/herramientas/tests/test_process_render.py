@@ -5,8 +5,15 @@ import numpy as np
 import pytest
 
 import process_render as pr
+import sounds
 
 SR = 48000
+
+
+@pytest.fixture(autouse=True)
+def _only_flipper_up(monkeypatch):
+    # the fake renders below only hold the flipper_up bus
+    monkeypatch.setattr(pr, "by_project", lambda p: [s for s in sounds.by_project(p) if s.name == "flipper_up"])
 
 
 def burst(ms=60, db=-5.0, freq=440.0):
