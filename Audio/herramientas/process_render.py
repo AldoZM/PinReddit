@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 THRESH_DB = -60.0
 GAP_S = 0.6
 FADE_MS = 5.0
+SR = 48000                 # every file is decoded (and resampled) to this rate
 CLIP_DB = -1.0
 # peak target per level (dBFS), GUIA_SFX_PINBALL_FL_STUDIO.md section 8.1
 LEVEL_RANGES = {1: (-10.0, -7.0), 2: (-6.0, -4.0), 3: (-4.0, -2.5), 4: (-2.5, -1.5), 5: (-3.0, -1.0)}
@@ -30,14 +31,14 @@ def _db_to_amp(db: float) -> float:
 def read_audio(path: Path) -> tuple[np.ndarray, int]:
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
-         "stream=channels,sample_rate", "-of", "json", str(path)],
+         "stream=channels", "-of", "json", str(path)],
         capture_output=True, check=True, text=True)
-    stream = json.loads(probe.stdout)["streams"][0]
-    channels, sr = int(stream["channels"]), int(stream["sample_rate"])
+    channels = int(json.loads(probe.stdout)["streams"][0]["channels"])
+    # FL on a DirectSound device renders at the device rate (44.1 kHz); resample here
     raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"],
+        ["ffmpeg", "-v", "error", "-i", str(path), "-ar", str(SR), "-f", "f32le", "-acodec", "pcm_f32le", "-"],
         capture_output=True, check=True).stdout
-    return np.frombuffer(raw, dtype=np.float32).reshape(-1, channels).copy(), sr
+    return np.frombuffer(raw, dtype=np.float32).reshape(-1, channels).copy(), SR
 
 
 def write_wav(path: Path, x: np.ndarray, sr: int) -> None:

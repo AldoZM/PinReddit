@@ -136,3 +136,17 @@ def test_manifest_keeps_other_projects(tmp_path):
     data = json.loads(manifest.read_text())
     assert data["sounds"]["espacio_portal"] == other
     assert "flipper_up" in data["sounds"]
+
+
+def test_masters_are_48k_even_from_a_44k_render(tmp_path):
+    # FL on a DirectSound device renders at 44.1 kHz; masters must still be 48 kHz
+    render, masters, sfx, manifest = _dirs(tmp_path)
+    x = bursts(3, lead_s=0.5, channels=2)
+    idx = np.linspace(0, len(x) - 1, round(len(x) * 44100 / SR))
+    x44 = np.stack([np.interp(idx, np.arange(len(x)), x[:, c]) for c in range(2)], axis=1)
+    pr.write_wav(render / "sfx_flipper_up.wav", x44.astype(np.float32), 44100)
+    assert pr.process("mecanica", render, masters, sfx, manifest) == []
+    for i in (1, 2, 3):
+        y, sr = pr.read_audio(masters / f"sfx_flipper_up_0{i}.wav")
+        assert sr == 48000
+        assert abs(len(y) / sr - 0.060) < 0.005
