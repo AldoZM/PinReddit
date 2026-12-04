@@ -11,7 +11,7 @@
 //
 // La misma clase corre otras mesas: opciones.leer es la funcion que convierte su JSON (mesaNocturna.js).
 import { World, Vec2, Circle, Polygon, Edge, RevoluteJoint } from "planck";
-import { leerMesa } from "./mesaGemini.js";
+import { K, leerMesa } from "./mesaGemini.js";
 import { RailPath, RailRide } from "./rail.js";
 
 export const PX = 32; // px por metro, como PinDungeon (love.physics.setMeter(32))
@@ -86,7 +86,9 @@ export class MesaGemini {
     this.pending = [];
     this.modo = "mesa";
     this.timer = 0;
+    this.timerTotal = 0;
     this.cooldown = 0;
+    this.flipperCooldown = 0;
     this.siguienteRiel = "r3";
     this.quieta = 0;
     this.nudgeSeed = 11;
@@ -200,7 +202,7 @@ export class MesaGemini {
     const dir = f.right ? -1 : 1;
     const anchor = this.world.createBody({ type: "static", position: V(f.x, f.y) });
     const body = this.world.createBody({ type: "dynamic", bullet: true, position: V(f.x, f.y), gravityScale: 0, angularDamping: 26 });
-    const opts = { density: TUNING.flipperDensity, restitution: 0.25, friction: 0.2, filterMaskBits: 0xffff & ~WALL_BIT };
+    const opts = { density: TUNING.flipperDensity, restitution: 0.25, friction: 0.2, filterMaskBits: 0xffff & ~WALL_BIT, userData: { type: "flipper", right: f.right } };
     body.createFixture({
       shape: new Polygon([
         new Vec2(0, -m(f.rEje)),
@@ -244,7 +246,7 @@ export class MesaGemini {
       this.skillListo = false;
       const pct = Math.round(Math.max(0, Math.min(1, power)) * 100);
       if (pct >= Math.round(TUNING.skillMin * 100) && pct <= Math.round(TUNING.skillMax * 100)) {
-        this.events.push({ kind: "skill", puntos: this.sumar("skill") });
+        this.events.push({ kind: "skill", puntos: this.sumar("skill"), x: p.x * PX, y: p.y * PX, z: 16 * K });
       }
     }
   }
@@ -266,6 +268,7 @@ export class MesaGemini {
   detener(modo, x, y, t) {
     this.modo = modo;
     this.timer = t;
+    this.timerTotal = t;
     this.parada = { x, y };
     this.ball.setActive(false);
     this.ball.setTransform(V(x, y), 0);
@@ -297,7 +300,7 @@ export class MesaGemini {
     // ignora la que va de salida (al regresar de la rampa) o de lado
     if (along < 40) return;
     this.subirRiel(nombre, along);
-    this.events.push({ kind: "rail_in", riel: nombre });
+    this.events.push({ kind: "rail_in", riel: nombre, x: r.def.boca.x, y: r.def.boca.y, z: 14 * K });
   }
 
   finDeRiel(out) {
@@ -320,22 +323,23 @@ export class MesaGemini {
       return;
     }
     this.stats[r.nombre]++;
+    const endZ = r.path.at(r.path.length).p[2];
     if (r.def.fin === "desviador") {
       // manifold: alterna la bajada en cada pasada y la bola sigue sin pararse
       const sig = r.def.siguiente[this.desviador++ % r.def.siguiente.length];
-      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar(r.def.premio ?? "rampa"), siguiente: sig });
+      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar(r.def.premio ?? "rampa"), siguiente: sig, x: out.x, y: out.y, z: endZ });
       this.subirRiel(sig, Math.max(150, Math.hypot(out.vx, out.vy)));
       return;
     }
     if (r.def.fin === "kickout") {
-      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar("balcon") });
+      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar("balcon"), x: out.x, y: out.y, z: endZ });
       this.entrarKickout();
     } else if (r.def.fin === "lock") {
-      this.events.push({ kind: "lock", puntos: this.sumar("lock") });
+      this.events.push({ kind: "lock", puntos: this.sumar("lock"), x: out.x, y: out.y, z: endZ });
       this.detener("lock", out.x, out.y, TUNING.lockTime);
-      this.parada.z = r.path.at(r.path.length).p[2];
+      this.parada.z = endZ;
     } else {
-      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar(r.def.premio ?? "rielBajada") });
+      this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar(r.def.premio ?? "rielBajada"), x: out.x, y: out.y, z: endZ });
       this.soltar(out.x, out.y, out.vx, out.vy);
     }
   }
@@ -347,25 +351,26 @@ export class MesaGemini {
     v.hit = 0.25;
     v.espera = 0.6;
     this.stats.vallas = (this.stats.vallas ?? 0) + 1;
-    this.events.push({ kind: "valla", valla: v.nombre, quedan: VALLA_PASADAS - v.golpes });
+    this.events.push({ kind: "valla", valla: v.nombre, quedan: VALLA_PASADAS - v.golpes, x: (v.a[0] + v.b[0]) / 2, y: (v.a[1] + v.b[1]) / 2, z: 12 * K });
     if (v.golpes >= VALLA_PASADAS) v.fixture.setSensor(true); // se baja: ya no choca
   }
 
   entrarPortal(p) {
     this.stats[p.nombre]++;
-    this.events.push({ kind: "portal", portal: p.nombre });
+    this.events.push({ kind: "portal", portal: p.nombre, x: p.x, y: p.y, z: 16 * K });
     this.portal = p;
     this.detener("portal", p.x, p.y, p.espera);
   }
 
   entrarKickout() {
     this.stats.kickouts++;
-    this.events.push({ kind: "kickout", puntos: this.sumar("kickout") });
+    this.events.push({ kind: "kickout", puntos: this.sumar("kickout"), x: this.mesa.kickout.x, y: this.mesa.kickout.y, z: 16 * K });
     this.detener("kickout", this.mesa.kickout.x, this.mesa.kickout.y, TUNING.kickoutTime);
   }
 
   step(dt) {
     this.cooldown = Math.max(0, this.cooldown - dt);
+    this.flipperCooldown = Math.max(0, this.flipperCooldown - dt);
     for (const b of this.bumpers) b.hit = Math.max(0, b.hit - dt);
     for (const b of this.blancos) b.hit = Math.max(0, b.hit - dt);
     for (const v of this.vallas) {
@@ -402,11 +407,19 @@ export class MesaGemini {
       else if (ev.type === "blanco") {
         ev.ref.hit = 0.25;
         this.stats.blancos++;
-        this.events.push({ kind: "blanco", ref: ev.ref, puntos: this.sumar("blanco") });
+        this.events.push({ kind: "blanco", ref: ev.ref, puntos: this.sumar("blanco"), x: ev.ref.cx, y: ev.ref.cy, z: 14 * K });
       } else if (ev.type === "boca" && this.cooldown <= 0) this.entrarBoca(ev.riel);
       else if (ev.type === "kickout" && this.cooldown <= 0) this.entrarKickout();
       else if (ev.type === "portal" && this.cooldown <= 0) this.entrarPortal(ev.ref);
       else if (ev.type === "valla") this.golpeValla(ev.ref);
+      else if (ev.type === "flipper" && this.flipperCooldown <= 0) {
+        const fl = this.flippers.find((f) => f.def.right === ev.right);
+        if (fl && Math.abs(fl.body.getAngularVelocity()) > 5) {
+          const bp = this.ball.getPosition();
+          this.flipperCooldown = 0.08;
+          this.events.push({ kind: "flipper", right: ev.right, x: bp.x * PX, y: bp.y * PX, z: 12 * K });
+        }
+      }
     }
 
     if (this.modo === "mesa") {
@@ -441,7 +454,7 @@ export class MesaGemini {
           this.inLane = false;
         } else {
           this.bola++;
-          this.events.push({ kind: "drain", bola: this.bola });
+          this.events.push({ kind: "drain", bola: this.bola, x, y: this.mesa.alto, z: 8 * K });
           this.resetBall();
         }
       }
@@ -465,7 +478,14 @@ export class MesaGemini {
     this.ball.setLinearVelocity(V(vx, vy));
     if (ref) ref.hit = 0.09;
     this.stats[kind + "s"]++;
-    this.events.push({ kind, puntos: this.sumar(kind) });
+    this.events.push({
+      kind,
+      puntos: this.sumar(kind),
+      x: kind === "bumper" ? cx : bp.x * PX,
+      y: kind === "bumper" ? cy : bp.y * PX,
+      z: (kind === "bumper" ? 18 : 12) * K,
+      nombre: ref?.nombre,
+    });
   }
 
   // el slingshot solo patea si la bola le pega del lado de goma (el que mira al centro)
@@ -485,5 +505,11 @@ export class MesaGemini {
     if (this.modo === "lock" || this.modo === "kickout" || this.modo === "portal") return { x: this.parada.x, y: this.parada.y, z: this.parada.z ?? 0 };
     const p = this.ball.getPosition();
     return { x: p.x * PX, y: p.y * PX, z: 0 };
+  }
+
+  ballSpeed() {
+    if (this.modo !== "mesa") return 0;
+    const v = this.ball.getLinearVelocity();
+    return Math.hypot(v.x, v.y) * PX;
   }
 }

@@ -7,7 +7,7 @@
 // Primera etapa: la fisica base (muros, bumpers, slingshots, blancos, paletas, compuerta del carril), las 3
 // rampas con sus paredes, el desviador del manifold y dos portales motorizados (elevador del hotel y tunel del
 // metro). Las demas zonas interactivas del .md se agregan despues, una por una.
-import { K, cajaDeSegmento, paleta, paredesDeRampa, tapaEnV, sling } from "./mesaGemini.js";
+import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, tapaEnV, sling } from "./mesaGemini.js";
 
 const s = (v) => v * K;
 const p2 = ([x, y]) => [s(x), s(y)];
@@ -61,7 +61,10 @@ export function leerMesaNocturna(datos) {
         [s(p.x1), s(p.y1)],
         [s(p.x0), s(p.y1)],
       ];
-      if (BLANCO.test(p.nombre)) mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos });
+      if (BLANCO.test(p.nombre)) {
+        const [cx, cy] = centro(puntos);
+        mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos, cx, cy });
+      }
       else mesa.solidos.push({ nombre: p.nombre, puntos });
     } else if (p.tipo === "cilindro" && enMesa(p) && p.r >= 2.5) {
       mesa.postes.push({ nombre: p.nombre, x: s(p.x), y: s(p.y), r: s(p.r) });
@@ -70,7 +73,10 @@ export function leerMesaNocturna(datos) {
     } else if (p.tipo === "poligono" && enMesa(p)) {
       const puntos = p.puntos.map(p2);
       if (/^Slingshot_.*_Rubber$/.test(p.nombre)) mesa.slings.push(sling(puntos));
-      else if (BLANCO.test(p.nombre)) mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos });
+      else if (BLANCO.test(p.nombre)) {
+        const [cx, cy] = centro(puntos);
+        mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos, cx, cy });
+      }
       else if (!/^Flipper_/.test(p.nombre)) mesa.solidos.push({ nombre: p.nombre, puntos });
     }
   }

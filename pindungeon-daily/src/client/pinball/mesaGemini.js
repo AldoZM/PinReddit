@@ -32,7 +32,7 @@ export function cajaDeSegmento(a, b, grosor) {
   ];
 }
 
-function centro(pts) {
+export function centro(pts) {
   const n = pts.length;
   return [pts.reduce((t, p) => t + p[0], 0) / n, pts.reduce((t, p) => t + p[1], 0) / n];
 }
@@ -149,7 +149,10 @@ export function leerMesa(datos) {
         [s(p.x1), s(p.y1)],
         [s(p.x0), s(p.y1)],
       ];
-      if (/^(Chest_Center_\d|Hazard_\w\d|Medal_\d)_(Body|Base)$/.test(p.nombre)) mesa.blancos.push({ nombre: p.nombre.replace(/_(Body|Base)$/, ""), puntos });
+      if (/^(Chest_Center_\d|Hazard_\w\d|Medal_\d)_(Body|Base)$/.test(p.nombre)) {
+        const [cx, cy] = centro(puntos);
+        mesa.blancos.push({ nombre: p.nombre.replace(/_(Body|Base)$/, ""), puntos, cx, cy });
+      }
       else mesa.solidos.push({ nombre: p.nombre, puntos });
     } else if (p.tipo === "cilindro" && enMesa(p) && p.r >= 2.5) {
       mesa.postes.push({ nombre: p.nombre, x: s(p.x), y: s(p.y), r: s(p.r) });

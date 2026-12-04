@@ -2,7 +2,7 @@
 // into the same physics pieces as leerMesa(), for the same engine (fisicaGemini.js). These maps share the
 // base of map 05 (same piece names) and have plain ramps: each ramp climbs from the table (z < 5) and a
 // wireform starts where it ends and drops the ball to an inlane.
-import { K, cajaDeSegmento, paleta, paredesDeRampa, tapaEnV, sling } from "./mesaGemini.js";
+import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, tapaEnV, sling } from "./mesaGemini.js";
 
 const s = (v) => v * K;
 const p2 = ([x, y]) => [s(x), s(y)];
@@ -77,7 +77,10 @@ export function leerMesaAGY(datos) {
         [s(p.x1), s(p.y1)],
         [s(p.x0), s(p.y1)],
       ];
-      if (BLANCO.test(p.nombre)) mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos });
+      if (BLANCO.test(p.nombre)) {
+        const [cx, cy] = centro(puntos);
+        mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos, cx, cy });
+      }
       else mesa.solidos.push({ nombre: p.nombre, puntos });
     } else if (p.tipo === "cilindro" && enMesa(p) && p.r >= 2.5) {
       mesa.postes.push({ nombre: p.nombre, x: s(p.x), y: s(p.y), r: s(p.r) });
@@ -86,7 +89,10 @@ export function leerMesaAGY(datos) {
     } else if (p.tipo === "poligono" && enMesa(p)) {
       const puntos = p.puntos.map(p2);
       if (/^Slingshot_.*_Rubber$/.test(p.nombre)) mesa.slings.push(sling(puntos));
-      else if (BLANCO.test(p.nombre)) mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos });
+      else if (BLANCO.test(p.nombre)) {
+        const [cx, cy] = centro(puntos);
+        mesa.blancos.push({ nombre: p.nombre.replace(/_Body$/, ""), puntos, cx, cy });
+      }
       else mesa.solidos.push({ nombre: p.nombre, puntos });
     }
   }
