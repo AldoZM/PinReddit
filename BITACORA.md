@@ -122,7 +122,22 @@ Plan: `docs/superpowers/plans/2026-11-28-selector-de-mesas.md` (diseño en `docs
   - las miniaturas de CRYPT TABLE y NIGHT CITY quedan algo revueltas a 36×64;
   - en una tarjeta alta (celular vertical) la pantalla PLAY queda arriba y deja un hueco grande antes de BACK y GO.
 - **Falta (con Aldo):** playtest en Reddit con `npm run dev`: que salga `u/<usuario>`, que el récord del Daily sea solo del post, que FREE PLAY no cambie `TODAY'S BEST` y que SHARE MY BEST publique el del día.
-- **Pendientes:** proyecto 2 del lanzador (feedback de puntos en `#fx`) y proyecto 3 (objetos de bonus por logro y semilla del día, bola extra ganada).
+- **Pendientes:** proyecto 3 (objetos de bonus por logro y semilla del día, bola extra ganada).
+
+## Sesión del 4 de diciembre: efectos visuales, pop-ups de puntos y sistema de combos
+
+Plan: `docs/superpowers/plans/2026-12-04-efectos-visuales-combo.md` (siguiendo Parte 2 de `docs/DISENO_FEEDBACK_VISUAL_Y_LANZADOR.md`). Hecho en Windows.
+
+- **Lo hecho:**
+  - **Coordenadas en física (`fisicaGemini.js`, `mesaGemini/Nocturna/AGY.js`):** centroides `(cx, cy)` precalculados en blancos, coordenadas `(x, y, z)` y `nombre` en todos los eventos de puntaje/feedback, `ballSpeed()`, `timerTotal` en paradas (`lock`/`kickout`/`portal`) y evento pasivo `flipper`. Prueba nueva `herramientas/prueba_eventos.mjs` en `npm run test:fisica`; `sim_gemini.mjs 100 nocturna` sigue con `0` atorones.
+  - **Motor puro (`efectos.ts`, 6 pruebas en `efectos.test.ts`):** racha de combos con ventana de `2.4 s` (`sling` solo refresca timer sin inflar golpes), niveles `warm` (3+), `hot` (6+) y `fever` (10+), resumen al cerrar racha (`N HIT +PUNTOS`), pool fijo de 20 pop-ups con separación anti-solapamiento y clamping `288×512`, hitstop (`42 ms` solo en premios grandes), micro-shake determinista (`trauma`), flash y detección única de nuevo récord. Combo visual por defecto (sin alterar balance de récords diarios).
+  - **Capa 2D pixel art `#fx` (`overlay2d.js`, `game.html`, `game.css`):** proyección 3D→2D con `camMesa` (`288×512` fijo, alineado 1:1 también en escritorio con sala arcade), pop-ups en 4 tiers con clamping horizontal por ancho de texto (corregido tras detectar recorte en `SAVED!` sobre la valla izquierda en móvil), badge de combo con barra de tiempo y resumen, estela pixelada de bola (anillo de 8 muestras: oro por velocidad, cian en riel, fuego/eléctrico en combo alto) y micro-arco al patear con paletas.
+  - **Efectos 3D pre-alocados (`efectos3d.js`):** `InstancedMesh` de 64 chispas (1 draw call, gravedad y encogimiento pixel escalonado en Endesga 32 lineal), pool de 8 ondas expansivas en piso, aro de carga que se contrae en `lock`/`kickout`/`portal` y pivotes de bumpers para *squash & stretch* en las 5 mesas.
+  - **20 LEDs físicos de combo en el riel izquierdo (`leds.ts`, 4 pruebas nuevas, `ledsRiel.js`):** `Cabinet_SideRail_L` espeja los 20 LEDs domo compartiendo las mismas 3 geometrías que `Cabinet_SideRail_R`; se vacían en vivo con el timer del combo (oro → naranja/rojo → cian/blanco parpadeante en `fever`).
+  - **Post-proceso y displays (`render.js`, `tablero.js`, `marcador.js`):** 4 uniforms en `PALETTE_SHADER` (`flash`, `flashColor`, `drainPulso`, `feverPulso`), `tablero.setCalor(heat)` (acelera focos y aviva antorchas) y micro-barra de progreso hacia el récord personal en `y = 30..31` del DMD + aviso `NEW RECORD!`.
+- **Verificación:**
+  - `105/105` pruebas unitarias, `tsc --build`, `eslint`, `npm run test:fisica`, `npm run build` y `npm run build:itch` en verde.
+  - Chromium headless (D3D11) en las 5 mesas a `1280×800` (con sala arcade) y `390×844` (móvil): `#fx` alineado `1:1` (`fxAligned: true`), 0 `pageerror`, `nocturna` `82 fps` (`mallas` 43), `gemini` `76 fps` (32), `ciberciudad` `85 fps` (29), `espacio` `86 fps` (29), `templo` `87 fps` (30); en móvil `nocturna` `141 fps`.
 
 ## Pendiente para mañana (en este orden)
 
