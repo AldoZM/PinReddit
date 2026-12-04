@@ -95,11 +95,16 @@ export const PALETTE_SHADER = {
     res: { value: new THREE.Vector2(LW, LH) },
     near: { value: 1 },
     far: { value: 4000 },
+    flash: { value: 0 },
+    flashColor: { value: new THREE.Color("#ffffff") },
+    drainPulso: { value: 0 },
+    feverPulso: { value: 0 },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `
     uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tNormal; uniform vec3 palette[32];
     uniform vec2 res; uniform float near; uniform float far;
+    uniform float flash; uniform vec3 flashColor; uniform float drainPulso; uniform float feverPulso;
     varying vec2 vUv;
     float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
     float bayer(vec2 p){
@@ -141,6 +146,11 @@ export const PALETTE_SHADER = {
         if (abs(dk - d0) < 14.0 && dot(n0, nrm(vUv + nb[k])) < 0.8) edge = 1.0;
       }
       if (edge > 0.5) c *= 0.62;
+      c = mix(c, flashColor, clamp(flash, 0.0, 0.35));
+      float bordeAbajo = smoothstep(0.28, 0.0, vUv.y);
+      c = mix(c, vec3(0.635, 0.149, 0.2), bordeAbajo * clamp(drainPulso, 0.0, 0.65));
+      float bordeLado = smoothstep(0.14, 0.0, min(vUv.x, 1.0 - vUv.x));
+      c = mix(c, vec3(0.173, 0.91, 0.961), bordeLado * clamp(feverPulso, 0.0, 0.35));
       gl_FragColor = vec4(nearestColor(c + dith), 1.0);
     }`,
 };

@@ -75,6 +75,7 @@ export class Tablero {
     this.t = 0;
     this.destello = 0; // segundos que quedan de focos en blanco (golpes chicos)
     this.efecto = null; // { tipo, t } de mediano, grande o fin
+    this.calor = 0; // 0..1 combo heat for perimeter bulbs and torch flames
     this.titulos = { normal: titulo(null), blanco: titulo(C.blanco), cian: titulo(C.cian) };
   }
 
@@ -141,6 +142,10 @@ export class Tablero {
     this.efecto = { tipo, t: 0 };
   }
 
+  setCalor(heat) {
+    this.calor = Math.max(0, Math.min(1, heat));
+  }
+
   foco(i, n, gameOver) {
     const t = this.t;
     const e = this.efecto;
@@ -149,7 +154,11 @@ export class Tablero {
     if (e?.tipo === "mediano") return (i + Math.floor(e.t * 24)) % 3 === 0 ? C.focoPrendido : C.focoApagado;
     if (e?.tipo === "fin") return e.t > 1.0 && i < ((e.t - 1.0) / 0.6) * n ? C.focoPrendido : C.focoApagado;
     if (gameOver) return Math.floor(t / 0.6) % 2 ? C.focoPrendido : C.focoApagado;
-    return (i + Math.floor(t * 5)) % 4 === 0 ? C.focoPrendido : C.focoApagado; // persecucion lenta
+    const vel = 5 + this.calor * 12;
+    const paso = this.calor >= 0.5 ? 3 : 4;
+    if ((i + Math.floor(t * vel)) % paso !== 0) return C.focoApagado;
+    if (this.calor >= 0.99) return (i + Math.floor(t * 10)) % 2 === 0 ? C.cian : C.focoPrendido;
+    return C.focoPrendido;
   }
 
   dibujar(dt, gameOver) {
@@ -170,8 +179,8 @@ export class Tablero {
     g.globalAlpha = e?.tipo === "fin" && e.t < 1.0 ? 0.35 : gameOver ? 0.6 : 1;
     g.drawImage(tit, 0, this.y0 - 1);
     g.globalAlpha = 1;
-    // flamas: tres columnas que parpadean; en lo grande crecen
-    const extra = e?.tipo === "grande" ? 1 : 0;
+    // flamas: tres columnas que parpadean; en lo grande o racha caliente crecen
+    const extra = e?.tipo === "grande" || this.calor >= 0.5 ? 1 : 0;
     for (const x of this.antorchas) {
       for (let c = -1; c <= 1; c++) {
         const h = (c === 0 ? 3 : 2) + extra + (Math.random() < 0.5 ? 1 : 0);

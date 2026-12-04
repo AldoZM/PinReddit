@@ -93,6 +93,11 @@ export class Marcador {
     this.mostrado = 0; // la puntuacion sube contando, como en las maquinas
     this.anim = null; // la animacion que ocupa la pantalla
     this.chico = null; // el "+100" de la esquina
+    this.best = 0; // personal best for the bottom progress bar
+  }
+
+  setBest(n) {
+    this.best = Math.max(0, Math.floor(n || 0));
   }
 
   avisar(texto, segundos = 1.6) {
@@ -182,6 +187,20 @@ export class Marcador {
       // sube de la fila 8 a la 1 y parpadea antes de irse
       const y = 8 - 7 * salida(Math.min(1, c.t / 0.25));
       if (c.t < 0.4 || Math.floor(c.t * 20) % 2 === 0) this.escribir(c.texto, COLS - this.ancho(c.texto) - 1, y);
+    }
+    if (this.best > 0) {
+      const X0 = 4;
+      const ANCHO = 120;
+      const superado = estado.score > this.best;
+      const llenos = Math.round(Math.min(1, estado.score / this.best) * ANCHO);
+      this.punto(X0, 30);
+      this.punto(X0 + ANCHO - 1, 30);
+      if (!superado || Math.floor(ahora / 140) % 2 === 0) {
+        for (let i = 0; i < llenos; i++) {
+          this.punto(X0 + i, 30);
+          this.punto(X0 + i, 31);
+        }
+      }
     }
   }
 
