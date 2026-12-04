@@ -39,7 +39,8 @@ function glifos(g, texto, x0, y0, k, color, yMin = 0, yMax = 7) {
 }
 
 function textoContorno(g, texto, cx, y, k, color, sombra = null, colorAbajo = null) {
-  const x = Math.round(cx - anchoTxt(texto, k) / 2);
+  const w = anchoTxt(texto, k);
+  const x = Math.max(2, Math.min(LW - w - 2, Math.round(cx - w / 2)));
   const yr = Math.round(y);
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, 1], [1, 1]]) {
     glifos(g, texto, x + dx, yr + dy, k, CONTORNO);

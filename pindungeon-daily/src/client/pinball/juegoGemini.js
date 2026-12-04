@@ -12,8 +12,19 @@ import { K, QUITADAS } from "./mesaGemini.js";
 import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
 import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
-import { montarLeds } from "./ledsRiel.js";
+import { montarLeds, montarLedsCombo } from "./ledsRiel.js";
 import { montarEmbolo } from "./plunger3d.js";
+import {
+  COMBO_VENTANA,
+  avanzarEfectos,
+  calorCombo,
+  crearEfectos,
+  desplazamientoCamara,
+  nivelCombo,
+  registrarEvento,
+} from "./efectos.ts";
+import { crearOverlay2d } from "./overlay2d.js";
+import { RECETAS, crearEfectos3d } from "./efectos3d.js";
 import { leerMesaNocturna } from "./mesaNocturna.js";
 import { leerMesaAGY } from "./mesaAGY.js";
 import datosGemini from "./mesa_gemini.json";
@@ -23,7 +34,7 @@ import datosEspacio from "./mesa_espacio.json";
 import datosTemplo from "./mesa_templo.json";
 import { context } from "@devvit/web/client";
 import { TABLES, TABLE_NAMES, isTable, tableOfDay } from "../../shared/tables.ts";
-import { browserStore, dailyKey, recordGame } from "../menu/records.ts";
+import { browserStore, dailyKey, readDailyBest, readTableBest, recordGame } from "../menu/records.ts";
 import { pickTable, readPlayChoice, savePlayChoice } from "../menu/play.ts";
 import { SHAPES, capRadius, createDrive, createLiquid, driveStep, floaterPos, stepLiquid, surfaceNormal } from "../menu/liquid.ts";
 
@@ -109,6 +120,12 @@ const hud = document.getElementById("hud");
 const help = document.getElementById("help");
 const marcador = new Marcador(document.getElementById("dmd"));
 const tablero = new Tablero(document.getElementById("tablero"));
+const leerBestActual = () =>
+  MODO === "daily" ? readDailyBest(ALMACEN, dailyKey(POST_ID, Date.now())) : readTableBest(ALMACEN, MESA);
+let efectos = crearEfectos(leerBestActual());
+marcador.setBest(efectos.bestScore);
+const fxCanvas = document.getElementById("fx");
+const overlay = fxCanvas ? crearOverlay2d(fxCanvas) : null;
 // a daily post keeps its table: a tap on the board only switches tables outside Reddit
 if (!MESA_DEL_POST) document.getElementById("tablero").addEventListener("pointerdown", cambiarMesa);
 marcador.avisar(MODO === "free" ? "FREE PLAY" : MESAS[MESA].nombre, 2.5);
@@ -138,6 +155,7 @@ function acomodar() {
   const left = Math.floor((innerWidth - w) / 2);
   Object.assign(bg.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${hBg}px` });
   Object.assign(dmd.style, { left: `${left}px`, top: `${top + hBg}px`, width: `${w}px`, height: `${hDmd}px` });
+  if (fxCanvas) Object.assign(fxCanvas.style, { left: `${left}px`, top: `${top + hBg + hDmd}px`, width: `${w}px`, height: `${hMesa}px` });
   encuadrar({ left, top: top + hBg + hDmd, w, h: hMesa });
 }
 const toV = (x, y, z = 0) => new THREE.Vector3(x / K - 200, z / K, y / K - 380);
@@ -152,9 +170,24 @@ r.localClippingEnabled = true; // the liquid inside the glass balls is a sphere 
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#181425");
+const CAM_BASE = new THREE.Vector3(0, 980, 860);
 const cam = new THREE.PerspectiveCamera(29.5, LW / LH, 1, 4000);
-cam.position.set(0, 980, 860);
+cam.position.copy(CAM_BASE);
 cam.lookAt(0, 0, 30);
+// fixed 288x512 camera used to project 3D impacts onto #fx identically on phone and wide arcade room
+const camMesa = new THREE.PerspectiveCamera(29.5, LW / LH, 1, 4000);
+camMesa.position.copy(CAM_BASE);
+camMesa.lookAt(0, 0, 30);
+const projVec = new THREE.Vector3();
+const fxPos = new THREE.Vector3();
+function proyectar(x, y, z = 14 * K) {
+  projVec.set(x / K - 200, z / K, y / K - 380).project(camMesa);
+  return {
+    sx: (projVec.x * 0.5 + 0.5) * LW,
+    sy: (0.5 - projVec.y * 0.5) * LH,
+  };
+}
+const fx3d = crearEfectos3d(scene);
 
 const rt = new THREE.WebGLRenderTarget(LW, LH, {
   minFilter: THREE.NearestFilter,
@@ -430,6 +463,7 @@ const eje = new THREE.Vector3();
 const paletas = []; // { fl, pivot }
 let embolo = null; // the 3D plunger, once the model is loaded
 let leds = null; // the power LEDs on the right cabinet rail (null if the table has no rail)
+let ledsCombo = null; // the combo LEDs on the left cabinet rail (null if the table has no rail)
 const destellos = new Map(); // nombre de pieza de fisica -> materiales que destellan
 
 function quitarDelModelo(o) {
@@ -467,6 +501,8 @@ new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
     }
   }
   leds = montarLeds(scene, mallas); // before juntarFijas merges the rail away
+  ledsCombo = montarLedsCombo(scene, mallas);
+  fx3d.montarBumpers(mallas, table.bumpers, toV);
   juntarFijas(mallas);
   embolo = montarEmbolo(scene, mallas);
   window.__embolo = embolo; // piezas and bajadaMax, to check each table from the console
@@ -539,7 +575,7 @@ function juntarFijas(mallas) {
   const animables = (MESAS[MESA].datos.zonas_interactivas ?? []).flatMap((z) => z.mallas_animables ?? []);
   const grupos = new Map();
   for (const o of mallas) {
-    if (!o.parent || !o.userData.matKey || o.userData.destella) continue;
+    if (!o.parent || !o.userData.matKey || o.userData.destella || o.userData.bumperPop) continue;
     if (/^(Pinball_|Flipper_|Plunger)/.test(o.name) || animables.some((a) => o.name.startsWith(a))) continue;
     const g = o.geometry;
     const key = `${o.userData.matKey}|${Object.keys(g.attributes).sort().join(",")}|${g.index ? 1 : 0}`;
@@ -638,6 +674,27 @@ function draw(now) {
   luzRiel.intensity = LUZ.riel * luzRielNivel;
   luzRiel.position.copy(ball.position).y += 18;
   for (const bl of table.blancos) destellar(bl.nombre, bl.hit);
+  // deterministic micro-shake offset (exact zero when trauma == 0)
+  const off = desplazamientoCamara(efectos.trauma, now / 1000);
+  cam.position.set(CAM_BASE.x + off.x, CAM_BASE.y + off.y, CAM_BASE.z + off.z);
+  camMesa.position.copy(cam.position);
+  camMesa.updateMatrixWorld();
+  const enEspera = table.modo === "lock" || table.modo === "kickout" || table.modo === "portal";
+  fx3d.actualizar(dtLuz, {
+    activa: enEspera,
+    pos: ball.position,
+    progreso: enEspera && table.timerTotal > 0 ? 1 - table.timer / table.timerTotal : 0,
+  });
+  postMat.uniforms.flash.value = efectos.flash > 0 ? (efectos.flash / 0.12) * 0.32 : 0;
+  postMat.uniforms.flashColor.value.set(efectos.flashColor);
+  postMat.uniforms.drainPulso.value = efectos.drainPulso > 0 ? (efectos.drainPulso / 0.28) * 0.6 : 0;
+  const esFever = nivelCombo(efectos.combo) === "fever";
+  postMat.uniforms.feverPulso.value = esFever ? 0.16 + 0.14 * (0.5 + 0.5 * Math.sin(now * 0.018)) : 0;
+  if (overlay) {
+    const pb = proyectar(b.x, b.y, b.z + table.mesa.rBola);
+    overlay.registrarBola(pb.sx, pb.sy, table.modo, table.ballSpeed(), nivelCombo(efectos.combo), dtLuz);
+    overlay.dibujar(efectos, now, dtLuz);
+  }
   r.setRenderTarget(rt);
   r.render(scene, cam);
   const bg = scene.background;
@@ -659,10 +716,18 @@ function plunger(v) {
   // al terminar la partida, Espacio o un toque empiezan otra
   if (v && table.gameOver) {
     table.nuevaPartida();
+    efectos = crearEfectos(leerBestActual());
+    marcador.setBest(efectos.bestScore);
+    window.__efectos = efectos;
     return;
   }
   if (v && table.inLane && lanzador.fase !== "cargando") empezar(lanzador);
-  if (!v && lanzador.fase === "cargando") table.launch(soltar(lanzador));
+  if (!v && lanzador.fase === "cargando") {
+    const c = soltar(lanzador);
+    table.launch(c);
+    registrarEvento(efectos, { kind: "launch", carga: c });
+    fx3d.chispas(ball.position, 4 + Math.round(c * 12), RECETAS.launch, 0.7 + c * 0.5);
+  }
 }
 // what the displays read each frame; the band only shows while this ball still has its skill shot
 function estadoCarga() {
@@ -750,39 +815,74 @@ function efecto(ev) {
     tablero.reaccion(tipo === "gameover" ? "fin" : tipo);
   };
   const mas = (p) => `+${conComas(p)}`;
+  const fb = table.ballPos();
+  const ex = ev.x ?? fb.x;
+  const ey = ev.y ?? fb.y;
+  const ez = ev.z ?? fb.z + 14 * K;
+  const { sx, sy } = proyectar(ex, ey, ez);
+  fxPos.set(ex / K - 200, ez / K, ey / K - 380);
+  if (ev.kind === "flipper") {
+    overlay?.destelloPaleta(sx, sy, Boolean(ev.right));
+    fx3d.chispas(fxPos, 4, RECETAS.sling, 0.7);
+    return;
+  }
+  registrarEvento(efectos, { ...ev, sx, sy });
   switch (ev.kind) {
     case "bumper":
+      nivel("chico", { texto: mas(ev.puntos) });
+      fx3d.popBumper(ev.nombre);
+      fx3d.chispas(fxPos, 8, RECETAS.bumper);
+      fx3d.onda(fxPos, 22, "#fee761");
+      break;
     case "blanco":
       nivel("chico", { texto: mas(ev.puntos) });
+      fx3d.chispas(fxPos, 10, RECETAS.blanco);
+      fx3d.onda(fxPos, 18, "#f77622");
       break;
     case "sling":
       tablero.reaccion("chico");
+      fx3d.chispas(fxPos, 4, RECETAS.sling, 0.75);
       break;
     case "rail_in":
       if (NOMBRES[ev.riel]) nivel("mediano", { titulo: NOMBRES[ev.riel], sub: "RAMP" });
       break;
     case "portal":
       nivel("mediano", { titulo: NOMBRES[ev.portal] ?? "PORTAL", sub: PORTAL[ev.portal] });
+      fx3d.chispas(fxPos, 12, RECETAS.blanco);
+      fx3d.onda(fxPos, 24, "#f77622");
       break;
     case "rail_out":
       if (GRANDES[ev.riel]) nivel("grande", { ...GRANDES[ev.riel], puntos: ev.puntos });
       else nivel("mediano", { titulo: NOMBRES[ev.riel] ?? "RAIL", sub: mas(ev.puntos) });
+      if ((ev.puntos ?? 0) >= 1500) {
+        fx3d.chispas(fxPos, 20, RECETAS.grande, 1.35);
+        fx3d.onda(fxPos, 28, "#2ce8f5");
+      }
       break;
     case "lock":
       nivel("grande", { titulo: "CRYPT LOCK", puntos: ev.puntos, dibujo: "calavera" });
+      fx3d.chispas(fxPos, 20, RECETAS.grande, 1.35);
+      fx3d.onda(fxPos, 28, "#2ce8f5");
       break;
     case "kickout":
       nivel("mediano", { titulo: "KICKOUT", sub: mas(ev.puntos) });
+      fx3d.chispas(fxPos, 12, RECETAS.blanco);
+      fx3d.onda(fxPos, 24, "#f77622");
       break;
     case "valla":
       nivel("mediano", { titulo: "SAVED!", sub: ev.quedan ? `${ev.quedan} GATE LEFT` : "GATE DOWN" });
+      fx3d.chispas(fxPos, 12, RECETAS.valla);
+      fx3d.onda(fxPos, 20, "#2ce8f5");
       break;
     case "skill":
       nivel("mediano", { titulo: "SKILL SHOT!", sub: mas(ev.puntos) });
       leds?.acertar();
+      fx3d.chispas(fxPos, 20, RECETAS.grande, 1.35);
+      fx3d.onda(fxPos, 28, "#2ce8f5");
       break;
     case "drain":
       nivel("fin", { titulo: "BALL LOST" });
+      fx3d.chispas(fxPos, 8, ["#e43b44", "#a22633"], 0.6);
       break;
     case "game_over":
       // daily games count for this post's best (the one that can be shared); free play for this table's
@@ -792,6 +892,7 @@ function efecto(ev) {
   }
 }
 window.__efecto = efecto; // para probar las animaciones desde la consola o las capturas
+window.__efectos = efectos;
 window.__mesa = table;
 
 // --- ciclo: fisica a paso fijo, dibujo y medidor ------------------------------------------------------
@@ -818,15 +919,23 @@ function loop(now) {
   worst = Math.max(worst, now - last);
   last = now;
   avanzar(lanzador, dt);
-  acc += dt;
-  let n = 0;
-  while (acc >= DT && n < 12) {
-    table.step(DT);
-    acc -= DT;
-    n++;
+  if (efectos.hitstop <= 0) {
+    acc += dt;
+    let n = 0;
+    while (acc >= DT && n < 12) {
+      table.step(DT);
+      acc -= DT;
+      n++;
+    }
   }
   for (const ev of table.events.splice(0)) {
     efecto(ev);
+  }
+  const { nuevoRecord } = avanzarEfectos(efectos, dt, table.score);
+  if (nuevoRecord) {
+    marcador.animar("mediano", { titulo: "NEW RECORD!", sub: conComas(table.score) });
+    tablero.reaccion("grande");
+    fx3d.chispas(ball.position, 20, RECETAS.grande, 1.4);
   }
   draw(now);
   if (FOTO && embolo && fotoDesde !== -1) { // embolo is set once the model is loaded
@@ -842,6 +951,11 @@ function loop(now) {
     dt
   );
   leds?.actualizar(carga, dt, now);
+  ledsCombo?.actualizar(
+    { hits: efectos.combo, progreso: efectos.comboTimer / COMBO_VENTANA, nivel: nivelCombo(efectos.combo) },
+    now
+  );
+  tablero.setCalor(calorCombo(efectos.combo));
   tablero.dibujar(dt, table.gameOver);
   frames++;
   if (now - lastFpsAt >= 1000) {
