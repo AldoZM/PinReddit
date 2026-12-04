@@ -52,6 +52,15 @@ body {
   image-rendering: pixelated;
 }
 
+/* capa 2D pixel art (288x512) alineada sobre la mesa por acomodar(): pop-ups, combo y estela */
+#fx {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 /* en la mesa de Gemini los cuadros por segundo van abajo a la derecha, para no tapar el marcador */
 #dmd ~ #hud {
   top: auto;
