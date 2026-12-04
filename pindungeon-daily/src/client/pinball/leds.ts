@@ -1,5 +1,6 @@
-// Power LEDs on the cabinet rail: which LED is lit and in what color (pure, no three.js)
+// Power and combo LEDs on the cabinet rails: which LED is lit and in what color (pure, no three.js)
 import { COLOR_ZONA, zona, type Franja } from './lanzador.ts';
+import type { NivelCombo } from './efectos.ts';
 
 export const N_LEDS = 20; // 5% each
 const PASO = 100 / N_LEDS;
@@ -41,6 +42,31 @@ export function estadoLeds(
           : COLOR_ZONA[zona((i + 1) / N_LEDS, null)],
       });
     else leds.push({ modo: banda ? 'banda' : 'apagado', color: null });
+  }
+  return leds;
+}
+
+// Left cabinet rail: 20 LEDs drain in real time with the combo window and flash in fever
+export function estadoLedsCombo(
+  c: { hits: number; progreso: number; nivel: NivelCombo },
+  parpadeo: boolean
+): Led[] {
+  const activo = c.hits >= 2 && c.progreso > 0;
+  const n = activo
+    ? Math.min(N_LEDS, Math.max(1, Math.ceil(c.progreso * N_LEDS)))
+    : 0;
+  const leds: Led[] = [];
+  for (let i = 0; i < N_LEDS; i++) {
+    if (i >= n) {
+      leds.push({ modo: 'apagado', color: null });
+      continue;
+    }
+    let color = '#fee761';
+    if (c.nivel === 'hot') color = i < 10 ? '#f77622' : '#e43b44';
+    else if (c.nivel === 'fever') {
+      color = (i + (parpadeo ? 1 : 0)) % 2 === 0 ? '#2ce8f5' : '#ffffff';
+    }
+    leds.push({ modo: 'prendido', color });
   }
   return leds;
 }

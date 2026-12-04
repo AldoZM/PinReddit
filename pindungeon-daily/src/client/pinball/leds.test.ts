@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { N_LEDS, enBanda, estadoLeds } from './leds.ts';
+import { N_LEDS, enBanda, estadoLeds, estadoLedsCombo } from './leds.ts';
 
 const F = { min: 0.72, max: 0.84 };
 
@@ -76,4 +76,37 @@ void test('skill flash lights them all', () => {
     white.filter((l) => l.modo === 'prendido' && l.color === '#ffffff').length,
     20
   );
+});
+
+void test('combo off lights no left rail leds', () => {
+  const bajo = estadoLedsCombo({ hits: 1, progreso: 1, nivel: 'none' }, false);
+  assert.equal(bajo.length, N_LEDS);
+  assert.equal(bajo.filter((l) => l.modo === 'prendido').length, 0);
+
+  const vacio = estadoLedsCombo({ hits: 5, progreso: 0, nivel: 'warm' }, false);
+  assert.equal(vacio.filter((l) => l.modo === 'prendido').length, 0);
+});
+
+void test('warm combo lights leds proportionally to remaining timer in gold', () => {
+  const leds = estadoLedsCombo({ hits: 4, progreso: 0.5, nivel: 'warm' }, false);
+  const on = leds.flatMap((l, i) => (l.modo === 'prendido' ? [i] : []));
+  assert.deepEqual(on, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  for (let i = 0; i < 10; i++) assert.equal(leds[i]?.color, '#fee761');
+});
+
+void test('hot combo grades orange to red along lit leds', () => {
+  const leds = estadoLedsCombo({ hits: 7, progreso: 1, nivel: 'hot' }, false);
+  assert.equal(leds.filter((l) => l.modo === 'prendido').length, 20);
+  assert.equal(leds[0]?.color, '#f77622');
+  assert.equal(leds[19]?.color, '#e43b44');
+});
+
+void test('fever combo alternates cyan and white across active leds', () => {
+  const a = estadoLedsCombo({ hits: 10, progreso: 0.75, nivel: 'fever' }, false);
+  const b = estadoLedsCombo({ hits: 10, progreso: 0.75, nivel: 'fever' }, true);
+  assert.equal(a.filter((l) => l.modo === 'prendido').length, 15);
+  assert.equal(a[0]?.color, '#2ce8f5');
+  assert.equal(a[1]?.color, '#ffffff');
+  assert.equal(b[0]?.color, '#ffffff');
+  assert.equal(b[1]?.color, '#2ce8f5');
 });
