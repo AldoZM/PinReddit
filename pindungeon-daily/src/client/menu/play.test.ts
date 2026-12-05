@@ -25,6 +25,7 @@ void test('every table has its display name', () => {
     espacio: 'SPACE STATION',
     templo: 'JUNGLE TEMPLE',
     nocturna: 'NIGHT CITY',
+    piano: 'GRAND PIANO',
   });
 });
 

@@ -5,8 +5,9 @@ import { readFileSync } from "fs";
 import { MesaGemini, PUNTOS, TUNING } from "../src/client/pinball/fisicaGemini.js";
 import { leerMesaNocturna } from "../src/client/pinball/mesaNocturna.js";
 import { leerMesaAGY } from "../src/client/pinball/mesaAGY.js";
+import { leerMesaPiano } from "../src/client/pinball/mesaPiano.js";
 
-const LECTORES = { nocturna: leerMesaNocturna, gemini: undefined, ciberciudad: leerMesaAGY, espacio: leerMesaAGY, templo: leerMesaAGY };
+const LECTORES = { nocturna: leerMesaNocturna, gemini: undefined, ciberciudad: leerMesaAGY, espacio: leerMesaAGY, templo: leerMesaAGY, piano: leerMesaPiano };
 const leer = (m) => JSON.parse(readFileSync(new URL(`../src/client/pinball/mesa_${m}.json`, import.meta.url), "utf8"));
 const nueva = (m = "nocturna") => new MesaGemini(leer(m), { bolas: 3, leer: LECTORES[m] });
 const skills = (t) => t.events.filter((e) => e.kind === "skill");

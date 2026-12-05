@@ -82,8 +82,10 @@ export function duckProfileForEvent(kind: string, riel?: string): DuckProfile | 
       return { gain: 0.56, holdSec: 0.5, releaseSec: 0.35 };
     case 'drain':
       return { gain: 0.58, holdSec: 0.45, releaseSec: 0.35 };
+    case 'piano_rail':
+      return { gain: 0.5, holdSec: 0.6, releaseSec: 0.5 };
     case 'rail_out':
-      if (riel === 'balcon' || riel === 'hotel') {
+      if (riel === 'balcon' || riel === 'hotel' || riel === 'r2' || riel === 'r4') {
         return { gain: 0.42, holdSec: 0.9, releaseSec: 0.5 };
       }
       return null;

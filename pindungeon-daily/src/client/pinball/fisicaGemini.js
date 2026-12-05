@@ -60,6 +60,13 @@ export const PUNTOS = {
   hotel: 5000, // el elevador del hotel
   metro: 3000, // el tunel del metro
   skill: 1500, // soltar el lanzador dentro de la franja, una vez por bola
+  // mapa 06 (Grand Piano)
+  pianoR1: 1500, // rampa espiral Clave de Sol
+  pianoR2: 2500, // rampa Arpa Carmesi bajo la tapa del Gran Piano
+  pianoR3: 2000, // puente del organo de 21 tubos
+  pianoR4: 2000, // rampa-teclado de 2 octavas
+  resonance: 3000, // scoop acustico VUK
+  octava: 2500, // bono al completar el arco de 8 notas
 };
 export const VALLA_PASADAS = 2; // pasadas que aguanta cada valla de outlane por bola
 const WALL_BIT = 0x0002; // las paletas no chocan con los muros (los embudos tocan su base)
@@ -511,5 +518,20 @@ export class MesaGemini {
     if (this.modo !== "mesa") return 0;
     const v = this.ball.getLinearVelocity();
     return Math.hypot(v.x, v.y) * PX;
+  }
+
+  // progreso en el riel actual (null si la bola no esta en un riel)
+  railProgress() {
+    if (this.modo !== "riel" || !this.riel) return null;
+    const len = this.riel.path.length || 1;
+    const s = this.riel.ride.s;
+    return {
+      nombre: this.riel.nombre,
+      s,
+      length: len,
+      progress: Math.max(0, Math.min(1, s / len)),
+      v: this.riel.ride.v,
+      subidaFrac: this.riel.def.subidaFrac ?? 0.5,
+    };
   }
 }

@@ -27,11 +27,14 @@ import { crearOverlay2d } from "./overlay2d.js";
 import { RECETAS, crearEfectos3d } from "./efectos3d.js";
 import { leerMesaNocturna } from "./mesaNocturna.js";
 import { leerMesaAGY } from "./mesaAGY.js";
+import { leerMesaPiano } from "./mesaPiano.js";
+import { montarPiano } from "./interaccionPiano.js";
 import datosGemini from "./mesa_gemini.json";
 import datosNocturna from "./mesa_nocturna.json";
 import datosCiberciudad from "./mesa_ciberciudad.json";
 import datosEspacio from "./mesa_espacio.json";
 import datosTemplo from "./mesa_templo.json";
+import datosPiano from "./mesa_piano.json";
 import { context } from "@devvit/web/client";
 import { TABLES, TABLE_NAMES, isTable, tableOfDay } from "../../shared/tables.ts";
 import { browserStore, dailyKey, readDailyBest, readTableBest, recordGame } from "../menu/records.ts";
@@ -39,6 +42,8 @@ import { pickTable, readPlayChoice, savePlayChoice } from "../menu/play.ts";
 import { SHAPES, capRadius, createDrive, createLiquid, driveStep, floaterPos, stepLiquid, surfaceNormal } from "../menu/liquid.ts";
 import { createMusicPlayer } from "../audio/musica.ts";
 import { trackForTable } from "../audio/musicaReglas.ts";
+import { createPianoState, pianoForEvent, stepPianoRail } from "../audio/pianoReglas.ts";
+import { createPianoSynth } from "../audio/pianoSynth.ts";
 
 // the five tables of the daily rotation (shared/tables.ts): name on the score display and the names of
 // their rails for the animations. For testing: ?mesa=<id>, the T key, or a tap on the board above
@@ -65,6 +70,13 @@ const MESAS = {
     leer: leerMesaAGY,
     nombre: TABLE_NAMES.templo,
     rieles: { r1: "BRIDGE", r2: "GOLEM" },
+  },
+  piano: {
+    datos: datosPiano,
+    glb: "assets/mapa_06_piano.glb",
+    leer: leerMesaPiano,
+    nombre: TABLE_NAMES.piano,
+    rieles: { r1: "SOLOIST", r2: "GRAND HARP", r3: "ORGAN LOFT", r4: "KEYBOARD", vuk: "RESONANCE" },
   },
 };
 // fuera de Reddit (build de itch.io para probar con amigos) solo va el mapa 05: la mesa de Gemini copia el
@@ -102,6 +114,13 @@ const MESA = ELEGIDA.table;
 const MODO = ELEGIDA.mode;
 const music = createMusicPlayer(trackForTable(MESA));
 window.__music = music;
+const ES_PIANO = MESA === "piano";
+let pianoState = ES_PIANO ? createPianoState() : null;
+const pianoSynth = ES_PIANO ? createPianoSynth(music.isMuted()) : null;
+if (pianoSynth) {
+  music.onChange((m) => pianoSynth.setMuted(m));
+  window.__pianoSynth = pianoSynth;
+}
 function cambiarMesa() {
   const lista = Object.keys(MESAS);
   if (lista.length < 2) return;
@@ -469,6 +488,7 @@ const paletas = []; // { fl, pivot }
 let embolo = null; // the 3D plunger, once the model is loaded
 let leds = null; // the power LEDs on the right cabinet rail (null if the table has no rail)
 let ledsCombo = null; // the combo LEDs on the left cabinet rail (null if the table has no rail)
+let pianoVisual = null; // 3D interactive piano keys, lid, organ lamps & octave arc (only on piano table)
 const destellos = new Map(); // nombre de pieza de fisica -> materiales que destellan
 
 function quitarDelModelo(o) {
@@ -507,6 +527,7 @@ new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
   }
   leds = montarLeds(scene, mallas); // before juntarFijas merges the rail away
   ledsCombo = montarLedsCombo(scene, mallas);
+  if (ES_PIANO) pianoVisual = montarPiano(mallas);
   fx3d.montarBumpers(mallas, table.bumpers, toV);
   juntarFijas(mallas);
   embolo = montarEmbolo(scene, mallas);
@@ -679,6 +700,7 @@ function draw(now) {
   luzRiel.intensity = LUZ.riel * luzRielNivel;
   luzRiel.position.copy(ball.position).y += 18;
   for (const bl of table.blancos) destellar(bl.nombre, bl.hit);
+  pianoVisual?.actualizar(dtLuz, now);
   // deterministic micro-shake offset (exact zero when trauma == 0)
   const off = desplazamientoCamara(efectos.trauma, now / 1000);
   cam.position.set(CAM_BASE.x + off.x, CAM_BASE.y + off.y, CAM_BASE.z + off.z);
@@ -724,6 +746,10 @@ function plunger(v) {
     efectos = crearEfectos(leerBestActual());
     marcador.setBest(efectos.bestScore);
     window.__efectos = efectos;
+    if (ES_PIANO) {
+      pianoState = createPianoState();
+      pianoVisual?.setOctava(0, false);
+    }
     return;
   }
   if (v && table.inLane && lanzador.fase !== "cargando") empezar(lanzador);
@@ -813,10 +839,37 @@ const NOMBRES = {
   ...{ cripta: "CRYPT", balcon: "BALCONY", domo: "DOME", u: "U-TURN", torre: "TOWER", hotel: "ELEVATOR", metro: "SUBWAY" },
   ...(MESAS[MESA].rieles ?? {}),
 };
-const GRANDES = { balcon: { titulo: "BALCONY!", dibujo: "estrella" }, hotel: { titulo: "ROOFTOP!", dibujo: "estrella" } };
-const PORTAL = { hotel: "GOING UP", metro: "UNDERGROUND" };
+const GRANDES = {
+  balcon: { titulo: "BALCONY!", dibujo: "estrella" },
+  hotel: { titulo: "ROOFTOP!", dibujo: "estrella" },
+  ...(ES_PIANO
+    ? {
+        r2: { titulo: "GRAND HARP!", dibujo: "estrella" },
+        r4: { titulo: "GLISSANDO!", dibujo: "estrella" },
+        vuk: { titulo: "RESONANCE!", dibujo: "estrella" },
+      }
+    : {}),
+};
+const PORTAL = { hotel: "GOING UP", metro: "UNDERGROUND", resonance: "RESONANCE VUK" };
 function efecto(ev) {
   music.duck(ev.kind, ev.riel);
+  if (pianoState && pianoSynth) {
+    const res = pianoForEvent(pianoState, ev);
+    if (res.triggers.length) {
+      pianoSynth.play(res.triggers);
+      pianoVisual?.pulsarNotas(res.triggers);
+    }
+    if (ev.kind === "rail_in" && ev.riel === "r1") pianoVisual?.pulsarDomo();
+    if (ev.kind === "portal" && ev.portal === "resonance") pianoVisual?.pulsarScoop();
+    pianoVisual?.setOctava(res.octaveCompleted ? 0 : res.octaveStep, res.octaveCompleted);
+    if (res.octaveCompleted) {
+      const bonus = table.sumar("octava");
+      marcador.animar("grande", { titulo: "OCTAVE BONUS!", puntos: bonus, dibujo: "estrella" });
+      tablero.reaccion("grande");
+      fx3d.chispas(ball.position, 22, RECETAS.grande, 1.4);
+      fx3d.onda(ball.position, 30, "#fee761");
+    }
+  }
   const nivel = (tipo, datos) => {
     marcador.animar(tipo, datos);
     tablero.reaccion(tipo === "gameover" ? "fin" : tipo);
@@ -938,9 +991,32 @@ function loop(now) {
   for (const ev of table.events.splice(0)) {
     efecto(ev);
   }
+  if (pianoState && pianoSynth) {
+    const rp = table.railProgress();
+    const step = stepPianoRail(pianoState, rp);
+    if (step.triggers.length) {
+      pianoSynth.play(step.triggers);
+      pianoVisual?.pulsarNotas(step.triggers);
+      music.duck("piano_rail");
+    }
+    if (step.organLamp !== null) pianoVisual?.pulsarLamparaOrgano(step.organLamp);
+    if (step.lidPeak) {
+      pianoVisual?.pulsarTapa();
+      fx3d.chispas(ball.position, 18, RECETAS.grande, 1.25);
+      fx3d.onda(ball.position, 26, "#fee761");
+    }
+    if (rp?.nombre === "r1" && rp.progress > 0.25 && rp.progress < 0.5) pianoVisual?.pulsarDomo();
+    if (step.melodyTitle) marcador.avisar(step.melodyTitle, 1.4);
+  }
   const { nuevoRecord } = avanzarEfectos(efectos, dt, table.score);
   if (nuevoRecord) {
     music.duck("new_record");
+    if (pianoState && pianoSynth) {
+      const nr = pianoForEvent(pianoState, { kind: "new_record" });
+      pianoSynth.play(nr.triggers);
+      pianoVisual?.pulsarNotas(nr.triggers);
+      pianoVisual?.pulsarTapa();
+    }
     marcador.animar("mediano", { titulo: "NEW RECORD!", sub: conComas(table.score) });
     tablero.reaccion("grande");
     fx3d.chispas(ball.position, 20, RECETAS.grande, 1.4);

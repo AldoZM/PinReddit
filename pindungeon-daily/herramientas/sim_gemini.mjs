@@ -1,14 +1,15 @@
 // Sonda sin ventana de la mesa de Gemini. Un bot lanza y mueve las paletas cuando la bola baja cerca.
 // Mide: lanzamientos que llegan a la mesa, atorones (y donde), por donde se pierden las bolas, rampas
 // completas y regresos, bumpers, slingshots, blancos y kickouts.
-// Uso: node herramientas/sim_gemini.mjs [LANZAMIENTOS] [gemini|nocturna|ciberciudad|espacio|templo]
+// Uso: node herramientas/sim_gemini.mjs [LANZAMIENTOS] [gemini|nocturna|ciberciudad|espacio|templo|piano]
 import { readFileSync } from "fs";
 import { MesaGemini, PX } from "../src/client/pinball/fisicaGemini.js";
 import { leerMesaNocturna } from "../src/client/pinball/mesaNocturna.js";
 import { leerMesaAGY } from "../src/client/pinball/mesaAGY.js";
+import { leerMesaPiano } from "../src/client/pinball/mesaPiano.js";
 
 // reader of each table (gemini uses the default one)
-const LECTORES = { nocturna: leerMesaNocturna, ciberciudad: leerMesaAGY, espacio: leerMesaAGY, templo: leerMesaAGY };
+const LECTORES = { nocturna: leerMesaNocturna, ciberciudad: leerMesaAGY, espacio: leerMesaAGY, templo: leerMesaAGY, piano: leerMesaPiano };
 
 const MAPA = process.argv[3] || "gemini";
 const datos = JSON.parse(readFileSync(new URL(`../src/client/pinball/mesa_${MAPA}.json`, import.meta.url), "utf8"));

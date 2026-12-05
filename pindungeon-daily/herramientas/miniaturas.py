@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
-MESAS = ["gemini", "ciberciudad", "espacio", "templo", "nocturna"]
+MESAS = ["gemini", "ciberciudad", "espacio", "templo", "nocturna", "piano"]
 
 lista = (RAIZ / "src/client/pinball/render.js").read_text(encoding="utf-8").split("const E32 = [")[1].split("]")[0]
 colores = re.findall(r'"([0-9a-f]{6})"', lista)

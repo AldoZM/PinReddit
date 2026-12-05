@@ -4,11 +4,12 @@ import { TABLES, isTable, tableOfDay } from './tables.ts';
 
 const DAY = 86_400_000;
 
-void test('five days in a row play the five tables, then the rotation starts again', () => {
+void test('consecutive days play every table in rotation, then the rotation starts again', () => {
   const start = Date.UTC(2026, 10, 28, 15);
-  const week = Array.from({ length: 6 }, (_, i) => tableOfDay(start + i * DAY));
-  assert.equal(new Set(week.slice(0, 5)).size, 5);
-  assert.equal(week[5], week[0]);
+  const n = TABLES.length;
+  const cycle = Array.from({ length: n + 1 }, (_, i) => tableOfDay(start + i * DAY));
+  assert.equal(new Set(cycle.slice(0, n)).size, n);
+  assert.equal(cycle[n], cycle[0]);
 });
 
 void test('the table changes at midnight UTC, not during the day', () => {
@@ -17,7 +18,7 @@ void test('the table changes at midnight UTC, not during the day', () => {
   assert.notEqual(tableOfDay(midnight - 1), tableOfDay(midnight));
 });
 
-void test('only the five table ids are tables', () => {
+void test('only the registered table ids are tables', () => {
   for (const t of TABLES) assert.ok(isTable(t));
   assert.ok(!isTable('mesa'));
   assert.ok(!isTable(3));
