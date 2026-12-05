@@ -139,6 +139,21 @@ Plan: `docs/superpowers/plans/2026-12-04-efectos-visuales-combo.md` (siguiendo P
   - `105/105` pruebas unitarias, `tsc --build`, `eslint`, `npm run test:fisica`, `npm run build` y `npm run build:itch` en verde.
   - Chromium headless (D3D11) en las 5 mesas a `1280×800` (con sala arcade) y `390×844` (móvil): `#fx` alineado `1:1` (`fxAligned: true`), 0 `pageerror`, `nocturna` `82 fps` (`mallas` 43), `gemini` `76 fps` (32), `ciberciudad` `85 fps` (29), `espacio` `86 fps` (29), `templo` `87 fps` (30); en móvil `nocturna` `141 fps`.
 
+## Sesión del 5 de diciembre: integración interactiva de Grand Piano y propuesta v4 (2.º piso + Casa Violín)
+
+Hecho en macOS sobre la rama `feat/musica-fl-studio`.
+
+- **Grand Piano jugable en `pindungeon-daily` (commit `7929886`):**
+  - Se integró `mapa_06_piano` (variante `v1_sinfonico`) como 6.ª mesa en `shared/tables.ts` (`GRAND PIANO`), con cargador dedicado (`pinball/mesaPiano.js`), copias `mesa_piano.json` y `public/assets/mapa_06_piano.glb`, miniatura 36×64 Endesga 32 (`public/assets/mesas/piano.png`) y soporte en `prueba_skill`, `prueba_eventos`, `sim_gemini`, `sonda_lanzador` y `miniaturas.py`.
+  - **Audio interactivo de piano (`audio/pianoReglas.ts` + `pianoReglas.test.ts` + `audio/pianoSynth.ts`):**
+    - Rampa-teclado `R4`: glissando nota-a-nota sobre las 13 teclas físicas (incluye reversa si la bola se regresa) y rotación de piezas clásicas de dominio público (*Für Elise*, *Ode to Joy*, *Turkish March*, *Canon in D*) al bajar por el wireform; `R1`/`R2`/`R3`/`vuk` también tocan melodías clásicas sincronizadas al desplazamiento en el riel (`table.railProgress()`).
+    - Progresiones de acordes populares (I–V–vi–IV, ii9–V13–Imaj9–VI7, i–VI–III–VII) en bumpers (`Treble`/`Alto`/`Bass`), blancos, slingshots, flippers, skill shot y vallas + bono de 8 notas (`OCTAVE BONUS! +2,500`).
+    - Sintetizador de piano de cola en Web Audio API con reverberación ligera de sala, compresor anti-clipping, límite de 18 voces, sincronizado con `BGM/MUTE` (`N`) y ducking suave (`piano_rail`) de `bgm_piano`.
+  - **Interactividad visual 3D (`pinball/interaccionPiano.js`):** teclas físicas de `R4` que se hunden e iluminan, teclado incrustado central funcionando como visualizador en vivo por nota/acorde, tapa del Gran Piano, lámparas del órgano, domo Clave de Sol, scoop de resonancia y arco de 8 notas.
+  - **Verificación:** `tsc --build`, `eslint`, `119/119` pruebas unitarias, `npm run test:fisica`, `npm run build`, `sim_gemini.mjs 150 piano` (`148/148` llegadas, `0` atorones, `r1 149`, `r2 75`, `r3 99`, `r4 197`, `vuk 67`), `sonda_lanzador.mjs piano` (`217/220` supervivencia) y render WebGL sin errores en Chromium headless (`646 → 30` mallas).
+- **Propuesta visual v4 para siguiente iteración (`Mapa3D/mapas/propuesta_piano_v2/`):**
+  - Previsualización no destructiva en Blender (`preview_piano_v4_zero_overlap.py` y `preview_propuesta_piano_v4.png`) con **Palco de 2.º Piso (`Z = 72`) + 3 toboganes en carriles exclusivos** (sin sobreponerse con otros rieles ni bumpers), **Gran Rampa Central unificada** y **Casa Violín** con puerta frontal libre y partitura luminosa. Pendiente llevar al generador principal y programar sus mecánicas en la próxima sesión.
+
 ## Pendiente para mañana (en este orden)
 
 0. **Probar en Reddit** (`npm run dev` en `pindungeon-daily`):
