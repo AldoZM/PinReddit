@@ -7,6 +7,7 @@ import { dropPose } from './menu/motion';
 import { WIPE_S } from './menu/nav';
 import { browserStore, readChosenBall } from './menu/records';
 import type { BallTexture } from './menu/ballShade';
+import type { MusicPlayer } from './audio/musica';
 
 const el = document.getElementById('intro');
 const ctx = el instanceof HTMLCanvasElement ? el.getContext('2d') : null;
@@ -212,11 +213,66 @@ if (el instanceof HTMLCanvasElement && ctx) {
         running = true;
         requestAnimationFrame(frame);
       }
+      const m = Reflect.get(window, '__music') as MusicPlayer | undefined;
+      m?.pause();
       try {
         exitExpandedMode(e);
       } catch (err) {
         console.warn('could not leave expanded mode', err);
       }
+    });
+  }
+
+  // BGM / MUTE button (top-right corner, synced with juegoGemini's table music player)
+  const mbtn = document.getElementById('music-button');
+  if (mbtn instanceof HTMLCanvasElement) {
+    mbtn.width = 44;
+    mbtn.height = 24;
+    const mg = mbtn.getContext('2d');
+    const getMusic = () => Reflect.get(window, '__music') as MusicPlayer | undefined;
+    const paintMusic = (down: boolean) => {
+      if (!mg) return;
+      const muted = getMusic()?.isMuted() ?? false;
+      const mb: Button = {
+        id: 'music',
+        label: muted ? 'MUTE' : 'BGM',
+        x: 1,
+        y: 1,
+        w: 42,
+        h: 19,
+        ...(muted
+          ? { color: C.pizarra, light: C.pizarraLuz, dark: C.pizarraOsc }
+          : { color: C.verde, light: C.verdeLuz, dark: C.verdeOsc }),
+        tk: 1,
+      };
+      mg.clearRect(0, 0, mbtn.width, mbtn.height);
+      button(mg, mb, false, down, 1);
+    };
+    paintMusic(false);
+    void fontReady.then(() => paintMusic(false));
+    const bindChange = () => {
+      const m = getMusic();
+      if (m) {
+        m.onChange(() => paintMusic(false));
+        paintMusic(false);
+      } else {
+        setTimeout(bindChange, 100);
+      }
+    };
+    bindChange();
+    mbtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      paintMusic(true);
+    });
+    mbtn.addEventListener('pointerup', (e) => {
+      e.stopPropagation();
+      paintMusic(false);
+    });
+    mbtn.addEventListener('pointerleave', () => paintMusic(false));
+    mbtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      getMusic()?.toggleMute();
+      paintMusic(false);
     });
   }
 }

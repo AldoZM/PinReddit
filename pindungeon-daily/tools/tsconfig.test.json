@@ -20,6 +20,7 @@
     "../src/client/pinball/lanzador.ts",
     "../src/client/pinball/leds.ts",
     "../src/client/pinball/efectos.ts",
+    "../src/client/audio/musicaReglas.ts",
     "../src/server/core/share.ts",
     "../src/client/menu/share.ts",
     "../src/shared/api.ts",

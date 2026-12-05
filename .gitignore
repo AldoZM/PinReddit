@@ -7,3 +7,5 @@ dist/
 prueba/dist/
 itch/
 __pycache__/
+Audio/musica/masters_wav/
+Audio/musica/_render_tmp/

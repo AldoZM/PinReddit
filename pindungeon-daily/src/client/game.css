@@ -103,3 +103,26 @@ body {
   image-rendering: pixelated;
   cursor: pointer;
 }
+
+/* BGM / MUTE button (always available in desktop, itch.io and Reddit) */
+#music-button {
+  display: block;
+  position: fixed;
+  right: 6px;
+  top: 6px;
+  width: 66px;
+  height: 36px;
+  z-index: 5;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  #music-button {
+    right: 4px;
+    top: 4px;
+    width: 48px;
+    height: 26px;
+    opacity: 0.9;
+  }
+}

@@ -11,6 +11,7 @@ import { savePlayChoice } from './menu/play';
 import { TABLES, TABLE_NAMES, isTable, tableOfDay, type TableId } from '../shared/tables';
 import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type ShareState } from './menu/share';
 import type { BallTexture } from './menu/ballShade';
+import { createMusicPlayer } from './audio/musica';
 
 const el = document.getElementById('menu');
 if (!(el instanceof HTMLCanvasElement)) throw new Error('menu canvas missing');
@@ -43,6 +44,7 @@ const DAILY_TABLE: TableId = postTable() ?? tableOfDay(Date.now());
 
 void loadArcadeFont();
 const store = browserStore();
+const music = createMusicPlayer('main_theme');
 let W = 400;
 let H = 320;
 let bg = bricks(W, H, 2);
@@ -147,7 +149,18 @@ const carousel = () => {
 function buttonsFor(s: Screen): Button[] {
   if (s === 'title') {
     const by = H - 70;
+    const muted = music.isMuted();
     return [
+      {
+        id: 'music',
+        label: muted ? 'MUTE' : 'BGM',
+        x: W - 62,
+        y: 22,
+        w: 56,
+        h: 22,
+        ...(muted ? SLATE : { color: C.verde, light: C.verdeLuz, dark: C.verdeOsc }),
+        tk: 1,
+      },
       { id: 'play', label: 'PLAY', x: W / 2 - 60, y: by, w: 120, h: 44, color: C.rojo, light: C.rojoLuz, dark: C.rojoOsc, tk: 2 },
       { id: 'balls', label: 'BALLS', x: W / 2 - 178, y: by + 8, w: 98, h: 32, color: C.azul, light: C.azulLuz, dark: C.azulOsc, tk: 1 },
       { id: 'record', label: 'RECORD', x: W / 2 + 80, y: by + 8, w: 98, h: 32, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
@@ -253,6 +266,7 @@ function stepTable(dir: number): void {
 function launch(e: MouseEvent, b: Button): void {
   origin = centerOf(b);
   nav = closeAll(nav);
+  music.pause();
   try {
     // must run inside the click handler: Devvit only accepts a trusted click
     requestExpandedMode(e, 'game');
@@ -273,6 +287,7 @@ function comeBack(): void {
   newLogoBall();
   origin = { x: W / 2, y: H / 2 };
   nav = reveal(nav, 'title');
+  music.resume();
 }
 const onReturn = () => {
   if (away && now - awaySince > 1) comeBack();
@@ -284,6 +299,9 @@ document.addEventListener('visibilitychange', () => {
 
 function act(b: Button, e: MouseEvent): void {
   switch (b.id) {
+    case 'music':
+      music.toggleMute();
+      break;
     case 'play':
       records = readRecords(store, DAY_KEY);
       tableIdx = Math.max(0, TABLES.indexOf(DAILY_TABLE));
@@ -377,6 +395,10 @@ cv.addEventListener('click', (e) => {
   if (b) act(b, e);
 });
 addEventListener('keydown', (e) => {
+  if (e.code === 'KeyN' && !e.repeat) {
+    music.toggleMute();
+    return;
+  }
   if (nav.phase !== 'idle' || nav.screen === 'title') return;
   if (e.key === 'Escape' || e.key === 'Backspace') {
     if (nav.screen !== 'share') go('title', null);

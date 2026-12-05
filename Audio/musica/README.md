@@ -1,0 +1,37 @@
+# Soundtrack de PinReddit / PinDungeon Daily (FL Studio 2025)
+
+Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugins nativos: `Sytrus`, `DirectWave`, `FL Keys`, `Fruity Reeverb 2`, `Fruity Limiter` y muestras de fábrica `Packs\Drums`). Cada tema tiene proyecto editable `.flp`, partitura `.mid`, máster `.wav` (48 kHz estéreo, loop sin costura extraído de la 2.ª vuelta con colas naturales de reverb) y assets web `.ogg` (Opus 64k) + `.m4a` (AAC-LC 96k) integrados en `pindungeon-daily/public/assets/music/`.
+
+## Catálogo de pistas (7 temas)
+
+| Track ID | Uso / Mesa | Género | Tonalidad | BPM | Compases | Duración loop |
+|---|---|---|---|---:|---:|---:|
+| `main_theme` | Menú de inicio (`splash.ts`) | Arcade Dungeon Groove | D menor / Dórico | 122 | 24 | 47.21 s |
+| `bgm_gemini` | **CRYPT TABLE** (`gemini`) | Gótico Barroco / Metal Arcade | E menor armónica | 134 | 32 | 57.31 s |
+| `bgm_ciberciudad` | **NEON CITY** (`ciberciudad`) | Synthwave / Outrun | A menor | 128 | 32 | 60.00 s |
+| `bgm_espacio` | **SPACE STATION** (`espacio`) | Sci-Fi Retro Cósmico | C menor / Eb mayor | 132 | 32 | 58.18 s |
+| `bgm_templo` | **JUNGLE TEMPLE** (`templo`) | Aventura Ritual / Marimba & Flauta | G Dórico / Hirajoshi | 118 | 24 | 48.81 s |
+| `bgm_nocturna` | **NIGHT CITY** (`nocturna`) | Noir Jazz-Funk (swing 16%) | F menor / Blues | 114 | 24 | 50.53 s |
+| `bgm_piano` | **GRAND PIANO** (`mapa_06_piano`) | Concierto Piano Virtuoso / Órgano Sinfónico | C menor / Eb mayor | 136 | 32 | 56.47 s |
+
+## Estructura de archivos
+
+- `flp/*.flp`: proyectos nativos editables de FL Studio 2025 (patrones nombrados, Playlist en modo Song, Mixer con Reverb/Limiter).
+- `midi/*.mid`: respaldo MIDI multi-pista sincronizado.
+- `masters_wav/*.wav`: másteres 48 kHz estéreo nivelados (~`-13` a `-14.5 LUFS`, pico seguro `≤ -1.1 dBTP`, salto de borde `0.0000`).
+- `tools/`: generadores reproducibles (`flp_studio_engine.py`, `music_helpers.py`, `compose_batch1.py`, `compose_batch2.py`, `compose_batch3.py`).
+- `pindungeon-daily/public/assets/music/`: loops web `.ogg` + `.m4a` listos para Devvit Web e itch.io.
+
+## Re-renderizar desde línea de comandos
+
+```powershell
+python C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Audio\musica\tools\compose_batch1.py
+python C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Audio\musica\tools\compose_batch2.py
+python C:\Users\aldo-\OneDrive\Documentos\CodigoAbierto\PinReddit\Audio\musica\tools\compose_batch3.py
+```
+
+## Integración en `pindungeon-daily`
+
+- `src/client/audio/musicaReglas.ts`: registro de pistas, mapeo `mesa -> track`, perfiles de *ducking* en eventos mayores (`lock`, `portal`, `skill`, `balcon`/`hotel`, `drain`, `game_over`), recorte de bucle AAC y estado de silencio persistido (`pdd_music_muted`).
+- `src/client/audio/musica.ts`: reproductor Web Audio API sin costuras (`AudioBufferSourceNode.loop`), desbloqueo automático al primer toque/tecla (Safari iOS / Reddit WebView), pausa al ocultar pestaña (`visibilitychange`) y fallback automático `.ogg` ↔ `.m4a`.
+- Botón pixel-art `BGM` / `MUTE` y atajo de teclado `N` tanto en el menú (`splash.ts`) como en el juego (`gameShell.ts` + `juegoGemini.js`).

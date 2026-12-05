@@ -37,6 +37,8 @@ import { TABLES, TABLE_NAMES, isTable, tableOfDay } from "../../shared/tables.ts
 import { browserStore, dailyKey, readDailyBest, readTableBest, recordGame } from "../menu/records.ts";
 import { pickTable, readPlayChoice, savePlayChoice } from "../menu/play.ts";
 import { SHAPES, capRadius, createDrive, createLiquid, driveStep, floaterPos, stepLiquid, surfaceNormal } from "../menu/liquid.ts";
+import { createMusicPlayer } from "../audio/musica.ts";
+import { trackForTable } from "../audio/musicaReglas.ts";
 
 // the five tables of the daily rotation (shared/tables.ts): name on the score display and the names of
 // their rails for the animations. For testing: ?mesa=<id>, the T key, or a tap on the board above
@@ -98,6 +100,8 @@ const ELEGIDA = pickTable({
 savePlayChoice(ALMACEN, { mode: "daily" }); // the choice is for this opening only
 const MESA = ELEGIDA.table;
 const MODO = ELEGIDA.mode;
+const music = createMusicPlayer(trackForTable(MESA));
+window.__music = music;
 function cambiarMesa() {
   const lista = Object.keys(MESAS);
   if (lista.length < 2) return;
@@ -115,6 +119,7 @@ function cambiarMesa() {
 const DT = 1 / 240;
 // dev: ?foto=1 downloads a clean 288 x 512 shot of the table (menu thumbnails, herramientas/miniaturas.py)
 const FOTO = new URLSearchParams(location.search).has("foto");
+if (FOTO) music.pause();
 const canvas = document.getElementById("c");
 const hud = document.getElementById("hud");
 const help = document.getElementById("help");
@@ -134,7 +139,7 @@ const table = new MesaGemini(MESAS[MESA].datos, { leer: MESAS[MESA].leer });
 const tactil = matchMedia("(pointer: coarse)").matches;
 const AYUDA = tactil
   ? { juego: "Tap left / right half: flippers \u00b7 hold right half to launch", otra: "TAP TO PLAY" }
-  : { juego: "Z / \u2190 left flipper \u00b7 M / \u2192 right \u00b7 hold Space to launch \u00b7 B: ball", otra: "PRESS SPACE" };
+  : { juego: "Z/\u2190 \u00b7 M/\u2192 flippers \u00b7 Space launch \u00b7 B ball \u00b7 N music", otra: "PRESS SPACE" };
 help.textContent = AYUDA.juego;
 
 // de arriba a abajo: el tablero ilustrado, el marcador y la mesa, como el frente de una maquina. La mesa
@@ -752,6 +757,7 @@ addEventListener("keydown", (e) => {
   }
   // B cambia de bola (para probar las de PinDungeon mientras se hace el selector)
   if (e.code === "KeyT") cambiarMesa();
+  if (e.code === "KeyN") music.toggleMute();
   if (e.code === "KeyB" && bolas.length) {
     const i = (bolas.indexOf(bolaActual) + 1) % bolas.length;
     ponerBola(bolas[i]);
@@ -810,6 +816,7 @@ const NOMBRES = {
 const GRANDES = { balcon: { titulo: "BALCONY!", dibujo: "estrella" }, hotel: { titulo: "ROOFTOP!", dibujo: "estrella" } };
 const PORTAL = { hotel: "GOING UP", metro: "UNDERGROUND" };
 function efecto(ev) {
+  music.duck(ev.kind, ev.riel);
   const nivel = (tipo, datos) => {
     marcador.animar(tipo, datos);
     tablero.reaccion(tipo === "gameover" ? "fin" : tipo);
@@ -933,6 +940,7 @@ function loop(now) {
   }
   const { nuevoRecord } = avanzarEfectos(efectos, dt, table.score);
   if (nuevoRecord) {
+    music.duck("new_record");
     marcador.animar("mediano", { titulo: "NEW RECORD!", sub: conComas(table.score) });
     tablero.reaccion("grande");
     fx3d.chispas(ball.position, 20, RECETAS.grande, 1.4);
