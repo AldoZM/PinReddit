@@ -21,6 +21,7 @@
     "../src/client/pinball/leds.ts",
     "../src/client/pinball/sfx.ts",
     "../src/client/pinball/efectos.ts",
+    "../src/client/pinball/globoCombo.ts",
     "../src/client/audio/musicaReglas.ts",
     "../src/client/audio/pianoReglas.ts",
     "../src/server/core/share.ts",
