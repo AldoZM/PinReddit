@@ -128,3 +128,68 @@ void test('hitting 8 musical events completes the Octave Arc and triggers OCTAVE
   assert.equal(eighth.triggers.length, 2); // bumper chord + octave bonus fanfare
   assert.equal(st.octaveCount, 0); // wrapped cleanly for next octave
 });
+
+const R2_TITLES = [RAIL_MELODIES.canon_in_d!.title, RAIL_MELODIES.ode_to_joy!.title];
+const R3_TITLES = [RAIL_MELODIES.turkish_march!.title, RAIL_MELODIES.ode_to_joy!.title];
+const lockRail = (nombre: string, progress: number) => ({ nombre, progress, v: 300, subidaFrac: 0.85, alLock: true });
+const exitRail = (nombre: string, progress: number) => ({ nombre, progress, v: 300, subidaFrac: 0.5 });
+
+void test('a balcony lock plays one chord and advances the octave arc once', () => {
+  const s = createPianoState();
+  const before = s.octaveCount;
+  const res = pianoForEvent(s, { kind: 'lock', riel: 'r2' });
+  assert.equal(res.triggers.length, 1);
+  assert.equal(res.octaveStep, before + 1);
+});
+
+void test('a rail into the lock is all climb: no lid peak or descent before the lock', () => {
+  const s = createPianoState();
+  const step = stepPianoRail(s, lockRail('r2', 0.95));
+  assert.equal(step.lidPeak, false);
+  assert.ok(step.triggers.length > 0 && step.triggers.every((t) => t.style === 'harp'));
+});
+
+void test('a balcony exit plays the descent of the rail that brought the ball, without a second chord', () => {
+  const s = createPianoState();
+  stepPianoRail(s, lockRail('r3', 0.5));
+  pianoForEvent(s, { kind: 'lock', riel: 'r3' });
+  const izq = stepPianoRail(s, exitRail('palcoIzq', 0.05));
+  assert.ok(R3_TITLES.includes(izq.melodyTitle ?? ''), `r3 melody, got ${izq.melodyTitle}`);
+  assert.equal(izq.triggers.length, 1);
+  assert.equal(izq.lidPeak, false);
+
+  stepPianoRail(s, null);
+  stepPianoRail(s, lockRail('r2', 0.5));
+  pianoForEvent(s, { kind: 'lock', riel: 'r2' });
+  const der = stepPianoRail(s, exitRail('palcoDer', 0.05));
+  assert.ok(R2_TITLES.includes(der.melodyTitle ?? ''), `r2 melody, got ${der.melodyTitle}`);
+});
+
+void test('a whole balcony visit (lock, exit ride, landing) advances the octave arc exactly once', () => {
+  const s = createPianoState();
+  const before = s.octaveCount;
+  stepPianoRail(s, lockRail('r2', 0.5));
+  pianoForEvent(s, { kind: 'lock', riel: 'r2' });
+  stepPianoRail(s, exitRail('palcoDer', 0.5));
+  const landing = pianoForEvent(s, { kind: 'rail_out', riel: 'palcoDer' });
+  assert.equal(s.octaveCount, before + 1);
+  assert.equal(landing.triggers.length, 1, 'the landing still plays its chord');
+});
+
+void test('the side balcony exit after R1 adds no second melody (R1 played it all on the way in)', () => {
+  const s = createPianoState();
+  stepPianoRail(s, lockRail('r1', 0.5));
+  pianoForEvent(s, { kind: 'lock', riel: 'r1' });
+  const exit = stepPianoRail(s, exitRail('palcoIzq', 0.3));
+  assert.equal(exit.melodyTitle, null);
+  assert.equal(exit.triggers.length, 0);
+});
+
+void test('a balcony exit plays a short phrase of the descent, not the whole melody squeezed', () => {
+  const s = createPianoState();
+  stepPianoRail(s, lockRail('r2', 0.5));
+  pianoForEvent(s, { kind: 'lock', riel: 'r2' });
+  let notas = 0;
+  for (let p = 0; p <= 1; p += 0.01) notas += stepPianoRail(s, exitRail('palcoIzq', p)).triggers.length;
+  assert.ok(notas >= 4 && notas <= 8, `notes on the exit: ${notas}`);
+});

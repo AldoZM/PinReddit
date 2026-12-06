@@ -24,6 +24,8 @@ export type RailProgressInput = {
   progress: number;
   v: number;
   subidaFrac: number;
+  /** the rail ends in the balcony lock: the whole ride is climb */
+  alLock?: boolean;
 };
 
 export type RailStepResult = {
@@ -161,6 +163,7 @@ const R4_DESCENT_ROTATION = ['fur_elise', 'ode_to_joy', 'turkish_march', 'canon_
 const R1_ROTATION = ['fur_elise', 'nocturne'] as const;
 const R2_DESCENT_ROTATION = ['canon_in_d', 'ode_to_joy'] as const;
 const R3_ROTATION = ['turkish_march', 'ode_to_joy'] as const;
+const PALCO_PHRASE = 6; // notes a balcony exit plays
 
 export const OCTAVE_TARGET = 8;
 
@@ -174,6 +177,8 @@ export type PianoState = {
   lastDescentIdx: number;
   passedPeak: boolean;
   railRuns: Record<string, number>;
+  /** rail that brought the ball into the balcony lock: its exit plays that rail's descent */
+  lockFrom: string | null;
 };
 
 export function createPianoState(): PianoState {
@@ -187,6 +192,7 @@ export function createPianoState(): PianoState {
     lastDescentIdx: -1,
     passedPeak: false,
     railRuns: {},
+    lockFrom: null,
   };
 }
 
@@ -266,9 +272,14 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
     state.railRuns[rail.nombre] = (state.railRuns[rail.nombre] ?? 0) + 1;
   }
 
-  const runIdx = Math.max(0, (state.railRuns[rail.nombre] ?? 1) - 1);
+  // a balcony exit (palco*) is the descent half of the rail that brought the ball into the lock
+  const desdePalco = rail.nombre.startsWith('palco');
+  const nombre = desdePalco ? (state.lockFrom ?? 'r2') : rail.nombre;
+  const runIdx = Math.max(0, (state.railRuns[nombre] ?? 1) - 1);
   const p = Math.max(0, Math.min(0.9999, rail.progress));
-  const split = Math.max(0.15, Math.min(0.85, rail.subidaFrac));
+  const split = desdePalco ? 0 : rail.alLock ? 1 : Math.max(0.15, Math.min(0.85, rail.subidaFrac));
+  // a balcony exit is short (under a second): it plays the opening phrase of the descent, not the whole melody
+  const frase = (notes: readonly number[]) => (desdePalco ? notes.slice(0, PALCO_PHRASE) : notes);
   const chord = currentChord(state);
 
   // R4: Emblematic 2-octave physical keyboard ramp + famous melody on the return wireform
@@ -323,7 +334,7 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
   }
 
   // R2: Grand Harp Center Ramp -> passes under open Grand Piano Lid -> Cross Symphony Wireform
-  if (rail.nombre === 'r2') {
+  if (nombre === 'r2') {
     if (p < split) {
       const harp = RAIL_MELODIES.moonlight!;
       const localU = p / split;
@@ -341,7 +352,11 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
       }
     } else {
       const mel = pickMelody('r2', runIdx);
-      if (!state.passedPeak) {
+      if (!state.passedPeak && desdePalco) {
+        // the lock event already played the chord and lifted the lid
+        state.passedPeak = true;
+        melodyTitle = mel.title;
+      } else if (!state.passedPeak) {
         state.passedPeak = true;
         lidPeak = true;
         melodyTitle = mel.title;
@@ -355,10 +370,11 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
         });
       }
       const localU = (p - split) / (1 - split);
-      const idx = Math.max(0, Math.min(mel.notes.length - 1, Math.floor(localU * mel.notes.length)));
+      const notas = frase(mel.notes);
+      const idx = Math.max(0, Math.min(notas.length - 1, Math.floor(localU * notas.length)));
       if (idx > state.lastDescentIdx) {
         triggers.push({
-          notes: [mel.notes[idx]!],
+          notes: [notas[idx]!],
           velocity: 0.74,
           duration: 0.6,
           spread: 0,
@@ -371,7 +387,7 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
   }
 
   // R3: Organ Loft Skybridge (3 lamps sequentially during climb) -> Right Cascade Wireform
-  if (rail.nombre === 'r3') {
+  if (nombre === 'r3') {
     if (p < split) {
       const localU = p / split;
       organLamp = Math.max(0, Math.min(2, Math.floor(localU * 3)));
@@ -390,7 +406,10 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
       }
     } else {
       const mel = pickMelody('r3', runIdx);
-      if (!state.passedPeak) {
+      if (!state.passedPeak && desdePalco) {
+        state.passedPeak = true;
+        melodyTitle = mel.title;
+      } else if (!state.passedPeak) {
         state.passedPeak = true;
         melodyTitle = mel.title;
         triggers.push({
@@ -402,10 +421,11 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
         });
       }
       const localU = (p - split) / (1 - split);
-      const idx = Math.max(0, Math.min(mel.notes.length - 1, Math.floor(localU * mel.notes.length)));
+      const notas = frase(mel.notes);
+      const idx = Math.max(0, Math.min(notas.length - 1, Math.floor(localU * notas.length)));
       if (idx > state.lastDescentIdx) {
         triggers.push({
-          notes: [mel.notes[idx]!],
+          notes: [notas[idx]!],
           velocity: 0.72,
           duration: 0.52,
           spread: 0,
@@ -417,8 +437,11 @@ export function stepPianoRail(state: PianoState, rail: RailProgressInput | null)
     return { triggers, keyIndex, organLamp, lidPeak, melodyTitle };
   }
 
+  // R1 played its whole melody on the way into the balcony: its exit adds nothing
+  if (desdePalco) return { triggers, keyIndex, organLamp, lidPeak, melodyTitle };
+
   // R1 (Treble Spiral) & VUK (Resonance Scoop): full masterpiece melody across the rail
-  const mel = pickMelody(rail.nombre, runIdx);
+  const mel = pickMelody(nombre, runIdx);
   if (!state.passedPeak && p >= 0.05) {
     state.passedPeak = true;
     melodyTitle = mel.title;
@@ -538,7 +561,25 @@ export function pianoForEvent(state: PianoState, ev: PianoEventInput): PianoEven
         spread: 0.022,
         style: 'piano',
       });
+      // a balcony exit landing keeps its chord; the arc already moved on the lock
+      if (!ev.riel?.startsWith('palco')) ({ octaveStep, octaveCompleted } = advanceOctave(state));
+      resetRailTracking(state);
+      break;
+    }
+
+    case 'lock': {
+      // balcony lock: one chord, one step of the octave arc; the exit plays the descent of ev.riel
+      const chord = advanceChord(state, true);
+      chordLabel = chord.label;
+      triggers.push({
+        notes: chord.full,
+        velocity: 0.9,
+        duration: 1.4,
+        spread: 0.024,
+        style: 'piano',
+      });
       ({ octaveStep, octaveCompleted } = advanceOctave(state));
+      state.lockFrom = ev.riel ?? null;
       resetRailTracking(state);
       break;
     }

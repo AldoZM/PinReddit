@@ -45,6 +45,7 @@ export type EventoVisual = {
   riel?: string | undefined;
   quedan?: number | undefined;
   carga?: number | undefined;
+  luces?: number | undefined;
 };
 
 export type EstadoEfectos = {
@@ -172,7 +173,9 @@ function crearPopup(
 }
 
 function subEtiqueta(ev: EventoVisual): string | null {
-  if (ev.kind === 'lock') return 'LOCK!';
+  // a lock with lamps is the piano balcony; Gemini's crypt has none
+  if (ev.kind === 'lock') return ev.luces ? 'BALCONY!' : 'LOCK!';
+  if (ev.kind === 'sinfonia') return 'SYMPHONY!';
   if (ev.kind === 'skill') return 'SKILL!';
   if (ev.kind === 'rail_out' && ev.riel === 'balcon') return 'BALCONY!';
   if (ev.kind === 'rail_out' && ev.riel === 'hotel') return 'ROOFTOP!';

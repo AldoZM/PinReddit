@@ -70,6 +70,8 @@ export const PUNTOS = {
   pianoR4: 2000, // rampa-teclado de 2 octavas
   resonance: 3000, // scoop acustico VUK
   octava: 2500, // bono al completar el arco de 8 notas
+  palco: 3000, // la bola llega al lock del palco del Gran Piano
+  sinfonia: 15000, // las 3 lamparas del palco prendidas
 };
 export const VALLA_PASADAS = 2; // pasadas que aguanta cada valla de outlane por bola
 const WALL_BIT = 0x0002; // las paletas no chocan con los muros (los embudos tocan su base)
@@ -99,7 +101,10 @@ export class MesaGemini {
     this.timerTotal = 0;
     this.cooldown = 0;
     this.flipperCooldown = 0;
-    this.siguienteRiel = "r3";
+    // lock: exit rails (alternating), prize per arrival, and optional lamps with a bonus on the last one
+    this.lockConf = { salidas: ["r3", "r4"], premio: "lock", ...mesa.lock };
+    this.lockIdx = 0;
+    this.lucesLock = 0;
     this.quieta = 0;
     this.nudgeSeed = 11;
     this.plunger = 0;
@@ -107,7 +112,7 @@ export class MesaGemini {
     this.skillListo = true; // the first launch of each ball can be a skill shot
     this.stats = {
       balcon: 0, balconIntentos: 0, cripta: 0, criptaIntentos: 0, regresos: 0,
-      bumpers: 0, slings: 0, blancos: 0, kickouts: 0, drains: 0,
+      bumpers: 0, slings: 0, blancos: 0, kickouts: 0, drains: 0, sinfonias: 0,
     };
     for (const [nombre, r] of Object.entries(mesa.rieles)) {
       this.stats[nombre] ??= 0;
@@ -203,6 +208,7 @@ export class MesaGemini {
 
   nuevaPartida() {
     this.score = 0;
+    this.lucesLock = 0;
     this.bola = 1;
     this.gameOver = false;
     this.resetBall();
@@ -322,6 +328,7 @@ export class MesaGemini {
     }
     if (out.where === "mouth" && r.def.regreso === "lock") {
       // un riel que sale del lock (3 o 4) y no tuvo fuerza: regresa al lock y vuelve a salir
+      this.stats.lockReintentos = (this.stats.lockReintentos ?? 0) + 1;
       this.detener("lock", out.x, out.y, TUNING.lockTime * 0.5);
       this.parada.z = r.path.at(0).p[2];
       return;
@@ -345,7 +352,14 @@ export class MesaGemini {
       this.events.push({ kind: "rail_out", riel: r.nombre, puntos: this.sumar("balcon"), x: out.x, y: out.y, z: endZ });
       this.entrarKickout();
     } else if (r.def.fin === "lock") {
-      this.events.push({ kind: "lock", puntos: this.sumar("lock"), x: out.x, y: out.y, z: endZ });
+      const { premio, luces, bono } = this.lockConf;
+      if (luces) this.lucesLock++;
+      this.events.push({ kind: "lock", riel: r.nombre, puntos: this.sumar(premio), luces: this.lucesLock, x: out.x, y: out.y, z: endZ });
+      if (luces && this.lucesLock >= luces) {
+        this.lucesLock = 0;
+        this.stats.sinfonias++;
+        this.events.push({ kind: "sinfonia", puntos: this.sumar(bono), x: out.x, y: out.y, z: endZ });
+      }
       this.detener("lock", out.x, out.y, TUNING.lockTime);
       this.parada.z = endZ;
     } else {
@@ -397,9 +411,9 @@ export class MesaGemini {
         if (this.modo === "portal") {
           this.subirRiel(this.portal.riel, this.rieles[this.portal.riel].def.motor ?? 300);
         } else if (this.modo === "lock") {
-          // el desviador alterna: una bola baja por el riel 3 (inlane izquierdo), la siguiente por el 4
-          const nombre = this.siguienteRiel;
-          this.siguienteRiel = nombre === "r3" ? "r4" : "r3";
+          // the lock alternates its exit rails (Gemini: r3 to the left inlane, then r4)
+          const salidas = this.lockConf.salidas;
+          const nombre = salidas[this.lockIdx++ % salidas.length];
           this.events.push({ kind: "lock_fire" });
           this.subirRiel(nombre, 120);
         } else {
@@ -537,6 +551,7 @@ export class MesaGemini {
       progress: Math.max(0, Math.min(1, s / len)),
       v: this.riel.ride.v,
       subidaFrac: this.riel.def.subidaFrac ?? 0.5,
+      alLock: Boolean(this.riel.def.alLock),
     };
   }
 }

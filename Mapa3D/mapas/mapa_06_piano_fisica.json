@@ -43,21 +43,43 @@
    [
     36.0,
     184.0,
-    43.0
+    47.0
    ],
    [
     34.0,
-    294.0,
-    33.0
+    250.0,
+    44.5
+   ],
+   [
+    36.0,
+    318.0,
+    42.0
+   ]
+  ],
+  "Palco_ToLeftInlane": [
+   [
+    36.0,
+    318.0,
+    42.0
+   ],
+   [
+    35.0,
+    362.0,
+    41.8
    ],
    [
     34.0,
-    412.0,
-    24.0
+    406.0,
+    41.4
+   ],
+   [
+    34.0,
+    446.0,
+    27.0
    ],
    [
     42.0,
-    480.0,
+    484.0,
     17.5
    ],
    [
@@ -98,51 +120,66 @@
     60.0
    ]
   ],
-  "R2_CrossSymphonyWireform": [
+  "R2_ToPalcoWire": [
    [
-    282.0,
-    104.0,
+    290.0,
+    96.0,
     60.0
    ],
    [
-    252.0,
-    162.0,
-    56.0
+    274.0,
+    82.0,
+    52.0
    ],
    [
-    196.0,
-    216.0,
+    250.0,
+    62.0,
+    45.0
+   ],
+   [
+    220.0,
+    56.0,
+    43.0
+   ],
+   [
+    180.0,
+    58.0,
+    42.5
+   ],
+   [
+    140.0,
+    62.0,
+    42.5
+   ],
+   [
+    104.0,
+    78.0,
+    47.0
+   ],
+   [
+    78.0,
+    100.0,
+    49.0
+   ],
+   [
+    60.0,
+    118.0,
     51.0
    ],
    [
-    132.0,
-    256.0,
-    46.0
+    36.0,
+    184.0,
+    47.0
    ],
    [
-    74.0,
-    294.0,
-    41.0
+    34.0,
+    250.0,
+    44.5
    ],
    [
-    48.0,
-    352.0,
-    35.0
-   ],
-   [
-    48.0,
-    434.0,
-    28.0
-   ],
-   [
-    62.0,
-    486.0,
-    22.0
-   ],
-   [
-    75.0,
-    512.0,
-    17.5
+    36.0,
+    318.0,
+    42.0
    ]
   ],
   "R3_OrganLoftArchRamp": [
@@ -184,34 +221,49 @@
     64.0
    ],
    [
-    336.0,
-    134.0,
-    60.0
+    324.0,
+    100.0,
+    58.0
    ],
    [
-    344.0,
-    226.0,
-    50.0
+    350.0,
+    132.0,
+    55.0
    ],
    [
-    344.0,
-    344.0,
-    38.0
+    346.0,
+    152.0,
+    54.0
    ],
    [
-    342.0,
-    452.0,
+    355.0,
+    224.0,
+    46.0
+   ],
+   [
+    356.0,
+    326.0,
+    36.0
+   ],
+   [
+    354.0,
+    424.0,
     26.0
    ],
    [
-    320.0,
-    496.0,
-    20.0
+    344.0,
+    478.0,
+    19.0
+   ],
+   [
+    322.0,
+    510.0,
+    14.0
    ],
    [
     307.0,
-    514.0,
-    17.5
+    536.0,
+    11.0
    ]
   ],
   "R4_KeyboardFlankRamp": [
@@ -290,24 +342,39 @@
     48.0
    ],
    [
-    336.0,
-    222.0,
-    32.0
+    346.0,
+    152.0,
+    54.0
    ],
    [
-    338.0,
+    355.0,
+    224.0,
+    46.0
+   ],
+   [
     356.0,
-    24.0
+    326.0,
+    36.0
    ],
    [
-    334.0,
-    458.0,
-    18.5
+    354.0,
+    424.0,
+    26.0
+   ],
+   [
+    344.0,
+    478.0,
+    19.0
+   ],
+   [
+    322.0,
+    510.0,
+    14.0
    ],
    [
     307.0,
-    502.0,
-    15.0
+    536.0,
+    11.0
    ]
   ]
  },
@@ -1108,8 +1175,8 @@
   {
    "tipo": "cono",
    "nombre": "Bumper_Treble_Skirt",
-   "x": 156.0,
-   "y": 122.0,
+   "x": 128.0,
+   "y": 121.0,
    "z0": 0.5,
    "z1": 11.5,
    "r0": 16.0,
@@ -1118,8 +1185,8 @@
   {
    "tipo": "cono",
    "nombre": "Bumper_Alto_Skirt",
-   "x": 226.0,
-   "y": 116.0,
+   "x": 198.0,
+   "y": 114.0,
    "z0": 0.5,
    "z1": 11.5,
    "r0": 16.0,
@@ -1128,7 +1195,7 @@
   {
    "tipo": "cono",
    "nombre": "Bumper_Bass_Skirt",
-   "x": 190.0,
+   "x": 166.0,
    "y": 182.0,
    "z0": 0.5,
    "z1": 11.5,
@@ -1415,19 +1482,19 @@
    "puntos": [
     [
      339.3,
-     264.73
+     240.73
     ],
     [
      346.27,
-     265.34
+     241.34
     ],
     [
      344.7,
-     283.27
+     259.27
     ],
     [
      337.73,
-     282.66
+     258.66
     ]
    ],
    "z0": 0.5,
@@ -1473,12 +1540,35 @@
     "r": 14.0
    },
    "curva_entrada": "R2_GrandHarpCenterRamp",
-   "curva_salida": "R2_CrossSymphonyWireform",
+   "curva_salida": "R2_ToPalcoWire",
    "mallas_animables": [
     "GrandPiano_Lid_Panel",
     "GrandPiano_Lid_GoldTrim"
    ],
-   "descripcion": "Rampa del Arpa bajo la tapa del Gran Piano: pulsa tapa con acorde y libera bola por el wireform diagonal."
+   "descripcion": "Rampa del Arpa bajo la tapa del Gran Piano: pulsa la tapa y sigue por el alambre bajo el puente del organo hasta el palco lateral."
+  },
+  {
+   "id": "palco_lateral",
+   "tipo": "palco_lock",
+   "entrada": {
+    "x": 36.0,
+    "y": 318.0,
+    "z": 42.0,
+    "r": 14.0
+   },
+   "curvas_entrada": [
+    "R1_LeftStaffWireform",
+    "R2_ToPalcoWire"
+   ],
+   "curvas_salida": [
+    "Palco_ToLeftInlane"
+   ],
+   "mallas_animables": [
+    "Palco_Lamp_1_Dome",
+    "Palco_Lamp_2_Dome",
+    "Palco_Lamp_3_Dome"
+   ],
+   "descripcion": "Palco de teatro en el muro izquierdo (segundo piso): R1 y R2 terminan en su lock; cada llegada prende una de 3 lamparas, la tercera da SYMPHONY; la bola baja al carril izquierdo."
   },
   {
    "id": "organ_loft_skybridge",
@@ -1490,7 +1580,7 @@
     "OrganLoft_Lamp_215_Dome",
     "OrganLoft_Lamp_254_Dome"
    ],
-   "descripcion": "Puente aereo frente al organo de 21 tubos: enciende luces del coro y baja por la cascada derecha."
+   "descripcion": "Puente aereo frente al organo de 21 tubos: enciende luces del coro y baja por la derecha compartiendo el alambre de R4."
   },
   {
    "id": "keyboard_ramp_glissando",

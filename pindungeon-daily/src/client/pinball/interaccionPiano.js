@@ -7,6 +7,7 @@
 //  4) OrganLoft_Lamp_176/215/254_Dome light sequentially across the Organ Loft skybridge (R3)
 //  5) OctaveArc_Note_1..8_Glow track the 8-note Octave Bonus meter with a celebratory wave
 //  6) TrebleDome_BaseRing & ResonanceScoop_GlowRing pulse on R1 / VUK activity
+//  7) Palco_Lamp_1..3_Dome: the balcony lamps, one lit per visit, flashing on the SYMPHONY bonus
 import * as THREE from "three";
 import { pitchClass } from "../audio/pianoReglas.ts";
 
@@ -51,6 +52,7 @@ export function montarPiano(mallas) {
   const lidParts = [];
   const organLamps = new Array(3).fill(null);
   const octaveNotes = new Array(8).fill(null);
+  const palcoLamps = new Array(3).fill(null);
   let trebleRing = null;
   let scoopRing = null;
 
@@ -106,6 +108,12 @@ export function montarPiano(mallas) {
       continue;
     }
 
+    m = n.match(/^Palco_Lamp_([1-3])_Dome$/);
+    if (m) {
+      palcoLamps[Number(m[1]) - 1] = prepararMalla(o);
+      continue;
+    }
+
     if (n === "TrebleDome_BaseRing") {
       trebleRing = prepararMalla(o);
       continue;
@@ -120,6 +128,8 @@ export function montarPiano(mallas) {
   let lidPulse = 0;
   let octaveLit = 0;
   let octaveCelebrate = 0;
+  let palcoLit = 0;
+  let palcoCelebrate = 0;
   const tmpColor = new THREE.Color();
 
   function aplicarGlow(item, nivel, colorHex, maxI = 0.95) {
@@ -189,6 +199,15 @@ export function montarPiano(mallas) {
       }
     },
 
+    // lamps lit on the balcony (0..3); celebrate flashes all of them (SYMPHONY), then they go dark
+    setLamparasPalco(count, celebrate = false) {
+      palcoLit = count;
+      if (celebrate) {
+        palcoCelebrate = 1.6;
+        lidPulse = 1.0;
+      }
+    },
+
     actualizar(dt, nowMs) {
       // 1) Physical R4 ramp white keys: depress -2.4 px (0.012 local GLB units at scale 200) and spring up
       for (const item of rampKeys) {
@@ -248,6 +267,22 @@ export function montarPiano(mallas) {
           // Dim unlit octave notes gently so lit notes stand out crisply
           item.mat.emissive.copy(item.baseEmissive);
           item.mat.emissiveIntensity = item.baseI * 0.18;
+        }
+      }
+
+      // 7) Balcony lamps: dark until lit, steady gold once lit, rainbow flash on the SYMPHONY bonus
+      palcoCelebrate = Math.max(0, palcoCelebrate - dt);
+      for (let i = 0; i < palcoLamps.length; i++) {
+        const item = palcoLamps[i];
+        if (!item) continue;
+        if (palcoCelebrate > 0) {
+          const flash = 0.5 + 0.5 * Math.sin(t * 18 - i * 1.4);
+          aplicarGlow(item, 0.4 + flash * 0.6, COLOR_NOTA[(i * 4 + Math.floor(t * 8)) % COLOR_NOTA.length], 1.0);
+        } else if (i < palcoLit) {
+          aplicarGlow(item, 0.85 + 0.15 * Math.sin(t * 4 + i), "#fee761", 1.0);
+        } else {
+          item.mat.emissive.copy(item.baseEmissive);
+          item.mat.emissiveIntensity = item.baseI * 0.12;
         }
       }
     },

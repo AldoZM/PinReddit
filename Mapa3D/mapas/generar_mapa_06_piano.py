@@ -67,8 +67,9 @@ def build_materials():
         "velvet_crimson": make_mat("P_VelvetCrimson", E32["crimson"], metallic=0.04, roughness=0.50, emission_hex=E32["crimson"], emission_strength=0.34),
         "velvet_red": make_mat("P_VelvetRed", E32["red"], metallic=0.06, roughness=0.44, emission_hex=E32["red"], emission_strength=0.28),
         "royal_purple": make_mat("P_RoyalPurple", E32["purple"], metallic=0.12, roughness=0.34, emission_hex=E32["purple"], emission_strength=0.18),
+        "ramp_magenta": make_mat("P_RampMagenta", E32["magenta"], metallic=0.10, roughness=0.34, emission_hex=E32["magenta"], emission_strength=0.22),
 
-        "ivory_key": make_mat("P_IvoryKey", E32["white"], metallic=0.04, roughness=0.20, emission_hex=E32["cream"], emission_strength=0.14),
+        "ivory_key": make_mat("P_IvoryKey", E32["white"], metallic=0.04, roughness=0.20, emission_hex=E32["cream"], emission_strength=0.22),
         "ivory_cream": make_mat("P_IvoryCream", E32["cream"], metallic=0.04, roughness=0.28),
 
         "brass_gold": make_mat("P_BrassGold", E32["amber"], metallic=0.58, roughness=0.20, emission_hex=E32["amber"], emission_strength=0.20),
@@ -281,23 +282,42 @@ def build_playfield_piano_art_dense(b, mats, col_art):
         oy = 598.0 + math.sin(ang) * 70.0
         add_circle_insert(b, f"OctaveArc_Note_{i+1}", ox, oy, 7.2, omat, mats["ebony_gloss"], col_art)
 
-    # Abanico crescendo de multiplicadores (2X..5X) + 2 columnas laterales de bonus!
+    # Abanico crescendo de multiplicadores (2X..5X)
     for idx, (my, mw, mmat) in enumerate([(622.0, 14.0, mats["glow_gold"]), (600.0, 17.5, mats["glow_orange"]), (578.0, 21.0, mats["glow_red"]), (556.0, 24.5, mats["glow_pink"])]):
         add_diamond_insert(f"Crescendo_Mult_{idx+2}X", CX_PLAY, my, mw * 0.65, 8.2, 0.0, mmat, mats["ebony_gloss"], col_art, z_top=1.9)
-    for side_s, sx in [("L", 142.0), ("R", 240.0)]:
-        add_shot_insert_trail(b, f"SideBonus_{side_s}", [(sx, 614.0), (sx, 594.0), (sx, 574.0)], 4.8, [mats["glow_cyan"], mats["glow_gold"], mats["glow_pink"]], mats["ebony_gloss"], col_art, style="circle")
 
     # Constelaciones de pistas de tiro hacia LAS 4 RAMPAS y ambos bancos (llenan el centro superior con ritmo!)
-    add_shot_insert_trail(b, "Trail_R1", [(96.0, 358.0), (92.0, 336.0), (88.0, 318.0)], 7.2, [mats["glow_cyan"], mats["glow_blue"], mats["glow_cyan"]], mats["ebony_gloss"], col_art, style="arrow")
-    add_shot_insert_trail(b, "Trail_R2", [(168.0, 342.0), (165.0, 320.0), (162.0, 302.0)], 7.4, [mats["glow_gold"], mats["glow_yellow"], mats["glow_red"]], mats["ebony_gloss"], col_art, style="arrow")
-    add_shot_insert_trail(b, "Trail_R3", [(226.0, 342.0), (230.0, 320.0), (234.0, 304.0)], 7.4, [mats["glow_gold"], mats["glow_orange"], mats["glow_yellow"]], mats["ebony_gloss"], col_art, style="arrow")
-    add_shot_insert_trail(b, "Trail_R4", [(278.0, 412.0), (284.0, 390.0), (290.0, 370.0)], 7.2, [mats["glow_pink"], mats["glow_yellow"], mats["glow_pink"]], mats["ebony_gloss"], col_art, style="arrow")
+    add_shot_insert_trail(b, "Trail_R1", [(96.0, 358.0), (92.0, 336.0), (88.0, 318.0)], 7.2, [mats["glow_cyan"]] * 3, mats["ebony_gloss"], col_art, style="arrow")
+    add_shot_insert_trail(b, "Trail_R2", [(168.0, 342.0), (165.0, 320.0), (162.0, 302.0)], 7.4, [mats["glow_red"]] * 3, mats["ebony_gloss"], col_art, style="arrow")
+    add_shot_insert_trail(b, "Trail_R3", [(226.0, 342.0), (230.0, 320.0), (234.0, 304.0)], 7.4, [mats["glow_pink"]] * 3, mats["ebony_gloss"], col_art, style="arrow")
+    add_shot_insert_trail(b, "Trail_R4", [(278.0, 412.0), (284.0, 390.0), (290.0, 370.0)], 7.2, [mats["glow_gold"]] * 3, mats["ebony_gloss"], col_art, style="arrow")
     # Inserts apuntando a los bancos laterales
     add_tall_triangle_insert("ShotArrow_LeftBank", 86.0, 412.0, 22.0, 8.0, math.radians(-165), mats["glow_cyan"], mats["ebony_gloss"], col_art)
-    add_tall_triangle_insert("ShotArrow_RightBank", 296.0, 456.0, 22.0, 8.0, math.radians(-20), mats["glow_green"], mats["ebony_gloss"], col_art)
+    add_tall_triangle_insert("ShotArrow_RightBank", 2 * CX_PLAY - 86.0, 456.0, 22.0, 8.0, math.radians(-15), mats["glow_pink"], mats["ebony_gloss"], col_art)
 
     add_ring_flat("Encore_OuterRing", CX_PLAY, 686.0, 12.0, 16.5, 0.35, 1.4, mats["brass_gold"], col_art, segs=24)
     b.add_cylinder("Encore_CoreGlow", CX_PLAY, 686.0, 0.4, 1.65, 12.0, mats["glow_red"], col_art, segments=22, physics=False)
+
+
+def build_palco_lateral(b, mats, col_mechs):
+    # === PALCO (second floor): a theater side box on the left wall, half way down the table ===
+    # R1's wire and R2's wire end in its lock (36, 318, z 42); open top so the game camera sees the ball and lamps
+    deck = [(20.0, 286.0), (48.0, 286.0), (54.0, 292.0), (54.0, 398.0), (48.0, 404.0), (20.0, 404.0)]
+    b.add_extruded_polygon("Palco_Deck", deck, 37.0, 40.0, mats["velvet_crimson"], col_mechs, bevel=0.6, physics=False)
+    b.add_tube_along_points("Palco_DeckTrim", [Vector((x, y, 40.4)) for (x, y) in deck] + [Vector((deck[0][0], deck[0][1], 40.4))], 1.1, mats["glow_gold"], col_mechs, sides=6)
+    # parapet facing the playfield with the 3 lamps the game lights one per visit (SYMPHONY on the third)
+    b.add_box("Palco_Parapet", 51.0, 55.0, 292.0, 398.0, 40.0, 46.0, mats["mahogany"], col_mechs, bevel=0.5, physics=False)
+    b.add_tube_along_points("Palco_ParapetRail", [Vector((53.0, 290.0, 46.6)), Vector((53.0, 400.0, 46.6))], 1.4, mats["brass_gold"], col_mechs, sides=8)
+    for li, ly in enumerate((316.0, 344.0, 372.0)):
+        add_flasher_dome(b, f"Palco_Lamp_{li + 1}", 53.0, ly, 46.6, 6.0, mats["brass_gold"], mats["glow_gold"], col_mechs)
+    # gold posts and a crimson curtain with a gold valance on the back edge (no roof)
+    for pi, (px, py) in enumerate(((52.0, 289.0), (52.0, 401.0))):
+        b.add_cylinder(f"Palco_Post_{pi}", px, py, 40.0, 76.0, 1.8, mats["brass_bright"], col_mechs, segments=10, physics=False)
+        b.add_sphere(f"Palco_PostCap_{pi}", px, py, 77.5, 2.6, mats["glow_gold"], col_mechs, segments=12, rings=8, physics=False)
+    b.add_box("Palco_Curtain", 20.0, 52.0, 281.0, 286.0, 40.0, 74.0, mats["velvet_crimson"], col_mechs, bevel=0.8, physics=False)
+    b.add_tube_along_points("Palco_CurtainValance", [Vector((20.0, 284.0, 75.0)), Vector((52.0, 284.0, 75.0))], 2.0, mats["glow_gold"], col_mechs, sides=8)
+    add_music_note_3d(b, "Palco_CrestNote", 36.0, 284.0, 82.0, 1.5, 0.0, mats["glow_yellow"], col_mechs, double_beam=True)
+    add_ring_flat("Palco_LockRing", 36.0, 318.0, 8.0, 11.0, 40.0, 41.2, mats["glow_red"], col_mechs, segs=22)
 
 
 def build_grand_piano_and_conservatory_balconies(b, mats, col_mechs):
@@ -317,26 +337,32 @@ def build_grand_piano_and_conservatory_balconies(b, mats, col_mechs):
         b.add_tube_along_points(f"GrandPiano_String_{si+1}", [Vector((274.0 + si * 7.8, 108.0, 53.5)), Vector((272.0 + si * 7.0, 52.0 + si * 3.4, 53.5))], 0.68, mats["chrome"], col_mechs, sides=5)
     b.add_box("GrandPiano_Keybed", 262.0, 350.0, 114.0, 130.0, 38.0, 46.5, mats["mahogany"], col_mechs, bevel=0.6, physics=False)
     build_piano_keyboard_strip(b, "GrandPiano_Keys", 266.0, 116.0, 11, 7.2, 13.5, 46.0, 48.8, 51.4, mats["ivory_key"], mats["ebony_gloss"], col_mechs)
-    b.add_box("GrandPiano_MusicDesk", 286.0, 326.0, 108.0, 113.0, 50.0, 62.0, mats["ivory_cream"], col_mechs, bevel=0.3, physics=False)
+    # low music desk: a tall one hid the harp from the game camera and clipped R2's wire
+    b.add_box("GrandPiano_MusicDesk", 286.0, 326.0, 109.0, 113.0, 50.0, 52.0, mats["ivory_cream"], col_mechs, bevel=0.3, physics=False)
 
-    # Tapa abierta elevada sobre Z=74..102 (cero clipping con R2 en Z=60!)
+    # Open lid over the curved rear only (y <= 70) so the harp, strings and keys read from the game camera;
+    # hinged at y = 70 and tilted up toward the back, light mahogany with a thick gold edge
+    lid_pts = [(264.0, 70.0), (266.0, 58.0), (278.0, 42.0), (298.0, 36.0), (318.0, 38.0), (334.0, 48.0), (342.0, 64.0), (340.0, 70.0)]
+
+    def lid_z(ly):
+        return 74.0 + (70.0 - ly) * 0.55
+
     bm_lid = bmesh.new()
     lb, lt = [], []
-    for (lx, ly) in body_pts:
-        tz = 74.0 + max(0.0, (lx - 262.0)) * 0.34 + max(0.0, (118.0 - ly)) * 0.10
-        lb.append(bm_lid.verts.new(p2b(lx, ly, tz)))
-        lt.append(bm_lid.verts.new(p2b(lx, ly, tz + 2.5)))
+    for (lx, ly) in lid_pts:
+        lb.append(bm_lid.verts.new(p2b(lx, ly, lid_z(ly))))
+        lt.append(bm_lid.verts.new(p2b(lx, ly, lid_z(ly) + 2.5)))
     bm_lid.faces.new(lb[::-1])
     bm_lid.faces.new(lt)
-    for i in range(len(body_pts)):
-        j = (i + 1) % len(body_pts)
+    for i in range(len(lid_pts)):
+        j = (i + 1) % len(lid_pts)
         bm_lid.faces.new((lb[i], lb[j], lt[j], lt[i]))
-    create_mesh_obj("GrandPiano_Lid_Panel", bm_lid, mats["cabinet_plum"], col_mechs, smooth=False)
-    lid_rim = [Vector((lx, ly, 75.2 + max(0.0, (lx - 262.0)) * 0.34 + max(0.0, (118.0 - ly)) * 0.10)) for (lx, ly) in body_pts]
+    create_mesh_obj("GrandPiano_Lid_Panel", bm_lid, mats["mahogany"], col_mechs, smooth=False)
+    lid_rim = [Vector((lx, ly, lid_z(ly) + 2.8)) for (lx, ly) in lid_pts]
     lid_rim.append(lid_rim[0])
-    b.add_tube_along_points("GrandPiano_Lid_GoldTrim", lid_rim, 2.0, mats["glow_gold"], col_mechs, sides=6)
-    b.add_tube_along_points("GrandPiano_Lid_PropStick", [Vector((336.0, 102.0, 49.0)), Vector((336.0, 102.0, 100.0))], 1.5, mats["brass_bright"], col_mechs, sides=8)
-    add_music_note_3d(b, "GrandPiano_FloatingNote", 298.0, 80.0, 96.0, 1.55, math.radians(-10), mats["glow_yellow"], col_mechs, double_beam=True)
+    b.add_tube_along_points("GrandPiano_Lid_GoldTrim", lid_rim, 2.4, mats["glow_gold"], col_mechs, sides=6)
+    b.add_tube_along_points("GrandPiano_Lid_PropStick", [Vector((334.0, 66.0, 49.0)), Vector((334.0, 66.0, lid_z(66.0)))], 1.5, mats["brass_bright"], col_mechs, sides=8)
+    add_music_note_3d(b, "GrandPiano_FloatingNote", 300.0, 52.0, lid_z(52.0) + 8.0, 1.55, math.radians(-10), mats["glow_yellow"], col_mechs, double_beam=True)
 
     # === 2) BALCON MEZZANINE DEL CONSERVATORIO SUP-IZQ (Z=44..72) + DOMO GRAMOFONO + MINI PIANO ===
     balc_pts = [(36.0, 92.0), (64.0, 72.0), (104.0, 82.0), (112.0, 128.0), (88.0, 152.0), (42.0, 140.0)]
@@ -372,12 +398,13 @@ def build_grand_piano_and_conservatory_balconies(b, mats, col_mechs):
 
 def build_mechs_bumpers_plastics_and_targets(b, mats, col_walls, col_mechs):
     build_grand_piano_and_conservatory_balconies(b, mats, col_mechs)
+    build_palco_lateral(b, mats, col_mechs)
 
-    # 3 Pop Bumpers de Martillo + escudo superior luminoso de arena
+    # 3 Pop Bumpers de Martillo, left of the R2 ramp so no ramp covers them from the game camera (>= 68 px apart)
     for bname, bx, by, gmat, cmat in [
-        ("Bumper_Treble", 156.0, 122.0, mats["glow_gold"], mats["bumper_cap_gold"]),
-        ("Bumper_Alto", 226.0, 116.0, mats["glow_pink"], mats["bumper_cap_red"]),
-        ("Bumper_Bass", 190.0, 182.0, mats["glow_cyan"], mats["bumper_cap_gold"]),
+        ("Bumper_Treble", 128.0, 121.0, mats["glow_gold"], mats["bumper_cap_gold"]),
+        ("Bumper_Alto", 198.0, 114.0, mats["glow_pink"], mats["bumper_cap_red"]),
+        ("Bumper_Bass", 166.0, 182.0, mats["glow_cyan"], mats["bumper_cap_gold"]),
     ]:
         b.build_pop_bumper(bname, bx, by, mats["bumper_skirt"], gmat, cmat, mats["chrome"], col_mechs, radius=16.0)
         add_ring_flat(f"{bname}_PianoHalo", bx, by, 10.0, 14.0, 24.4, 25.8, mats["ebony_gloss"], col_mechs, segs=18)
@@ -424,7 +451,7 @@ def build_mechs_bumpers_plastics_and_targets(b, mats, col_walls, col_mechs):
     right_sh = [(359.0, 226.0), (359.0, 318.0), (344.0, 306.0), (346.0, 242.0)]
     b.add_extruded_polygon("RightUpper_Shoulder", right_sh, 0.0, 21.0, mats["mahogany"], col_walls, bevel=0.5, physics=True)
     add_plastic_shield(b, "RightUpper_Shield", right_sh, 21.2, mats["velvet_crimson"], mats["brass_gold"], mats["chrome"], col_mechs, post_indices=[2, 3], dome_xy=(352.0, 272.0), dome_mat=mats["glow_yellow"])
-    b.build_target_box("Chest_Center_1", 342.0, 274.0, 7.0, 18.0, math.radians(5.0), mats["ivory_key"], mats["glow_gold"], col_mechs, h=19.5)
+    b.build_target_box("Chest_Center_1", 342.0, 250.0, 7.0, 18.0, math.radians(5.0), mats["ivory_key"], mats["glow_gold"], col_mechs, h=19.5)
 
     # 2 Spinners mecanicos (Corredor Izq-Centro + Corredor Centro-Der!) + Scoop de Resonancia
     b.add_mechanical_spinner("Spinner_Metronome", 124.0, 246.0, 22.0, 22.0, math.radians(6.0), mats["brass_gold"], mats["ivory_key"], col_mechs)
@@ -442,44 +469,55 @@ def build_4_ramps_and_5_wireforms(b, mats, col_ramps, col_rails):
         b, "R1_TrebleSpiralRamp", r1_ramp, mats["stage_cobalt"], mats["mahogany"], mats["brass_gold"], mats["glow_cyan"],
         col_ramps, half_width=11.8, wall_h=10.5, pillar_indices=[14, 22], pillar_mat=mats["brass_gold"],
     )
-    r1_wire = [(60.0, 118.0, 51.0), (36.0, 184.0, 43.0), (34.0, 294.0, 33.0), (34.0, 412.0, 24.0), (42.0, 480.0, 17.5), (66.0, 512.0, 13.5), (75.0, 536.0, 11.0)]
-    build_pro_wireform(b, "R1_LeftStaffWireform", r1_wire, mats["chrome"], mats["brass_gold"], mats["steel"], col_rails, stanchion_indices=[12, 26])
+    # R1's wire runs down the left wall into the side balcony lock, then on to the left inlane (drawn once)
+    palco_lock = (36.0, 318.0, 42.0)
+    # after the lock it stays above the balcony floor (top z 40) to its front edge (y 404), then drops
+    r1_wire = [(60.0, 118.0, 51.0), (36.0, 184.0, 47.0), (34.0, 250.0, 44.5), palco_lock,
+               (35.0, 362.0, 41.8), (34.0, 406.0, 41.4), (34.0, 446.0, 27.0), (42.0, 484.0, 17.5), (66.0, 512.0, 13.5), (75.0, 536.0, 11.0)]
+    b.record_curve("R1_LeftStaffWireform", r1_wire[:4])
+    b.record_curve("Palco_ToLeftInlane", r1_wire[3:])
+    build_pro_wireform(b, "R1_LeftStaffWireform", r1_wire, mats["chrome"], mats["brass_gold"], mats["steel"], col_rails, stanchion_indices=[12, 40], record=False)
 
     # === 2) R2: RAMPA ARPA CARMESI (Centro-Izq) -> BAJO TAPA GRAN PIANO (290,96) -> WIREFORM DIAGONAL CRUZADO (W2) ===
     r2_ramp = [(160.0, 286.0, 2.0), (186.0, 218.0, 26.0), (226.0, 160.0, 46.0), (266.0, 118.0, 58.0), (290.0, 96.0, 60.0)]
     build_pro_ramp(
-        b, "R2_GrandHarpCenterRamp", r2_ramp, mats["velvet_crimson"], mats["ebony_gloss"], mats["brass_bright"], mats["glow_gold"],
+        b, "R2_GrandHarpCenterRamp", r2_ramp, mats["velvet_crimson"], mats["ebony_gloss"], mats["brass_bright"], mats["glow_red"],
         col_ramps, half_width=11.8, wall_h=10.5, pillar_indices=[16, 26], pillar_mat=mats["brass_gold"],
         style="strings", string_mat=mats["brass_bright"],
     )
-    r2_wire = [(282.0, 104.0, 60.0), (252.0, 162.0, 56.0), (196.0, 216.0, 51.0), (132.0, 256.0, 46.0), (74.0, 294.0, 41.0), (48.0, 352.0, 35.0), (48.0, 434.0, 28.0), (62.0, 486.0, 22.0), (75.0, 512.0, 17.5)]
-    build_pro_wireform(b, "R2_CrossSymphonyWireform", r2_wire, mats["brass_gold"], mats["brass_bright"], mats["bronze"], col_rails, stanchion_indices=[22, 46])
+    # R2 crosses under the piano lid, then its wire drops under the organ bridge and behind R3 and the bumpers
+    # (rails pay for every px toward the back, so it loses height first) into the treble dome, where it shares
+    # R1's wire down to the side balcony lock
+    r4_wire = [(346.0, 152.0, 54.0), (355.0, 224.0, 46.0), (356.0, 326.0, 36.0), (354.0, 424.0, 26.0), (344.0, 478.0, 19.0), (322.0, 510.0, 14.0), (307.0, 536.0, 11.0)]
+    r2_own = [(290.0, 96.0, 60.0), (274.0, 82.0, 52.0), (250.0, 62.0, 45.0), (220.0, 56.0, 43.0), (180.0, 58.0, 42.5),
+              (140.0, 62.0, 42.5), (104.0, 78.0, 47.0), (78.0, 100.0, 49.0), r1_wire[0]]
+    b.record_curve("R2_ToPalcoWire", r2_own + r1_wire[1:4])
+    build_pro_wireform(b, "R2_ToPalcoWire", r2_own, mats["brass_gold"], mats["brass_bright"], mats["bronze"], col_rails, samples=6, stanchion_indices=[14, 30], record=False)
 
     # === 3) R3: RAMPA ARCO DEL CORO (Centro-Der) -> PUENTE HORIZONTAL DEL ORGANO (212,66, Z=66) -> WIREFORM INTERNO DER (W3) ===
     r3_ramp = [(234.0, 288.0, 2.0), (254.0, 220.0, 27.0), (268.0, 148.0, 48.0), (256.0, 82.0, 62.0), (212.0, 66.0, 66.0)]
     build_pro_ramp(
-        b, "R3_OrganLoftArchRamp", r3_ramp, mats["royal_purple"], mats["mahogany"], mats["brass_bright"], mats["glow_yellow"],
+        b, "R3_OrganLoftArchRamp", r3_ramp, mats["ramp_magenta"], mats["mahogany"], mats["brass_bright"], mats["glow_pink"],
         col_ramps, half_width=11.5, wall_h=10.5, pillar_indices=[14, 24], pillar_mat=mats["brass_gold"],
         style="slats", slat_mat=mats["brass_gold"],
     )
-    # W3 cruza por arriba hacia el manifold derecho (336, 152) y baja apilado sobre el flanco derecho al Inlane Der!
-    r3_wire = [(222.0, 66.0, 66.0), (288.0, 72.0, 64.0), (336.0, 134.0, 60.0), (344.0, 226.0, 50.0), (344.0, 344.0, 38.0), (342.0, 452.0, 26.0), (320.0, 496.0, 20.0), (307.0, 514.0, 17.5)]
-    build_pro_wireform(b, "R3_OrganLoftToRightWire", r3_wire, mats["brass_bright"], mats["brass_gold"], mats["bronze"], col_rails, stanchion_indices=[18, 36])
+    # R3 leaves the organ bridge behind the piano keys (y < 108) to the right manifold, then shares R4's wire
+    r3_own = [(222.0, 66.0, 66.0), (288.0, 72.0, 64.0), (324.0, 100.0, 58.0), (350.0, 132.0, 55.0), (346.0, 152.0, 54.0)]
+    b.record_curve("R3_OrganLoftToRightWire", r3_own + r4_wire[1:])
+    build_pro_wireform(b, "R3_OrganLoftToRightWire", r3_own, mats["brass_bright"], mats["brass_gold"], mats["bronze"], col_rails, samples=6, stanchion_indices=[10], record=False)
 
     # === 4) R4: GRAN RAMPA-TECLADO DE PIANO 3D (Flanco Der, 2 Octavas!) -> WIREFORM EXTERIOR DER (W4) + W5 ===
     r4_ramp = [(294.0, 348.0, 2.0), (308.0, 276.0, 26.0), (324.0, 206.0, 44.0), (338.0, 146.0, 54.0)]
     build_pro_ramp(
-        b, "R4_KeyboardFlankRamp", r4_ramp, mats["ebony_gloss"], mats["mahogany"], mats["brass_gold"], mats["glow_pink"],
+        b, "R4_KeyboardFlankRamp", r4_ramp, mats["ebony_gloss"], mats["brass_gold"], mats["brass_gold"], mats["glow_gold"],
         col_ramps, half_width=12.5, wall_h=10.5, pillar_indices=[14, 22], pillar_mat=mats["brass_gold"],
         style="keyboard", key_white_mat=mats["ivory_key"], key_black_mat=mats["ebony_gloss"],
     )
-    r4_wire = [(346.0, 152.0, 54.0), (355.0, 224.0, 46.0), (356.0, 326.0, 36.0), (354.0, 424.0, 26.0), (344.0, 478.0, 19.0), (322.0, 510.0, 14.0), (307.0, 536.0, 11.0)]
     build_pro_wireform(b, "R4_RightKeyboardWireform", r4_wire, mats["chrome"], mats["brass_gold"], mats["steel"], col_rails, stanchion_indices=[14, 30])
 
-    # 5o wireform decorativo / retorno VUK formando triple cascada derecha!
-    vuk_pts = [(124.0, 214.0, 2.0), (124.0, 160.0, -10.0), (294.0, 116.0, 48.0), (336.0, 222.0, 32.0), (338.0, 356.0, 24.0), (334.0, 458.0, 18.5), (307.0, 502.0, 15.0)]
+    # VUK return: scoop -> under the piano -> manifold, then R4's wire (no extra visual wire)
+    vuk_pts = [(124.0, 214.0, 2.0), (124.0, 160.0, -10.0), (294.0, 116.0, 48.0)] + r4_wire
     b.record_curve("R5_ResonanceVUK_ToRightInlane", vuk_pts)
-    build_pro_wireform(b, "R5_RightSubStackVisual", vuk_pts[3:], mats["bronze"], mats["brass_gold"], mats["dark_iron"], col_rails, samples=7, hoop_step=8, record=False)
 
     # Bolas de muestra en las rampas
     b.add_sphere("Pinball_HarpShowcase", 246.0, 138.0, 55.0, 9.5, mats["chrome"], col_ramps, segments=16, rings=10, physics=False)
@@ -526,8 +564,9 @@ def main():
     with open(bundle["json"], "r", encoding="utf-8") as f:
         datos = json.load(f)
     datos["zonas_interactivas"] = [
-        {"id": "grand_piano_symphony_lock", "tipo": "piano_lid_lock", "entrada": {"x": 290.0, "y": 96.0, "z": 60.0, "r": 14.0}, "curva_entrada": "R2_GrandHarpCenterRamp", "curva_salida": "R2_CrossSymphonyWireform", "mallas_animables": ["GrandPiano_Lid_Panel", "GrandPiano_Lid_GoldTrim"], "descripcion": "Rampa del Arpa bajo la tapa del Gran Piano: pulsa tapa con acorde y libera bola por el wireform diagonal."},
-        {"id": "organ_loft_skybridge", "tipo": "skybridge_bonus", "curva": "R3_OrganLoftArchRamp", "curva_salida": "R3_OrganLoftToRightWire", "mallas_animables": ["OrganLoft_Lamp_176_Dome", "OrganLoft_Lamp_215_Dome", "OrganLoft_Lamp_254_Dome"], "descripcion": "Puente aereo frente al organo de 21 tubos: enciende luces del coro y baja por la cascada derecha."},
+        {"id": "grand_piano_symphony_lock", "tipo": "piano_lid_lock", "entrada": {"x": 290.0, "y": 96.0, "z": 60.0, "r": 14.0}, "curva_entrada": "R2_GrandHarpCenterRamp", "curva_salida": "R2_ToPalcoWire", "mallas_animables": ["GrandPiano_Lid_Panel", "GrandPiano_Lid_GoldTrim"], "descripcion": "Rampa del Arpa bajo la tapa del Gran Piano: pulsa la tapa y sigue por el alambre bajo el puente del organo hasta el palco lateral."},
+        {"id": "palco_lateral", "tipo": "palco_lock", "entrada": {"x": 36.0, "y": 318.0, "z": 42.0, "r": 14.0}, "curvas_entrada": ["R1_LeftStaffWireform", "R2_ToPalcoWire"], "curvas_salida": ["Palco_ToLeftInlane"], "mallas_animables": ["Palco_Lamp_1_Dome", "Palco_Lamp_2_Dome", "Palco_Lamp_3_Dome"], "descripcion": "Palco de teatro en el muro izquierdo (segundo piso): R1 y R2 terminan en su lock; cada llegada prende una de 3 lamparas, la tercera da SYMPHONY; la bola baja al carril izquierdo."},
+        {"id": "organ_loft_skybridge", "tipo": "skybridge_bonus", "curva": "R3_OrganLoftArchRamp", "curva_salida": "R3_OrganLoftToRightWire", "mallas_animables": ["OrganLoft_Lamp_176_Dome", "OrganLoft_Lamp_215_Dome", "OrganLoft_Lamp_254_Dome"], "descripcion": "Puente aereo frente al organo de 21 tubos: enciende luces del coro y baja por la derecha compartiendo el alambre de R4."},
         {"id": "keyboard_ramp_glissando", "tipo": "glissando_ramp", "curva": "R4_KeyboardFlankRamp", "curva_salida": "R4_RightKeyboardWireform", "mallas_animables": [f"R4_KeyboardFlankRamp_WhiteKey_{i}" for i in range(13)], "descripcion": "Rampa-teclado de 2 octavas: dispara glissando ascendente iluminando teclas."},
         {"id": "conservatory_balcony_loop", "tipo": "balcony_dome", "curva": "R1_TrebleSpiralRamp", "curva_salida": "R1_LeftStaffWireform", "mallas_animables": ["TrebleDome_BaseRing"], "descripcion": "Balcon superior izquierdo del conservatorio: activa modo Soloist."},
         {"id": "resonance_scoop_vuk", "tipo": "subway_vuk", "entrada": {"x": 124.0, "y": 214.0, "z": 0.0, "r": 12.5}, "curva": "R5_ResonanceVUK_ToRightInlane", "mallas_animables": ["ResonanceScoop_GlowRing"], "descripcion": "Scoop acustico central -> Gran Piano -> retorno por 3er riel derecho."},

@@ -158,3 +158,11 @@ void test('comboCerrado also fires once when a drain closes a 3+ combo', () => {
   assert.equal(avanzarEfectos(s, 0.05, 0).comboCerrado, true);
   assert.equal(avanzarEfectos(s, 0.05, 0).comboCerrado, false);
 });
+
+void test('the piano balcony lock and its symphony get their own floating labels; the crypt keeps LOCK!', () => {
+  const s = crearEfectos(0);
+  registrarEvento(s, { kind: 'lock', puntos: 3000, luces: 1, sx: 100, sy: 100 });
+  registrarEvento(s, { kind: 'sinfonia', puntos: 15000, sx: 100, sy: 100 });
+  registrarEvento(s, { kind: 'lock', puntos: 2500, luces: 0, sx: 100, sy: 100 });
+  assert.deepEqual(s.popups.map((p) => p.sub), ['BALCONY!', 'SYMPHONY!', 'LOCK!']);
+});

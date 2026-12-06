@@ -106,3 +106,7 @@ void test('the shipped manifest has every sound the game plays, and rail_loop lo
   assert.equal(played.size, 25);
   assert.equal((manifest as { sounds: Record<string, { loop?: boolean }> }).sounds.rail_loop?.loop, true);
 });
+
+void test('the balcony symphony fires the knocker (the lock arrival already played lock_in)', () => {
+  assert.deepEqual(names({ kind: 'sinfonia' }), ['knocker']);
+});

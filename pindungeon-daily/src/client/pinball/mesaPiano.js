@@ -24,12 +24,15 @@ function largo3d(pts) {
   return acc;
 }
 
+// r1 and r2 end in the side balcony lock on the left wall (their bajada is the wire into the lock)
 const RAMPAS_PIANO = [
-  { nombre: "r1", subida: "R1_TrebleSpiralRamp", bajada: "R1_LeftStaffWireform", premio: "pianoR1" },
-  { nombre: "r2", subida: "R2_GrandHarpCenterRamp", bajada: "R2_CrossSymphonyWireform", premio: "pianoR2" },
+  { nombre: "r1", subida: "R1_TrebleSpiralRamp", bajada: "R1_LeftStaffWireform", alLock: true },
+  { nombre: "r2", subida: "R2_GrandHarpCenterRamp", bajada: "R2_ToPalcoWire", alLock: true },
   { nombre: "r3", subida: "R3_OrganLoftArchRamp", bajada: "R3_OrganLoftToRightWire", premio: "pianoR3" },
   { nombre: "r4", subida: "R4_KeyboardFlankRamp", bajada: "R4_RightKeyboardWireform", premio: "pianoR4" },
 ];
+// balcony exits, fired in turn by the lock (the side balcony has one)
+const SALIDAS_PALCO = { palcoIzq: "Palco_ToLeftInlane" };
 
 export function leerMesaPiano(datos) {
   const pz = datos.piezas;
@@ -119,8 +122,9 @@ export function leerMesaPiano(datos) {
     const lTot = largo3d(todos) || 1;
     mesa.rieles[r.nombre] = {
       puntos: todos.map(p3),
-      fin: "mesa",
+      fin: r.alLock ? "lock" : "mesa",
       premio: r.premio,
+      alLock: Boolean(r.alLock),
       zCost: 0.3,
       subidaFrac: Math.max(0.15, Math.min(0.85, lSub / lTot)),
       boca: { x: s(a[0] - ((b[0] - a[0]) / d) * 10), y: s(a[1] - ((b[1] - a[1]) / d) * 10), r: s(13) },
@@ -146,6 +150,15 @@ export function leerMesaPiano(datos) {
       riel: "vuk",
       espera: 0.45,
     });
+  }
+
+  // Balcony (second floor): lock exits start at the lock point and return there if they run out of speed
+  const salidas = Object.entries(SALIDAS_PALCO).filter(([, curva]) => c[curva]);
+  for (const [nombre, curva] of salidas) {
+    mesa.rieles[nombre] = { puntos: c[curva].map(p3), fin: "mesa", regreso: "lock", zCost: 0.3 };
+  }
+  if (salidas.length) {
+    mesa.lock = { salidas: salidas.map(([n]) => n), premio: "palco", luces: 3, bono: "sinfonia" };
   }
 
   // Outlane safety gates (2 saves per ball, same geometry as map 05)

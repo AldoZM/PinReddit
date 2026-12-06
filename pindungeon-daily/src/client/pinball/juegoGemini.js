@@ -78,7 +78,7 @@ const MESAS = {
     glb: "assets/mapa_06_piano.glb",
     leer: leerMesaPiano,
     nombre: TABLE_NAMES.piano,
-    rieles: { r1: "SOLOIST", r2: "GRAND HARP", r3: "ORGAN LOFT", r4: "KEYBOARD", vuk: "RESONANCE" },
+    rieles: { r1: "SOLOIST", r2: "GRAND HARP", r3: "ORGAN LOFT", r4: "KEYBOARD", vuk: "RESONANCE", palcoDer: "BALCONY", palcoIzq: "BALCONY" },
   },
 };
 // fuera de Reddit (build de itch.io para probar con amigos) solo va el mapa 05: la mesa de Gemini copia el
@@ -764,6 +764,7 @@ function plunger(v) {
     if (ES_PIANO) {
       pianoState = createPianoState();
       pianoVisual?.setOctava(0, false);
+      pianoVisual?.setLamparasPalco(0);
     }
     return;
   }
@@ -937,9 +938,24 @@ function efecto(ev) {
       }
       break;
     case "lock":
+      if (ES_PIANO) {
+        // balcony of the Grand Piano: one lamp per visit (the third one also sends a "sinfonia" event)
+        nivel("mediano", { titulo: `BALCONY ${ev.luces}/3`, sub: mas(ev.puntos) });
+        pianoVisual?.pulsarTapa();
+        pianoVisual?.setLamparasPalco(ev.luces);
+        fx3d.chispas(fxPos, 16, RECETAS.grande, 1.2);
+        fx3d.onda(fxPos, 26, "#e43b44");
+        break;
+      }
       nivel("grande", { titulo: "CRYPT LOCK", puntos: ev.puntos, dibujo: "calavera" });
       fx3d.chispas(fxPos, 20, RECETAS.grande, 1.35);
       fx3d.onda(fxPos, 28, "#2ce8f5");
+      break;
+    case "sinfonia":
+      nivel("grande", { titulo: "SYMPHONY!", puntos: ev.puntos, dibujo: "estrella" });
+      pianoVisual?.setLamparasPalco(0, true);
+      fx3d.chispas(fxPos, 30, RECETAS.grande, 1.6);
+      fx3d.onda(fxPos, 34, "#fee761");
       break;
     case "kickout":
       nivel("mediano", { titulo: "KICKOUT", sub: mas(ev.puntos) });

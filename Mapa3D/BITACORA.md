@@ -227,3 +227,37 @@ Tu sesión 3 dice que el mapa 05 replica fielmente el layout de una mesa comerci
    - **Opción 3 Pro — `mapa_06_piano_v3_mecanico`** ([`generar_mapa_06_piano_v3_mecanico.py`](./mapas/generar_mapa_06_piano_v3_mecanico.py)): Interior del Gran Piano / Lutier — tabla armónica con 12 cuerdas diagonales y 2 rosetones + clavijero de 16 clavijas + **Gran Metrónomo Piramidal (`Z = 32..118`)** con péndulo y campana + **Balcón Diapasón (`Z = 44..100`)** + 10 martillos de fieltro rojo + lira dorada flotante + 4 rampas (`R1` rampa de listones → **hélice corkscrew 3D de 1.15 vueltas** en latón, `R2` puente sobre martillos → wireform diagonal alto, `R3` Pinblock Sky Ramp `Z = 66`, `R4` rampa-teclado lutier → triple cascada derecha) + Bumper Gong Resonador izq con 5 LEDs + escalera de 7 peldaños Tempo + arco curvo de 11 teclas (`676` mallas, `32` materiales, `0` atorones, `220/220` (`100 %`) lanzador, `R1 188/338`, `R2 126/198`, `R3 175/241`, `R4 193/312`, `1,236` bumpers).
    - **Comparativa en Blender:** [`pack_3_piano_comparativa.blend`](./mapas/pack_3_piano_comparativa.blend) con las 3 opciones Pro lado a lado (`X = -2.75`, `0`, `+2.75 m`), todas con reimportación limpia de `.fbx` verificada en Blender `5.3.0` y render Endesga 32 (`PALETTE_SHADER` `288×512`, `0` errores WebGL).
 
+## Sesión del 6 de diciembre: pulido de GRAND PIANO
+
+Diseño en `docs/superpowers/specs/2026-12-06-pulido-mesa-piano-design.md` y plan en `docs/superpowers/plans/2026-12-06-pulido-mesa-piano.md`. Lo hizo Claude en el generador (`Mapa3D/mapas/generar_mapa_06_piano.py`), a pedido de Aldo.
+
+- **Lo hecho (puntos 1 a 8 de la revisión):**
+  - un solo alambre por lado: `R2`, `R3` y el VUK regresan por el alambre de `R4` a la derecha y del lado izquierdo queda solo `R1`;
+  - los tres bumpers quedan fuera de la sombra de la rampa `R2`;
+  - la tapa del Gran Piano cubre solo la parte trasera, en caoba con borde dorado, y el atril quedó bajo para no tapar el arpa;
+  - se quitaron las columnas de luces de los lados;
+  - la flecha del banco de pedales es espejo de la izquierda, en rosa;
+  - un color por rampa: R1 cian, R2 rojo, R3 magenta y rosa, R4 dorado.
+- **Cambio de ruta (aviso para Aldo):** `R2` ahora devuelve la bola por el carril derecho y ya no por el izquierdo. Los rieles avanzan por gravedad y la vuelta por arriba subía y frenaba la bola.
+- **Bolsillo arreglado:** `Chest_Center_1` subió de `y = 274` a `250`. Junto a la tapa de la boca de `R4` formaba una V de 17.5 px donde la bola (20 px) se quedaba quieta: pasó de 33 empujones automáticos en la base a 1.
+- **Revisión nueva:** `Mapa3D/mapas/revisar_vista_piano.py` lanza rayos desde la cámara del juego y revisa bumpers, arpa, teclas, alambres por zona, tramos comunes y nombres animados: 12 de 12.
+- **Verificación:**
+  - 148 de 148 pruebas unitarias, `tsc`, `eslint`, `npm run test:fisica` y `npm run build`;
+  - `sim_gemini.mjs 150 piano`: 0 atorones; r1 117, r2 60, r3 65, r4 124 y vuk 53 (la base era 81, 46, 48, 85 y 62); bumpers 329 (base 210);
+  - `sonda_lanzador.mjs piano`: 219 de 220;
+  - miniatura `public/assets/mesas/piano.png` regenerada.
+
+## Sesión del 6 de diciembre (tarde): palco del Gran Piano
+
+Aldo pidió un segundo piso como el de Space Cadet: algo llamativo donde se sumen puntos. Se tomó la idea, no la mesa. Diseño en `docs/superpowers/specs/2026-12-06-palco-piano-design.md` y plan en `docs/superpowers/plans/2026-12-06-palco-piano.md`; lo hizo Claude.
+
+- **Dónde:** primero se puso arriba, sobre el Gran Piano. Al ver las capturas, Aldo lo pidió en el costado para que arriba no quedara saturado. Quedó como un palco de teatro en el muro izquierdo, a media mesa, con parapeto dorado, 3 lámparas, postes y telón.
+- **Quién llega:** la rampa azul (R1), por su alambre del muro, y la rampa roja (R2), que cruza bajo la tapa del piano y baja por debajo del puente del órgano hasta el domo de R1. La rampa del órgano (R3) vuelve a bajar por la derecha.
+- **Puntos:** cada llegada da 3,000 y prende una lámpara ("BALCONY 1/3"); la tercera da **SYMPHONY!** de 15,000. Las lámparas se conservan entre bolas y se apagan al empezar otra partida. La salida al carril izquierdo da 500.
+- **Música:** una llegada al palco cuenta una vez para el arco de 8 notas, y la salida toca la melodía de la rampa que trajo la bola.
+- **Motor compartido:** el lock de `fisicaGemini.js` se volvió configurable por mesa; la cripta de Gemini da exactamente los mismos números que antes (comparado contra la versión en git).
+- **Verificación:**
+  - 154 de 154 pruebas unitarias, `tsc`, `eslint`, `npm run test:fisica` (con la prueba nueva `prueba_palco.mjs`) y `npm run build`;
+  - `sim_gemini.mjs 150 piano`: 0 atorones; 158 llegadas al palco (r1 99, r2 59), 52 SYMPHONY, 0 reintentos; r3 68, r4 109 y vuk 53; bumpers 313;
+  - `sonda_lanzador.mjs piano`: 219 de 220; revisión de cámara 17 de 17;
+  - miniatura del menú regenerada.

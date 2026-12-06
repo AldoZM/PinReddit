@@ -112,3 +112,8 @@ for (const [n, a] of Object.entries(bocas)) {
 console.log(`empujones automaticos: ${nudges} ${JSON.stringify(Object.entries(nudgeAt).sort((a, b) => b[1] - a[1]).slice(0, 6))}`);
 console.log(`puntos: ${t.score} (${Math.round(t.score / Math.max(1, launches))} por bola)`);
 console.log(`bumpers: ${s.bumpers}, slingshots: ${s.slings}, blancos: ${s.blancos}, kickouts: ${s.kickouts}`);
+const alLock = Object.entries(t.rieles).filter(([, r]) => r.def.fin === "lock").map(([n]) => n);
+if (alLock.length) {
+  const salidas = t.lockConf.salidas.map((n) => `${n} ${s[n] ?? 0}`).join(", ");
+  console.log(`lock: ${alLock.reduce((a, n) => a + s[n], 0)} llegadas (${alLock.map((n) => `${n} ${s[n]}`).join(", ")}) | salidas: ${salidas} | reintentos: ${s.lockReintentos ?? 0} | sinfonias: ${s.sinfonias}`);
+}

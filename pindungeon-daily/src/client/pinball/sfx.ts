@@ -24,6 +24,7 @@ const EVENT_SOUND: Record<string, string> = {
   rail_out: 'rail_out',
   lock: 'lock_in',
   lock_fire: 'lock_fire',
+  sinfonia: 'knocker', // balcony symphony bonus (the lock arrival already plays lock_in)
   kickout: 'kickout_in',
   kickout_fire: 'kickout_fire',
   skill: 'skill_shot',
