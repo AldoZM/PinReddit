@@ -2,25 +2,68 @@
 // 1) Ball speed / rail / combo-heat trail (fixed 8-sample ring buffer)
 // 2) Brief flipper hit smear arc
 // 3) Four-tier floating score pop-ups (+10, +100, +250, +2,500, SAVED!)
-// 4) Live combo badge with draining timer bar and end-of-streak summary
+// 4) Live comic combo bubble whose outline drains as the timer, then a pop and the streak summary
 import { LETRA, conComas } from "./marcador.js";
 import { LW, LH } from "./render.js";
-import { COMBO_VENTANA, nivelCombo } from "./efectos.ts";
+import { nivelCombo } from "./efectos.ts";
+import {
+  CENTRO_GLOBO,
+  RADIOS_GLOBO,
+  FASES_GLOBO,
+  crearFormasGlobo,
+  encendidos,
+  estiloGlobo,
+  zoomNumero,
+} from "./globoCombo.ts";
+import { atext, awidth } from "../menu/draw.ts";
 
 const CONTORNO = "#0b0a12";
 const SOMBRA_ROJA = "#a22633";
-const FONDO_BARRA = "#181425";
+const TINTA = "#262b44";
+const APAGADO = "#3a4466";
 const CREMA = "#ead4aa";
 const ORO = "#fee761";
 const AMBAR = "#feae34";
 const NARANJA = "#f77622";
-const ROJO = "#e43b44";
 const MAGENTA = "#ff0044";
 const CIAN = "#2ce8f5";
 const BLANCO = "#ffffff";
 
 const easeOutCubic = (u) => 1 - (1 - u) ** 3;
 const anchoTxt = (txt, k) => txt.length * 6 * k - k;
+const DUR_POP = 0.25; // shards + growing round bubble at the start of the summary
+const N_ESQUIRLAS = 12;
+
+// body of one bubble shape: 2 px drop shadow, 1 px dark edge and white fill (outline ring drawn per frame)
+function cuerpoGlobo(forma) {
+  const { w, h, relleno } = forma;
+  const cv = document.createElement("canvas");
+  cv.width = w;
+  cv.height = h;
+  const c = cv.getContext("2d");
+  if (!c) return cv;
+  const img = c.createImageData(w, h);
+  const lleno = (x, y) => x >= 0 && y >= 0 && x < w && y < h && relleno[y * w + x] === 1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let color = null;
+      if (lleno(x, y)) color = [255, 255, 255];
+      else {
+        let borde = lleno(x - 2, y - 2); // shadow
+        for (let dy = -1; dy <= 1 && !borde; dy++) for (let dx = -1; dx <= 1; dx++) if (lleno(x + dx, y + dy)) borde = true;
+        if (borde) color = [24, 20, 37];
+      }
+      if (!color) continue;
+      const i = (y * w + x) * 4;
+      img.data[i] = color[0];
+      img.data[i + 1] = color[1];
+      img.data[i + 2] = color[2];
+      img.data[i + 3] = 255;
+    }
+  }
+  c.putImageData(img, 0, 0);
+  return cv;
+}
 
 function glifos(g, texto, x0, y0, k, color, yMin = 0, yMax = 7) {
   g.fillStyle = color;
@@ -79,6 +122,18 @@ export function crearOverlay2d(canvas) {
     { x: 0, y: 0, der: false, t: 1 },
   ];
   let arcoIdx = 0;
+
+  // comic bubble shapes and their painted bodies, built once (no per-frame canvases)
+  const formas = crearFormasGlobo();
+  const cuerpos = new Map();
+  for (const lista of Object.values(formas)) for (const f of lista) cuerpos.set(f, cuerpoGlobo(f));
+  const esqCos = new Float32Array(N_ESQUIRLAS);
+  const esqSin = new Float32Array(N_ESQUIRLAS);
+  for (let i = 0; i < N_ESQUIRLAS; i++) {
+    esqCos[i] = Math.cos((i * Math.PI) / 6);
+    esqSin[i] = Math.sin((i * Math.PI) / 6);
+  }
+  let cuadro = 0;
 
   return {
     registrarBola(sx, sy, modo, rapidez, nivel, dt) {
@@ -172,52 +227,70 @@ export function crearOverlay2d(canvas) {
         }
       }
 
-      // 4) live combo badge (top-left of playfield) or end-of-streak summary
+      // 4) live comic combo bubble (top-left of playfield) or the pop + streak summary
       if (estado.combo >= 2) {
         const nivel = nivelCombo(estado.combo);
+        const forma = formas[nivel][Math.floor(ahora / 120) % FASES_GLOBO];
+        const estilo = estiloGlobo(estado.combo, estado.comboTimer, ahora);
         const pulso = estado.comboPulso > 0;
-        const x0 = 10;
-        const y0 = pulso ? 8 : 10;
-        const etiqueta = nivel === "fever" ? `${estado.combo} HIT!` : `${estado.combo} HIT`;
-        let color = CREMA;
-        if (pulso) color = BLANCO;
-        else if (nivel === "warm") color = ORO;
-        else if (nivel === "hot") color = NARANJA;
-        else if (nivel === "fever") color = Math.floor(ahora / 90) % 2 === 0 ? CIAN : MAGENTA;
+        cuadro = (cuadro + 1) % 2;
+        const sx = Math.round(Math.sin(ahora * 0.053) * estilo.temblor) + (pulso ? (cuadro ? 1 : -1) : 0);
+        const sy = Math.round(Math.cos(ahora * 0.041) * estilo.temblor);
+        const bx = forma.ox + sx;
+        const by = forma.oy + sy;
+        g.drawImage(cuerpos.get(forma), bx, by);
 
-        const wTxt = anchoTxt(etiqueta, 1);
-        const wBox = Math.max(46, wTxt + 8);
-        // crisp retro frame once combo reaches 3+
-        if (estado.combo >= 3) {
-          g.fillStyle = CONTORNO;
-          g.fillRect(x0 - 3, y0 - 3, wBox + 4, 20);
-          g.fillStyle = FONDO_BARRA;
-          g.fillRect(x0 - 2, y0 - 2, wBox + 2, 18);
-        }
-        textoContorno(g, etiqueta, x0 + (wBox - 2) / 2, y0, 1, color);
+        // outline meter: lit pixels clockwise from 12 o'clock, the spent rest dark
+        const lit = encendidos(forma.n, estado.comboTimer);
+        const anillo = forma.anillo;
+        g.fillStyle = estilo.contorno;
+        for (let i = 0; i < lit; i++) g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
+        g.fillStyle = APAGADO;
+        for (let i = lit; i < forma.n; i++) g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
 
-        // draining combo timer bar
-        const bx = x0;
-        const by = y0 + 10;
-        const bw = wBox - 4;
-        const ratio = Math.max(0, Math.min(1, estado.comboTimer / COMBO_VENTANA));
-        g.fillStyle = CONTORNO;
-        g.fillRect(bx - 1, by - 1, bw + 2, 5);
-        g.fillStyle = FONDO_BARRA;
-        g.fillRect(bx, by, bw, 3);
-        g.fillStyle = nivel === "fever" ? CIAN : nivel === "hot" ? ROJO : ORO;
-        g.fillRect(bx, by, Math.ceil(bw * ratio), 3);
-
-        if (nivel === "fever") {
-          const fc = Math.floor(ahora / 100) % 2 === 0 ? ORO : BLANCO;
-          textoContorno(g, "FEVER!", x0 + (wBox - 2) / 2, y0 + 18, 1, fc);
+        // number bounces to zoom 4 on the beat, HIT beside it, level label below
+        // (atext draws strip row 0 at y, the mockup row 1, hence the -k)
+        const cx = CENTRO_GLOBO.x + sx;
+        const cy = CENTRO_GLOBO.y + sy;
+        const num = String(estado.combo);
+        const wHit = awidth("HIT", 1);
+        const k = zoomNumero(awidth(num, 1), wHit, estado.comboPulso > 0.1);
+        const wNum = awidth(num, k);
+        const nx = Math.round(cx - (wNum + 3 + wHit) / 2);
+        const ny = cy - 7 * k + (k === 4 ? -2 : 2) - (pulso ? 2 : 0) - k;
+        atext(g, num, nx, ny, k, "arcade", estilo.numero);
+        atext(g, "HIT", nx + wNum + 3, cy - 4, 1, "arcade", TINTA);
+        if (estilo.etiqueta) {
+          atext(g, estilo.etiqueta, Math.round(cx - awidth(estilo.etiqueta, 1) / 2), cy + 8, 1, "arcade", estilo.numero);
         }
       } else if (estado.resumen) {
         const r = estado.resumen;
-        if (r.dur - r.t > 0.25 || Math.floor(r.t * 20) % 2 === 0) {
-          const sube = 8 * easeOutCubic(Math.min(1, r.t / r.dur));
-          const msg = `${r.hits} HIT +${conComas(r.puntos)}`;
-          textoContorno(g, msg, 10 + anchoTxt(msg, 1) / 2, 12 - sube, 1, ORO, SOMBRA_ROJA);
+        const redondo = formas.none[0];
+        const cuerpo = cuerpos.get(redondo);
+        const { x: cx, y: cy } = CENTRO_GLOBO;
+        g.imageSmoothingEnabled = false;
+        if (r.t < DUR_POP) {
+          // pop: the round bubble grows from zoom 0.5 to 1 while 12 white shards fly out
+          const u = r.t / DUR_POP;
+          const z = 0.5 + 0.5 * u;
+          const w = Math.round(redondo.w * z);
+          const h = Math.round(redondo.h * z);
+          const dx = Math.round(cx - (cx - redondo.ox) * z);
+          const dy = Math.round(cy - (cy - redondo.oy) * z);
+          g.drawImage(cuerpo, dx, dy, w, h);
+          g.fillStyle = BLANCO;
+          for (let i = 0; i < N_ESQUIRLAS; i++) {
+            const x = cx + esqCos[i] * RADIOS_GLOBO.x * (0.6 + u);
+            const y = cy + esqSin[i] * RADIOS_GLOBO.y * (0.6 + u);
+            g.fillRect(Math.round(x - 1), Math.round(y - 1), 3, 3);
+          }
+        } else if (r.dur - r.t > 0.25 || Math.floor(r.t * 20) % 2 === 0) {
+          // calm round bubble with the streak total; blinks out on the last 0.25 s
+          g.drawImage(cuerpo, redondo.ox, redondo.oy);
+          const hits = `${r.hits} HIT`;
+          const pts = `+${conComas(r.puntos)}`;
+          atext(g, hits, Math.round(cx - awidth(hits, 2) / 2), cy - 20, 2, "arcade", AMBAR);
+          atext(g, pts, Math.round(cx - awidth(pts, 1) / 2), cy + 5, 1, "arcade", TINTA);
         }
       }
     },
