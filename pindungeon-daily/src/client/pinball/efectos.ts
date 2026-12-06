@@ -55,6 +55,7 @@ export type EstadoEfectos = {
   comboPuntos: number;
   comboPulso: number;
   resumen: ResumenCombo | null;
+  comboCerradoPendiente: boolean;
   hitstop: number;
   trauma: number;
   flash: number;
@@ -90,6 +91,7 @@ export function crearEfectos(bestScore: number): EstadoEfectos {
     comboPuntos: 0,
     comboPulso: 0,
     resumen: null,
+    comboCerradoPendiente: false,
     hitstop: 0,
     trauma: 0,
     flash: 0,
@@ -120,17 +122,16 @@ export function calorCombo(hits: number): number {
   return clamp((hits - 2) / 8, 0, 1);
 }
 
-// returns true when a summary was created (combo of 3+ closed)
-function cerrarCombo(s: EstadoEfectos): boolean {
-  const cerrado = s.combo >= 3;
-  if (cerrado) {
+// a 3+ combo creates a summary and raises the pending flag read by avanzarEfectos
+function cerrarCombo(s: EstadoEfectos): void {
+  if (s.combo >= 3) {
+    s.comboCerradoPendiente = true;
     s.resumen = { hits: s.combo, puntos: s.comboPuntos, t: 0, dur: DUR_RESUMEN };
   }
   s.combo = 0;
   s.comboTimer = 0;
   s.comboPuntos = 0;
   s.comboPulso = 0;
-  return cerrado;
 }
 
 function crearPopup(
@@ -259,10 +260,9 @@ export function avanzarEfectos(
   s.drainPulso = Math.max(0, s.drainPulso - d);
   s.comboPulso = Math.max(0, s.comboPulso - d);
 
-  let comboCerrado = false;
   if (s.combo > 0) {
     s.comboTimer = Math.max(0, s.comboTimer - d);
-    if (s.comboTimer <= 0) comboCerrado = cerrarCombo(s);
+    if (s.comboTimer <= 0) cerrarCombo(s);
   }
 
   if (s.resumen) {
@@ -279,6 +279,9 @@ export function avanzarEfectos(
     if (p.t < p.dur) s.popups[w++] = p;
   }
   s.popups.length = w;
+
+  const comboCerrado = s.comboCerradoPendiente;
+  s.comboCerradoPendiente = false;
 
   let nuevoRecord = false;
   if (s.bestScore > 0 && !s.recordRoto && scoreActual > s.bestScore) {

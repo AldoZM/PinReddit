@@ -149,3 +149,12 @@ void test('new record triggers once when score exceeds positive bestScore', () =
   const sinPrevio = crearEfectos(0);
   assert.equal(avanzarEfectos(sinPrevio, 0.016, 500).nuevoRecord, false);
 });
+
+void test('comboCerrado also fires once when a drain closes a 3+ combo', () => {
+  const s = crearEfectos(0);
+  for (let i = 0; i < 3; i++) registrarEvento(s, { kind: 'bumper', puntos: 100, sx: 120, sy: 200 });
+  registrarEvento(s, { kind: 'drain' });
+  assert.ok(s.resumen);
+  assert.equal(avanzarEfectos(s, 0.05, 0).comboCerrado, true);
+  assert.equal(avanzarEfectos(s, 0.05, 0).comboCerrado, false);
+});
