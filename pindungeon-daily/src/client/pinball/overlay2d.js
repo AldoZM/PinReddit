@@ -5,7 +5,6 @@
 // 4) Live comic combo bubble whose outline drains as the timer, then a pop and the streak summary
 import { LETRA, conComas } from "./marcador.js";
 import { LW, LH } from "./render.js";
-import { nivelCombo } from "./efectos.ts";
 import {
   CENTRO_GLOBO,
   RADIOS_GLOBO,
@@ -13,9 +12,12 @@ import {
   crearFormasGlobo,
   encendidos,
   estiloGlobo,
+  frenesi,
+  indiceRango,
+  parpadeoRojo,
   zoomNumero,
 } from "./globoCombo.ts";
-import { atext, awidth } from "../menu/draw.ts";
+import { aadvance, atext, awidth } from "../menu/draw.ts";
 
 const CONTORNO = "#0b0a12";
 const SOMBRA_ROJA = "#a22633";
@@ -123,17 +125,18 @@ export function crearOverlay2d(canvas) {
   ];
   let arcoIdx = 0;
 
-  // comic bubble shapes and their painted bodies, built once (no per-frame canvases)
+  // comic bubble shapes ([rank][phase], normal and inflated) and their painted bodies, built once
   const formas = crearFormasGlobo();
   const cuerpos = new Map();
-  for (const lista of Object.values(formas)) for (const f of lista) cuerpos.set(f, cuerpoGlobo(f));
+  for (const version of [formas.normal, formas.inflada]) {
+    for (const fases of version) for (const f of fases) if (!cuerpos.has(f)) cuerpos.set(f, cuerpoGlobo(f));
+  }
   const esqCos = new Float32Array(N_ESQUIRLAS);
   const esqSin = new Float32Array(N_ESQUIRLAS);
   for (let i = 0; i < N_ESQUIRLAS; i++) {
     esqCos[i] = Math.cos((i * Math.PI) / 6);
     esqSin[i] = Math.sin((i * Math.PI) / 6);
   }
-  let cuadro = 0;
 
   return {
     registrarBola(sx, sy, modo, rapidez, nivel, dt) {
@@ -229,26 +232,56 @@ export function crearOverlay2d(canvas) {
 
       // 4) live comic combo bubble (top-left of playfield) or the pop + streak summary
       if (estado.combo >= 2) {
-        const nivel = nivelCombo(estado.combo);
-        const forma = formas[nivel][Math.floor(ahora / 120) % FASES_GLOBO];
+        // frenzy (0..1 from 13 hits): faster spin, breathing, running stripes, sparks, jittery word
+        const f = frenesi(estado.combo);
+        const fase = Math.floor((ahora * (1 + 4 * f)) / 120) % FASES_GLOBO;
+        const inflada = f > 0 && Math.sin(ahora * 0.038) * f > 0.5;
+        const forma = (inflada ? formas.inflada : formas.normal)[indiceRango(estado.combo)][fase];
         const estilo = estiloGlobo(estado.combo, estado.comboTimer, ahora);
         const pulso = estado.comboPulso > 0;
-        cuadro = (cuadro + 1) % 2;
-        const sx = Math.round(Math.sin(ahora * 0.053) * estilo.temblor) + (pulso ? (cuadro ? 1 : -1) : 0);
+        // per-hit 1 px tug alternates on a 33 ms clock, not per frame
+        const tiron = pulso ? (Math.floor(ahora / 33) % 2 ? 1 : -1) : 0;
+        const sx = Math.round(Math.sin(ahora * 0.053) * estilo.temblor) + tiron;
         const sy = Math.round(Math.cos(ahora * 0.041) * estilo.temblor);
         const bx = forma.ox + sx;
         const by = forma.oy + sy;
         g.drawImage(cuerpos.get(forma), bx, by);
 
-        // outline meter: lit pixels clockwise from 12 o'clock, the spent rest dark
+        // outline meter: lit pixels clockwise from 12 o'clock, the spent rest dark;
+        // with frenzy 1 of 3 bands (60 per turn, as in the mockup) runs white, or yellow on white
         const lit = encendidos(forma.n, estado.comboTimer);
         const anillo = forma.anillo;
+        const franjas = f > 0 && !parpadeoRojo(estado.comboTimer, ahora);
+        const corre = ahora * 0.006 * (1 + 3 * f);
+        const banda = 60 / forma.n; // ring index -> band (the ring is sorted by angle)
         g.fillStyle = estilo.contorno;
-        for (let i = 0; i < lit; i++) g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
+        for (let i = 0; i < lit; i++) {
+          if (franjas && Math.floor(i * banda - corre) % 3 === 0) continue;
+          g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
+        }
+        if (franjas) {
+          g.fillStyle = estilo.contorno === BLANCO ? ORO : BLANCO;
+          for (let i = 0; i < lit; i++) {
+            if (Math.floor(i * banda - corre) % 3 === 0) g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
+          }
+        }
         g.fillStyle = APAGADO;
         for (let i = lit; i < forma.n; i++) g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
 
-        // number bounces to zoom 4 on the beat, HIT beside it, level label below
+        // sparks thrown from the draining point, deterministic from the clock
+        if (f > 0 && lit > 0) {
+          const hx = bx + anillo[(lit - 1) * 2];
+          const hy = by + anillo[(lit - 1) * 2 + 1];
+          let rnd = Math.imul(Math.floor(ahora), 2654435761) >>> 0;
+          const chispas = 2 + Math.round(6 * f);
+          for (let s = 0; s < chispas; s++) {
+            rnd = (Math.imul(rnd, 1103515245) + 12345) & 0x7fffffff;
+            g.fillStyle = s % 2 ? ORO : BLANCO;
+            g.fillRect(hx + (rnd % 9) - 4, hy + ((rnd >> 8) % 9) - 6, 1, 1);
+          }
+        }
+
+        // number bounces to zoom 4 on the beat, HIT beside it, rank word below
         // (atext draws strip row 0 at y, the mockup row 1, hence the -k)
         const cx = CENTRO_GLOBO.x + sx;
         const cy = CENTRO_GLOBO.y + sy;
@@ -260,12 +293,25 @@ export function crearOverlay2d(canvas) {
         const ny = cy - 7 * k + (k === 4 ? -2 : 2) - (pulso ? 2 : 0) - k;
         atext(g, num, nx, ny, k, "arcade", estilo.numero);
         atext(g, "HIT", nx + wNum + 3, cy - 4, 1, "arcade", TINTA);
-        if (estilo.etiqueta) {
-          atext(g, estilo.etiqueta, Math.round(cx - awidth(estilo.etiqueta, 1) / 2), cy + 8, 1, "arcade", estilo.numero);
+        const palabra = estilo.etiqueta;
+        if (palabra) {
+          let lx = Math.round(cx - awidth(palabra, 1) / 2);
+          if (f > 0) {
+            // each letter shakes on its own, up to 2 px
+            let i = 0;
+            for (const ch of palabra) {
+              const jy = Math.round(Math.sin(ahora * 0.047 + i * 1.7) * 2 * f);
+              atext(g, ch, lx, cy + 8 + jy, 1, "arcade", estilo.numero);
+              lx += aadvance(ch, 1);
+              i++;
+            }
+          } else {
+            atext(g, palabra, lx, cy + 8, 1, "arcade", estilo.numero);
+          }
         }
       } else if (estado.resumen) {
         const r = estado.resumen;
-        const redondo = formas.none[0];
+        const redondo = formas.normal[0][0];
         const cuerpo = cuerpos.get(redondo);
         const { x: cx, y: cy } = CENTRO_GLOBO;
         g.imageSmoothingEnabled = false;

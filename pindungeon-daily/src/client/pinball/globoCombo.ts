@@ -1,4 +1,4 @@
-import { COMBO_VENTANA, nivelCombo, type NivelCombo } from './efectos.ts';
+import { COMBO_VENTANA } from './efectos.ts';
 
 export type FormaGlobo = {
   w: number;
@@ -12,29 +12,72 @@ export type FormaGlobo = {
 
 export type EstiloGlobo = { contorno: string; numero: string; etiqueta: string; temblor: number };
 
+export type RangoGlobo = {
+  desde: number;
+  palabra: string;
+  familia: 'oro' | 'naranja' | 'cian' | 'magenta' | 'arcoiris';
+  picos: number;
+  amp: number;
+  temblor: number;
+};
+
+export type FormasGlobo = { normal: FormaGlobo[][]; inflada: FormaGlobo[][] };
+
 export const CENTRO_GLOBO = { x: 70, y: 40 };
 export const RADIOS_GLOBO = { x: 52, y: 26 };
-export const FASES_GLOBO = 6; // precomputed spin frames per level
+export const FASES_GLOBO = 6; // precomputed spin frames per rank
+
+// Approved rank table: mocking (lowercase), cool, then freak (uppercase from 9)
+export const RANGOS_GLOBO: readonly RangoGlobo[] = [
+  { desde: 2, palabra: '', familia: 'oro', picos: 0, amp: 0, temblor: 0 },
+  { desde: 3, palabra: 'meh...', familia: 'oro', picos: 9, amp: 0.03, temblor: 0 },
+  { desde: 5, palabra: 'okay i guess', familia: 'oro', picos: 9, amp: 0.05, temblor: 0 },
+  { desde: 7, palabra: 'lucky shot?', familia: 'oro', picos: 9, amp: 0.07, temblor: 0 },
+  { desde: 9, palabra: 'NOT BAD', familia: 'naranja', picos: 11, amp: 0.09, temblor: 1 },
+  { desde: 11, palabra: 'SMOOTH', familia: 'naranja', picos: 11, amp: 0.11, temblor: 1 },
+  { desde: 13, palabra: 'SLICK!', familia: 'cian', picos: 14, amp: 0.14, temblor: 2 },
+  { desde: 15, palabra: 'STYLISH!', familia: 'cian', picos: 14, amp: 0.17, temblor: 2 },
+  { desde: 18, palabra: 'UNHINGED', familia: 'magenta', picos: 17, amp: 0.2, temblor: 2 },
+  { desde: 21, palabra: 'FERAL!!', familia: 'magenta', picos: 17, amp: 0.2, temblor: 3 },
+  { desde: 24, palabra: 'DERANGED', familia: 'arcoiris', picos: 20, amp: 0.2, temblor: 3 },
+  { desde: 27, palabra: 'MONSTROUS', familia: 'arcoiris', picos: 22, amp: 0.2, temblor: 3 },
+  { desde: 30, palabra: 'FREAK!!!', familia: 'arcoiris', picos: 24, amp: 0.2, temblor: 3 },
+];
+
+const ORO = '#feae34';
+const NARANJA = '#f77622';
+const ROJO = '#e43b44';
+const CIAN = '#2ce8f5';
+const BLANCO = '#ffffff';
+const MAGENTA = '#ff0044';
+const ARCOIRIS = [ORO, NARANJA, ROJO, CIAN, '#63c74d'];
+const DESDE_FRENESI = 13; // first rank whose combo can have frenzy (inflated shapes)
+const INFLADO = 1.05;
 
 const PUNTOS = 160; // polygon vertices
 const GROSOR = 3; // outline thickness in px
-const PARAMS: Record<NivelCombo, { picos: number; amp: number }> = {
-  none: { picos: 0, amp: 0 },
-  warm: { picos: 9, amp: 0.05 },
-  hot: { picos: 11, amp: 0.1 },
-  fever: { picos: 14, amp: 0.2 },
-};
+
+// Index of the last rank reached by this combo (0 below 2)
+export function indiceRango(combo: number): number {
+  let idx = 0;
+  RANGOS_GLOBO.forEach((r, i) => { if (combo >= r.desde) idx = i; });
+  return idx;
+}
+
+// Visual frenzy 0..1: starts after 12 hits, peaks at 30
+export function frenesi(combo: number): number {
+  return Math.min(1, Math.max(0, (combo - 12) / 18));
+}
 
 const frac = (v: number): number => v - Math.floor(v);
 const tri = (u: number): number => Math.abs(frac(u) - 0.5) * 2;
 
-function crearForma(nivel: NivelCombo, fase: number): FormaGlobo {
-  const { picos, amp } = PARAMS[nivel];
+function crearForma({ picos, amp }: RangoGlobo, fase: number, escala: number): FormaGlobo {
   const px: number[] = [];
   const py: number[] = [];
   for (let i = 0; i < PUNTOS; i++) {
     const t = (i / PUNTOS) * 2 * Math.PI;
-    const r = 1 + amp * (tri((t * picos) / (2 * Math.PI) + fase / FASES_GLOBO) - 0.5) * 2;
+    const r = escala + escala * amp * (tri((t * picos) / (2 * Math.PI) + fase / FASES_GLOBO) - 0.5) * 2;
     px.push(CENTRO_GLOBO.x + RADIOS_GLOBO.x * r * Math.cos(t));
     py.push(CENTRO_GLOBO.y + RADIOS_GLOBO.y * r * Math.sin(t));
   }
@@ -59,25 +102,33 @@ function crearForma(nivel: NivelCombo, fase: number): FormaGlobo {
     xs.sort((a, b) => a - b);
     for (let k = 0; k + 1 < xs.length; k += 2) {
       const xa = xs[k] ?? 0, xb = xs[k + 1] ?? 0;
-      for (let x = 0; x < w; x++) {
-        const xc = ox + x + 0.5;
-        if (xc >= xa && xc < xb) relleno[y * w + x] = 1;
-      }
+      // pixel centers ox + x + 0.5 inside [xa, xb)
+      const x0 = Math.max(0, Math.ceil(xa - ox - 0.5));
+      const x1 = Math.min(w, Math.ceil(xb - ox - 0.5));
+      for (let x = x0; x < x1; x++) relleno[y * w + x] = 1;
     }
   }
-  const dentro = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < w && y < h && relleno[y * w + x] === 1;
+  // Manhattan distance to the nearest empty pixel (outside the box counts as empty), two passes
+  const dist = new Int16Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    if (relleno[i] !== 1) continue;
+    const izq = x > 0 ? (dist[i - 1] ?? 0) : 0;
+    const arr = y > 0 ? (dist[i - w] ?? 0) : 0;
+    dist[i] = Math.min(izq, arr) + 1;
+  }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+    const i = y * w + x;
+    if (relleno[i] !== 1) continue;
+    const der = x < w - 1 ? (dist[i + 1] ?? 0) : 0;
+    const aba = y < h - 1 ? (dist[i + w] ?? 0) : 0;
+    dist[i] = Math.min(dist[i] ?? 0, der + 1, aba + 1);
+  }
   // Outline: filled pixels with an empty pixel within Manhattan distance 3
   const borde: { x: number; y: number; a: number }[] = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (!dentro(x, y)) continue;
-    let fuera = false;
-    for (let dy = -GROSOR; dy <= GROSOR && !fuera; dy++) {
-      const rest = GROSOR - Math.abs(dy);
-      for (let dx = -rest; dx <= rest; dx++) {
-        if (!dentro(x + dx, y + dy)) { fuera = true; break; }
-      }
-    }
-    if (fuera) {
+    const d = dist[y * w + x] ?? 0;
+    if (d >= 1 && d <= GROSOR) {
       const a = frac(Math.atan2(x + ox - CENTRO_GLOBO.x, -(y + oy - CENTRO_GLOBO.y)) / (2 * Math.PI));
       borde.push({ x, y, a });
     }
@@ -88,9 +139,13 @@ function crearForma(nivel: NivelCombo, fase: number): FormaGlobo {
   return { w, h, ox, oy, relleno, anillo, n: borde.length };
 }
 
-export function crearFormasGlobo(): Record<NivelCombo, FormaGlobo[]> {
-  const fases = (nivel: NivelCombo): FormaGlobo[] => Array.from({ length: FASES_GLOBO }, (_, f) => crearForma(nivel, f));
-  return { none: fases('none'), warm: fases('warm'), hot: fases('hot'), fever: fases('fever') };
+// [rank][phase]; ranks that never reach frenzy reuse their normal shapes as "inflada"
+export function crearFormasGlobo(): FormasGlobo {
+  const fases = (r: RangoGlobo, escala: number): FormaGlobo[] =>
+    Array.from({ length: FASES_GLOBO }, (_, f) => crearForma(r, f, escala));
+  const normal = RANGOS_GLOBO.map((r) => fases(r, 1));
+  const inflada = RANGOS_GLOBO.map((r, i) => (r.desde >= DESDE_FRENESI ? fases(r, INFLADO) : (normal[i] ?? [])));
+  return { normal, inflada };
 }
 
 // Lit outline pixels for the remaining combo time
@@ -98,22 +153,34 @@ export function encendidos(n: number, comboTimer: number): number {
   return Math.round(n * Math.min(1, Math.max(0, comboTimer / COMBO_VENTANA)));
 }
 
+// Last quarter of the window: the outline blinks red at every rank (wins over everything)
+export function parpadeoRojo(comboTimer: number, ahoraMs: number): boolean {
+  return comboTimer / COMBO_VENTANA < 0.25 && Math.floor(ahoraMs / 50) % 2 === 1;
+}
+
 export function estiloGlobo(combo: number, comboTimer: number, ahoraMs: number): EstiloGlobo {
-  const nivel = nivelCombo(combo);
-  let estilo: EstiloGlobo;
-  if (nivel === 'fever') {
-    const cian = Math.floor(ahoraMs / 36) % 2 === 0;
-    estilo = { contorno: cian ? '#2ce8f5' : '#ffffff', numero: '#2ce8f5', etiqueta: 'FEVER!', temblor: 2 };
-  } else if (nivel === 'hot') {
-    estilo = { contorno: '#f77622', numero: '#e43b44', etiqueta: 'HOT!', temblor: 1 };
-  } else if (nivel === 'warm') {
-    estilo = { contorno: '#feae34', numero: '#feae34', etiqueta: 'NICE', temblor: 0 };
-  } else {
-    estilo = { contorno: '#feae34', numero: '#feae34', etiqueta: '', temblor: 0 };
+  const rango = RANGOS_GLOBO[indiceRango(combo)] ?? RANGOS_GLOBO[0];
+  const etiqueta = rango?.palabra ?? '';
+  const temblor = rango?.temblor ?? 0;
+  let contorno = ORO, numero = ORO;
+  switch (rango?.familia) {
+    case 'naranja':
+      contorno = NARANJA; numero = ROJO;
+      break;
+    case 'cian':
+      contorno = Math.floor(ahoraMs / 36) % 2 === 0 ? CIAN : BLANCO; numero = CIAN;
+      break;
+    case 'magenta':
+      contorno = Math.floor(ahoraMs / 80) % 2 === 0 ? MAGENTA : ORO; numero = MAGENTA;
+      break;
+    case 'arcoiris':
+      contorno = numero = ARCOIRIS[Math.floor(ahoraMs / 70) % ARCOIRIS.length] ?? ORO;
+      break;
+    default:
+      break;
   }
-  // Last quarter of the window: the outline blinks red at every level
-  if (comboTimer / COMBO_VENTANA < 0.25 && Math.floor(ahoraMs / 50) % 2 === 1) estilo.contorno = '#e43b44';
-  return estilo;
+  if (parpadeoRojo(comboTimer, ahoraMs)) contorno = ROJO;
+  return { contorno, numero, etiqueta, temblor };
 }
 
 // Number zoom: 4 on the beat, 3 normally, stepping down until it fits (min 2)
