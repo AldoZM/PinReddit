@@ -80,7 +80,7 @@ BLOCK1 = ["flipper_up", "flipper_down", "plunger_tick", "plunger_release_soft", 
 
 def test_block1_catalog_order_and_inserts():
     from sounds import by_project
-    mec = by_project("mecanica")
+    mec = [s for s in by_project("mecanica") if s.block == 1]
     assert [s.name for s in mec] == BLOCK1
     assert sum(len(s.layers) + 1 for s in mec) == 30           # 20 layers + 10 buses
     assert sum(s.variations for s in mec) == 18                 # 18 files in block 1
@@ -88,4 +88,29 @@ def test_block1_catalog_order_and_inserts():
 
 def test_block1_only_game_over_is_stereo():
     from sounds import by_project
-    assert [s.name for s in by_project("mecanica") if s.stereo] == ["game_over"]
+    assert [s.name for s in by_project("mecanica") if s.stereo and s.block == 1] == ["game_over"]
+
+
+BLOCK2 = ["plunger_max", "rail_in", "rail_loop", "rail_back", "rail_out", "lock_in", "lock_fire", "kickout_in",
+          "kickout_fire", "valla_save", "valla_break", "knocker", "skill_shot", "new_record", "ball_serve"]
+
+
+def test_block2_catalog_follows_block1():
+    from sounds import by_project
+    mec = by_project("mecanica")
+    assert [s.name for s in mec] == BLOCK1 + BLOCK2
+    b2 = [s for s in mec if s.block == 2]
+    assert sum(len(s.layers) for s in b2) == 31
+    assert sum(s.variations for s in b2) == 15                  # one file per sound
+    assert [s.name for s in b2 if s.stereo] == ["skill_shot", "new_record"]
+
+
+def test_block2_lock_and_kickout_have_exact_length():
+    from sounds import by_project
+    exact = {s.name: s.exact_s for s in by_project("mecanica") if s.exact_s is not None}
+    assert exact == {"lock_in": 0.80, "kickout_in": 0.90}
+
+
+def test_block2_rail_loop_is_the_only_loop():
+    from sounds import by_project
+    assert [s.name for s in by_project("mecanica") if s.loop] == ["rail_loop"]

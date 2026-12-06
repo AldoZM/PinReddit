@@ -93,6 +93,88 @@ SOUNDS: tuple[Sound, ...] = (
               (0,), (1.0,)),
         Layer("apagado", "3x Osc", (Note(C5, 1050, 300, 1.0),), (0,), (1.0,)),
     )),
+    # ---- Block 2: advanced table mechanics (one file each) ----
+    # Recipe 2.2: double metallic tick + short filtered tone when the charge hits 100 %
+    Sound("plunger_max", "mecanica", 2, 2, False, 1, 1, 0.1, (
+        Layer("tick", "Fruity DX10", (Note(C5 + 12, 0, 20, 1.0), Note(C5 + 12, 30, 20, 0.85)), (0,), (1.0,)),
+        Layer("tono", "Fruity DX10", (Note(C5 + 12, 0, 70, 0.4),), (0,), (1.0,)),
+    )),
+    # Recipe 7: dry metal hit at the mouth + noise whoosh rising 500 -> 3,500 Hz
+    Sound("rail_in", "mecanica", 2, 4, False, 1, 1, 0.2, (
+        Layer("golpe", "Fruity DX10", (Note(C5 + 12, 0, 30, 1.0),), (0,), (1.0,)),
+        Layer("whoosh", "3x Osc", (Note(C5, 0, 160, 1.0),), (0,), (1.0,)),
+    )),
+    # Recipe 7: wire rolling noise with narrow resonances; the processor closes the loop
+    Sound("rail_loop", "mecanica", 2, 1, False, 1, 2, 1.7, (
+        Layer("rodar", "3x Osc", (Note(C5, 0, 1600, 1.0),), (0,), (1.0,)),
+    ), loop=True),
+    # Recipe 7: falling tone (5 semitones in 180 ms) + band-pass sweep down: the ball rolled back
+    Sound("rail_back", "mecanica", 2, 3, False, 1, 1, 0.25, (
+        Layer("caida", "Fruity DX10", (Note(C5 + 7, 0, 180, 1.0),), (0,), (1.0,)),
+        Layer("ruido", "3x Osc", (Note(C5, 0, 180, 1.0),), (0,), (1.0,)),
+    )),
+    # Recipe 7: metal drop + quick C5 E5 G5 arpeggio
+    Sound("rail_out", "mecanica", 2, 4, False, 1, 1, 0.35, (
+        Layer("golpe", "Fruit Kick", (Note(C5, 0, 40, 1.0),), (0,), (1.0,)),
+        Layer("arpegio", "Fruity DX10", (Note(C5, 0, 80, 1.0), Note(C5 + 4, 50, 80, 1.0), Note(C5 + 7, 100, 150, 1.0)),
+              (0,), (1.0,)),
+    )),
+    # Recipe 8: hollow capture thud + charge pulses speeding up and rising, exactly 0.80 s
+    Sound("lock_in", "mecanica", 2, 4, False, 1, 1, 0.8, (
+        Layer("captura", "Fruit Kick", (Note(C5, 0, 60, 1.0),), (0,), (1.0,)),
+        Layer("carga", "Fruity DX10", tuple(Note(48 + k, t, 22, 0.55 + 0.03 * k) for k, t in enumerate(
+            (50, 170, 270, 350, 420, 480, 530, 575, 615, 650, 685, 715, 745))), (0,), (1.0,)),
+    ), exact_s=0.80),
+    # Recipe 8: solenoid hit + bright C major chord when the lock fires
+    Sound("lock_fire", "mecanica", 2, 4, False, 1, 1, 0.3, (
+        Layer("solenoide", "Fruit Kick", (Note(C5, 0, 50, 1.0),), (0,), (1.0,)),
+        Layer("acorde", "Fruity DX10", (Note(C5, 0, 220, 0.8), Note(C5 + 4, 0, 220, 0.8), Note(C5 + 7, 0, 220, 0.8)),
+              (0,), (1.0,)),
+    )),
+    # Recipe 8: drop into the hole + coil buzz charging, exactly 0.90 s
+    Sound("kickout_in", "mecanica", 2, 4, False, 1, 1, 0.9, (
+        Layer("caida", "Fruit Kick", (Note(C5, 0, 60, 1.0),), (0,), (1.0,)),
+        Layer("bobina", "Fruity DX10", (Note(45, 100, 780, 0.7),), (0,), (1.0,)),
+    ), exact_s=0.90),
+    # Recipe 8: dry piston shot + noise burst + chime
+    Sound("kickout_fire", "mecanica", 2, 4, False, 1, 1, 0.3, (
+        Layer("piston", "Fruit Kick", (Note(C5, 0, 45, 1.0),), (0,), (1.0,)),
+        Layer("ruido", "3x Osc", (Note(C5, 0, 40, 1.0),), (0,), (1.0,)),
+        Layer("chime", "Fruity DX10", (Note(C5 + 7, 20, 180, 0.8),), (0,), (1.0,)),
+    )),
+    # Recipe 9: vibrating metal clash (ratio ~3.14) + bright C5 -> G5 pulse: saved by the gate
+    Sound("valla_save", "mecanica", 2, 3, False, 1, 1, 0.25, (
+        Layer("choque", "Fruity DX10", (Note(C5 + 12, 0, 60, 1.0),), (0,), (1.0,)),
+        Layer("pulso", "Fruity DX10", (Note(C5, 0, 70, 0.8), Note(C5 + 7, 80, 110, 0.8)), (0,), (1.0,)),
+    )),
+    # Recipe 9: same clash + gate going down an octave + final clunk at 250 ms
+    Sound("valla_break", "mecanica", 2, 4, False, 1, 1, 0.4, (
+        Layer("choque", "Fruity DX10", (Note(C5 + 12, 0, 60, 1.0),), (0,), (1.0,)),
+        Layer("baja", "Fruity DX10", (Note(55, 30, 220, 0.9),), (0,), (1.0,)),
+        Layer("clunk", "Fruit Kick", (Note(C5, 250, 60, 1.0),), (0,), (1.0,)),
+    )),
+    # Recipe 10: noise crack + heavy plunger hit, saturated
+    Sound("knocker", "mecanica", 2, 5, False, 1, 1, 0.15, (
+        Layer("crack", "3x Osc", (Note(C5, 0, 30, 1.0),), (0,), (1.0,)),
+        Layer("golpe", "Fruit Kick", (Note(C5, 0, 80, 1.0),), (0,), (1.0,)),
+    )),
+    # Recipe 10: softer knocker + bright C5 E5 G5 C6 arpeggio
+    Sound("skill_shot", "mecanica", 2, 5, True, 1, 1, 0.6, (
+        Layer("golpe", "Fruit Kick", (Note(C5, 0, 70, 0.7),), (0,), (1.0,)),
+        Layer("arpegio", "Fruity DX10", (Note(C5, 0, 65, 1.0), Note(C5 + 4, 65, 65, 1.0), Note(C5 + 7, 130, 65, 1.0),
+                                         Note(C5 + 12, 195, 300, 1.0)), (0,), (1.0,)),
+    )),
+    # Recipe 10: full knocker + five-note arcade fanfare C5 G5 E5 G5 C6
+    Sound("new_record", "mecanica", 2, 5, True, 1, 1, 1.0, (
+        Layer("golpe", "Fruit Kick", (Note(C5, 0, 80, 1.0),), (0,), (1.0,)),
+        Layer("fanfarria", "Fruity DX10", (Note(C5, 0, 110, 1.0), Note(C5 + 7, 120, 110, 1.0), Note(C5 + 4, 240, 110, 1.0),
+                                           Note(C5 + 7, 360, 110, 1.0), Note(C5 + 12, 480, 420, 1.0)), (0,), (1.0,)),
+    )),
+    # Recipe 11: trough coil + the ball bouncing twice on the plunger (90 ms softer, 145 ms very soft)
+    Sound("ball_serve", "mecanica", 2, 3, False, 1, 1, 0.3, (
+        Layer("bobina", "Fruit Kick", (Note(C5, 0, 30, 1.0),), (0,), (1.0,)),
+        Layer("rebote", "Fruit Kick", (Note(C5, 90, 25, 0.6), Note(C5, 145, 20, 0.35)), (0,), (1.0,)),
+    )),
 )
 
 

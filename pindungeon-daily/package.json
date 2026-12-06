@@ -14,7 +14,7 @@
     "prettier": "prettier --write .",
     "test:types": "tsc --build",
     "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"src/**/*.test.ts\"",
-    "test:fisica": "node herramientas/prueba_skill.mjs && node herramientas/prueba_piezas.mjs",
+    "test:fisica": "node herramientas/prueba_skill.mjs && node herramientas/prueba_piezas.mjs && node herramientas/prueba_sonidos.mjs",
     "build:itch": "vite build --config herramientas/vite.itch.config.mjs --mode itch && python herramientas/empacar_itch.py"
   },
   "engines": {

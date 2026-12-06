@@ -5,6 +5,7 @@ import { readFileSync } from "fs";
 import { MesaGemini, PUNTOS, TUNING } from "../src/client/pinball/fisicaGemini.js";
 import { leerMesaNocturna } from "../src/client/pinball/mesaNocturna.js";
 import { leerMesaAGY } from "../src/client/pinball/mesaAGY.js";
+import { G_PLANE } from "../src/client/pinball/rail.js";
 
 const LECTORES = { nocturna: leerMesaNocturna, gemini: undefined, ciberciudad: leerMesaAGY, espacio: leerMesaAGY, templo: leerMesaAGY };
 const leer = (m) => JSON.parse(readFileSync(new URL(`../src/client/pinball/mesa_${m}.json`, import.meta.url), "utf8"));
@@ -64,6 +65,29 @@ for (const m of Object.keys(LECTORES)) {
       assert.equal(t.inLane, false, `${m} ${f}: la bola regreso al carril`);
     }
     assert.ok(salio, `${m} ${f}: la bola no salio del carril`);
+  }
+}
+// realistic plunger: speed grows with the pull (spring energy ~ pull^2, so speed ~ pull)
+assert.equal(TUNING.launchMin, 0);
+// heavier ball: real 6.5 degree slope (980 px/s^2); speeds scale with sqrt(g) so every path stays the same
+const K = Math.sqrt(980 / 720);
+assert.equal(TUNING.gravity, 980);
+assert.equal(G_PLANE, 980);
+assert.ok(Math.abs(TUNING.launchMax - 1800 * K) < 1e-9 && Math.abs(TUNING.maxSpeed - 1800 * K) < 1e-9);
+assert.equal(TUNING.ballRestitution, 0.36);
+// weak pulls don't make it out: the ball climbs part of the lane and rolls back, in the 5 tables
+for (const m of Object.keys(LECTORES)) {
+  for (const f of [0.05, 0.3, 0.5]) {
+    const t = nueva(m);
+    t.launch(f);
+    let volvio = false;
+    for (let i = 0; i < 240 * 4 && !volvio; i++) {
+      t.step(1 / 240);
+      t.events.length = 0;
+      assert.ok(t.ballPos().x >= t.mesa.carrilX, `${m} ${f}: la bola salio del carril`);
+      volvio = t.inLane;
+    }
+    assert.ok(volvio, `${m} ${f}: la bola no regreso al carril`);
   }
 }
 console.log("prueba_skill: todo bien");

@@ -11,15 +11,393 @@
       "duration_s": [
         0.0655,
         0.0656,
-        0.0677
+        0.0672
       ],
       "peak_db": [
-        -5.3,
-        -5.95,
-        -5.25
+        -4.09,
+        -5.52,
+        -3.46
       ],
       "channels": 1,
       "level": 2,
+      "loop": false
+    },
+    "flipper_down": {
+      "project": "mecanica",
+      "files": [
+        "sfx_flipper_down_01.m4a",
+        "sfx_flipper_down_02.m4a"
+      ],
+      "duration_s": [
+        0.0355,
+        0.0354
+      ],
+      "peak_db": [
+        -7.63,
+        -8.76
+      ],
+      "channels": 1,
+      "level": 1,
+      "loop": false
+    },
+    "plunger_tick": {
+      "project": "mecanica",
+      "files": [
+        "sfx_plunger_tick.m4a"
+      ],
+      "duration_s": [
+        0.0699
+      ],
+      "peak_db": [
+        -5.68
+      ],
+      "channels": 1,
+      "level": 2,
+      "loop": false
+    },
+    "plunger_release_soft": {
+      "project": "mecanica",
+      "files": [
+        "sfx_plunger_release_soft.m4a"
+      ],
+      "duration_s": [
+        0.2671
+      ],
+      "peak_db": [
+        -2.32
+      ],
+      "channels": 1,
+      "level": 3,
+      "loop": false
+    },
+    "plunger_release_hard": {
+      "project": "mecanica",
+      "files": [
+        "sfx_plunger_release_hard.m4a"
+      ],
+      "duration_s": [
+        0.2671
+      ],
+      "peak_db": [
+        -2.26
+      ],
+      "channels": 1,
+      "level": 3,
+      "loop": false
+    },
+    "bumper_mech": {
+      "project": "mecanica",
+      "files": [
+        "sfx_bumper_mech_01.m4a",
+        "sfx_bumper_mech_02.m4a",
+        "sfx_bumper_mech_03.m4a"
+      ],
+      "duration_s": [
+        0.1241,
+        0.1205,
+        0.1268
+      ],
+      "peak_db": [
+        -2.18,
+        -4.15,
+        -3.04
+      ],
+      "channels": 1,
+      "level": 3,
+      "loop": false
+    },
+    "sling": {
+      "project": "mecanica",
+      "files": [
+        "sfx_sling_01.m4a",
+        "sfx_sling_02.m4a",
+        "sfx_sling_03.m4a"
+      ],
+      "duration_s": [
+        0.0624,
+        0.0605,
+        0.0615
+      ],
+      "peak_db": [
+        -4.15,
+        -5.89,
+        -5.12
+      ],
+      "channels": 1,
+      "level": 2,
+      "loop": false
+    },
+    "target_mech": {
+      "project": "mecanica",
+      "files": [
+        "sfx_target_mech_01.m4a",
+        "sfx_target_mech_02.m4a"
+      ],
+      "duration_s": [
+        0.1092,
+        0.1074
+      ],
+      "peak_db": [
+        -2.4,
+        -2.93
+      ],
+      "channels": 1,
+      "level": 3,
+      "loop": false
+    },
+    "drain": {
+      "project": "mecanica",
+      "files": [
+        "sfx_drain.m4a"
+      ],
+      "duration_s": [
+        0.4053
+      ],
+      "peak_db": [
+        -1.44
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "game_over": {
+      "project": "mecanica",
+      "files": [
+        "sfx_game_over.m4a"
+      ],
+      "duration_s": [
+        1.5126
+      ],
+      "peak_db": [
+        -2.33
+      ],
+      "channels": 2,
+      "level": 5,
+      "loop": false
+    },
+    "plunger_max": {
+      "project": "mecanica",
+      "files": [
+        "sfx_plunger_max.m4a"
+      ],
+      "duration_s": [
+        0.136
+      ],
+      "peak_db": [
+        -5.3
+      ],
+      "channels": 1,
+      "level": 2,
+      "loop": false
+    },
+    "rail_in": {
+      "project": "mecanica",
+      "files": [
+        "sfx_rail_in.m4a"
+      ],
+      "duration_s": [
+        0.2158
+      ],
+      "peak_db": [
+        -2.72
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "rail_loop": {
+      "project": "mecanica",
+      "files": [
+        "sfx_rail_loop.m4a"
+      ],
+      "duration_s": [
+        1.5122
+      ],
+      "peak_db": [
+        -8.9
+      ],
+      "channels": 1,
+      "level": 1,
+      "loop": true
+    },
+    "rail_back": {
+      "project": "mecanica",
+      "files": [
+        "sfx_rail_back.m4a"
+      ],
+      "duration_s": [
+        0.2892
+      ],
+      "peak_db": [
+        -2.94
+      ],
+      "channels": 1,
+      "level": 3,
+      "loop": false
+    },
+    "rail_out": {
+      "project": "mecanica",
+      "files": [
+        "sfx_rail_out.m4a"
+      ],
+      "duration_s": [
+        0.395
+      ],
+      "peak_db": [
+        -1.7
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "lock_in": {
+      "project": "mecanica",
+      "files": [
+        "sfx_lock_in.m4a"
+      ],
+      "duration_s": [
+        0.8
+      ],
+      "peak_db": [
+        -1.46
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "lock_fire": {
+      "project": "mecanica",
+      "files": [
+        "sfx_lock_fire.m4a"
+      ],
+      "duration_s": [
+        0.3695
+      ],
+      "peak_db": [
+        -1.74
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "kickout_in": {
+      "project": "mecanica",
+      "files": [
+        "sfx_kickout_in.m4a"
+      ],
+      "duration_s": [
+        0.9
+      ],
+      "peak_db": [
+        -1.48
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "kickout_fire": {
+      "project": "mecanica",
+      "files": [
+        "sfx_kickout_fire.m4a"
+      ],
+      "duration_s": [
+        0.3252
+      ],
+      "peak_db": [
+        -2.34
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "valla_save": {
+      "project": "mecanica",
+      "files": [
+        "sfx_valla_save.m4a"
+      ],
+      "duration_s": [
+        0.2749
+      ],
+      "peak_db": [
+        -3.55
+      ],
+      "channels": 1,
+      "level": 3,
+      "loop": false
+    },
+    "valla_break": {
+      "project": "mecanica",
+      "files": [
+        "sfx_valla_break.m4a"
+      ],
+      "duration_s": [
+        0.3352
+      ],
+      "peak_db": [
+        -1.47
+      ],
+      "channels": 1,
+      "level": 4,
+      "loop": false
+    },
+    "knocker": {
+      "project": "mecanica",
+      "files": [
+        "sfx_knocker.m4a"
+      ],
+      "duration_s": [
+        0.088
+      ],
+      "peak_db": [
+        -1.27
+      ],
+      "channels": 1,
+      "level": 5,
+      "loop": false
+    },
+    "skill_shot": {
+      "project": "mecanica",
+      "files": [
+        "sfx_skill_shot.m4a"
+      ],
+      "duration_s": [
+        0.6465
+      ],
+      "peak_db": [
+        -2.04
+      ],
+      "channels": 2,
+      "level": 5,
+      "loop": false
+    },
+    "new_record": {
+      "project": "mecanica",
+      "files": [
+        "sfx_new_record.m4a"
+      ],
+      "duration_s": [
+        1.0468
+      ],
+      "peak_db": [
+        -1.67
+      ],
+      "channels": 2,
+      "level": 5,
+      "loop": false
+    },
+    "ball_serve": {
+      "project": "mecanica",
+      "files": [
+        "sfx_ball_serve.m4a"
+      ],
+      "duration_s": [
+        0.169
+      ],
+      "peak_db": [
+        -2.89
+      ],
+      "channels": 1,
+      "level": 3,
       "loop": false
     }
   }
