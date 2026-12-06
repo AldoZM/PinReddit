@@ -34,7 +34,7 @@ function crearForma(nivel: NivelCombo, fase: number): FormaGlobo {
   const py: number[] = [];
   for (let i = 0; i < PUNTOS; i++) {
     const t = (i / PUNTOS) * 2 * Math.PI;
-    const r = 1 + amp * (tri((t * picos) / (2 * Math.PI) + (fase * 0.8) / FASES_GLOBO) - 0.5) * 2;
+    const r = 1 + amp * (tri((t * picos) / (2 * Math.PI) + fase / FASES_GLOBO) - 0.5) * 2;
     px.push(CENTRO_GLOBO.x + RADIOS_GLOBO.x * r * Math.cos(t));
     py.push(CENTRO_GLOBO.y + RADIOS_GLOBO.y * r * Math.sin(t));
   }
