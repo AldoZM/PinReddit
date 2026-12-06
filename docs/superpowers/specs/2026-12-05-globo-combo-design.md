@@ -82,3 +82,40 @@ termina y muestra el total.
 Pulidos que se vieron en el GIF de antes y quedan en la lista: pop-ups `+100` difíciles de leer
 (sin contorno), chispas y ondas casi invisibles en celular, el `+100` del DMD encima de `HOLD TO LAUNCH`,
 y el barrido de paleta que casi nunca sale (hallazgo de la revisión de código).
+
+## Ampliación aprobada (2026-12-05): rangos con palabras y frenesí
+
+Maqueta aprobada: `maqueta_globo6.py` / `globo_v6.gif` (scratchpad de la sesión; copia en `.superpowers/sdd/2026-12-05-globo-combo/`).
+Sustituye la tabla de 4 niveles de arriba **solo para el globo**; LEDs, calor del tablero, estela y pulso de pantalla siguen con `nivelCombo()` (fever desde 10).
+
+**Tono:** al principio se burlan de ti, luego se pone "cool" y al final se vuelve "freak" (como Pizza Tower, con palabras propias).
+Abajo de 9 golpes las palabras van en **minúsculas**; desde 9, en MAYÚSCULAS.
+
+| Desde | Palabra | Familia de color | Picos | Amplitud | Temblor |
+|---|---|---|---|---|---|
+| 2 | (ninguna) | oro | 0 | 0 | 0 |
+| 3 | `meh...` | oro | 9 | 0.03 | 0 |
+| 5 | `okay i guess` | oro | 9 | 0.05 | 0 |
+| 7 | `lucky shot?` | oro | 9 | 0.07 | 0 |
+| 9 | `NOT BAD` | naranja | 11 | 0.09 | 1 |
+| 11 | `SMOOTH` | naranja | 11 | 0.11 | 1 |
+| 13 | `SLICK!` | cian | 14 | 0.14 | 2 |
+| 15 | `STYLISH!` | cian | 14 | 0.17 | 2 |
+| 18 | `UNHINGED` | magenta | 17 | 0.20 | 2 |
+| 21 | `FERAL!!` | magenta | 17 | 0.20 | 3 |
+| 24 | `DERANGED` | arcoíris | 20 | 0.20 | 3 |
+| 27 | `MONSTROUS` | arcoíris | 22 | 0.20 | 3 |
+| 30+ | `FREAK!!!` | arcoíris | 24 | 0.20 | 3 |
+
+Familias (contorno encendido / número): oro `#feae34`/`#feae34`; naranja `#f77622`/`#e43b44`; cian: contorno alterna `#ffffff` y `#2ce8f5`, número `#2ce8f5`;
+magenta: contorno alterna `#ff0044` y `#feae34`, número `#ff0044`; arcoíris: contorno y número recorren `#feae34`, `#f77622`, `#e43b44`, `#2ce8f5`, `#63c74d`.
+El parpadeo rojo del último cuarto del tiempo sigue ganando sobre todo.
+
+**Frenesí** `f = clamp((combo − 12) / 18, 0, 1)` (empieza en 13, máximo en 30), todo visual, sin cambiar `COMBO_VENTANA`:
+- los picos giran más rápido (velocidad × `1 + 4f`);
+- franjas que corren sobre el contorno encendido (1 de cada 3 pixeles en blanco, o amarillo `#fee761` si el contorno ya es blanco), más rápidas con `f`;
+- chispas de pixeles (blanco y `#fee761`, `2 + 6f`) que salen del punto del contorno que se está vaciando;
+- cada letra de la palabra tiembla por separado (hasta ±2 px con `f`);
+- el globo "respira" (radio ±5 % con `f`, rápido).
+
+Después de 30 se queda en `FREAK!!!` (decisión de Claude: con el prefijo `VERY` las palabras no caben). Las palabras deben caber dentro del globo a zoom 1.
