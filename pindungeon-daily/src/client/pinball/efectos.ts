@@ -13,7 +13,7 @@ const MARGEN_Y_MIN = 22;
 const MARGEN_Y_MAX = 480;
 const DIST_SOLAPE = 22;
 const VENTANA_SOLAPE = 0.25;
-const DUR_RESUMEN = 0.95;
+const DUR_RESUMEN = 1.5;
 
 export type TierPopup = 0 | 1 | 2 | 3;
 export type NivelCombo = 'none' | 'warm' | 'hot' | 'fever';
@@ -120,14 +120,17 @@ export function calorCombo(hits: number): number {
   return clamp((hits - 2) / 8, 0, 1);
 }
 
-function cerrarCombo(s: EstadoEfectos): void {
-  if (s.combo >= 3) {
+// returns true when a summary was created (combo of 3+ closed)
+function cerrarCombo(s: EstadoEfectos): boolean {
+  const cerrado = s.combo >= 3;
+  if (cerrado) {
     s.resumen = { hits: s.combo, puntos: s.comboPuntos, t: 0, dur: DUR_RESUMEN };
   }
   s.combo = 0;
   s.comboTimer = 0;
   s.comboPuntos = 0;
   s.comboPulso = 0;
+  return cerrado;
 }
 
 function crearPopup(
@@ -248,7 +251,7 @@ export function avanzarEfectos(
   s: EstadoEfectos,
   dt: number,
   scoreActual: number
-): { nuevoRecord: boolean } {
+): { nuevoRecord: boolean; comboCerrado: boolean } {
   const d = clamp(dt, 0, DT_MAX);
   s.hitstop = Math.max(0, s.hitstop - d);
   s.trauma = Math.max(0, s.trauma - 4.5 * d);
@@ -256,9 +259,10 @@ export function avanzarEfectos(
   s.drainPulso = Math.max(0, s.drainPulso - d);
   s.comboPulso = Math.max(0, s.comboPulso - d);
 
+  let comboCerrado = false;
   if (s.combo > 0) {
     s.comboTimer = Math.max(0, s.comboTimer - d);
-    if (s.comboTimer <= 0) cerrarCombo(s);
+    if (s.comboTimer <= 0) comboCerrado = cerrarCombo(s);
   }
 
   if (s.resumen) {
@@ -285,7 +289,7 @@ export function avanzarEfectos(
     s.trauma = clamp(s.trauma + 0.4, 0, 1);
   }
 
-  return { nuevoRecord };
+  return { nuevoRecord, comboCerrado };
 }
 
 // deterministic micro-shake offset in Three.js units (~1..3 logical px); exact zero at rest

@@ -1040,7 +1040,8 @@ function loop(now) {
     if (rp?.nombre === "r1" && rp.progress > 0.25 && rp.progress < 0.5) pianoVisual?.pulsarDomo();
     if (step.melodyTitle) marcador.avisar(step.melodyTitle, 1.4);
   }
-  const { nuevoRecord } = avanzarEfectos(efectos, dt, table.score);
+  const { nuevoRecord, comboCerrado } = avanzarEfectos(efectos, dt, table.score);
+  if (comboCerrado) sfx.play("combo_pop");
   if (nuevoRecord) {
     music.duck("new_record");
     if (pianoState && pianoSynth) {

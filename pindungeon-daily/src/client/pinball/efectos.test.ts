@@ -73,8 +73,34 @@ void test('combo expiration creates summary when hits >= 3 and resets state', ()
   assert.equal(s.comboPuntos, 0);
   assert.equal(s.resumen?.hits, 4);
   assert.equal(s.resumen?.puntos, 400);
-  tick(s, 1.1, 400);
+  tick(s, 1.6, 400);
   assert.equal(s.resumen, null);
+});
+
+void test('comboCerrado fires once, only for 3+ combos', () => {
+  const s = crearEfectos(0);
+  for (let i = 0; i < 3; i++) registrarEvento(s, { kind: 'bumper', puntos: 100, sx: 120, sy: 200 });
+  let veces = 0;
+  for (let t = 0; t < COMBO_VENTANA + 1; t += 0.05) if (avanzarEfectos(s, 0.05, 0).comboCerrado) veces++;
+  assert.equal(veces, 1);
+  assert.ok(s.resumen && s.resumen.dur === 1.5);
+
+  const d = crearEfectos(0);
+  for (let i = 0; i < 2; i++) registrarEvento(d, { kind: 'bumper', puntos: 100, sx: 120, sy: 200 });
+  let cerrado = false;
+  for (let t = 0; t < COMBO_VENTANA + 1; t += 0.05) cerrado ||= avanzarEfectos(d, 0.05, 0).comboCerrado;
+  assert.equal(cerrado, false);
+  assert.equal(d.resumen, null);
+});
+
+void test('a new hit during the summary brings the live bubble back', () => {
+  const s = crearEfectos(0);
+  for (let i = 0; i < 3; i++) registrarEvento(s, { kind: 'bumper', puntos: 100, sx: 120, sy: 200 });
+  tick(s, COMBO_VENTANA + 0.1, 0);
+  assert.ok(s.resumen);
+  registrarEvento(s, { kind: 'bumper', puntos: 100, sx: 120, sy: 200 });
+  assert.equal(s.resumen, null);
+  assert.equal(s.combo, 1);
 });
 
 void test('popup pool caps at MAX_POPUPS, separates close spawns, and clamps bounds', () => {
