@@ -11,36 +11,39 @@
 //
 // La misma clase corre otras mesas: opciones.leer es la funcion que convierte su JSON (mesaNocturna.js).
 import { World, Vec2, Circle, Polygon, Edge, RevoluteJoint } from "planck";
-import { K, leerMesa } from "./mesaGemini.js";
-import { RailPath, RailRide } from "./rail.js";
+import { K as K_MESA, leerMesa } from "./mesaGemini.js";
+import { G_PLANE, G_SCALE as K, RailPath, RailRide } from "./rail.js";
 
 export const PX = 32; // px por metro, como PinDungeon (love.physics.setMeter(32))
 const m = (px) => px / PX;
 const V = (x, y) => new Vec2(m(x), m(y));
 
 export const TUNING = {
-  gravity: 720,
-  flipperTorque: 4200000 / (PX * PX),
-  flipperUp: 22,
-  flipperDown: 20,
+  // heavier ball: real table slope; speeds below are the PinDungeon ones times K = sqrt(980 / 720)
+  gravity: G_PLANE,
+  flipperTorque: (4200000 / (PX * PX)) * K * K,
+  flipperUp: 22 * K,
+  flipperDown: 20 * K,
   flipperDensity: 4.0,
-  ballRestitution: 0.42,
+  ballRestitution: 0.36, // steel ball on rubber: less bounce reads as weight
   ballFriction: 0.04,
-  ballDamping: 0.08,
-  maxSpeed: 1800,
-  bumperKick: 620,
-  slingKick: 520,
-  launchMin: 1400,
-  launchMax: 1800, // the table caps every ball at maxSpeed, so more than this does nothing
+  ballDamping: 0.08 * K,
+  maxSpeed: 1800 * K,
+  bumperKick: 620 * K,
+  slingKick: 520 * K,
+  // speed grows with the pull like a real spring (energy ~ pull^2, so speed ~ pull): below ~65 % the
+  // ball climbs part of the lane and rolls back (exit needs ~1,200 * K px/s in the 5 tables)
+  launchMin: 0,
+  launchMax: 1800 * K, // the table caps every ball at maxSpeed, so more than this does nothing
   // cuanto cuesta subir en cada riel (ver rail.js); se calibra con la sonda
   zCost: { balcon: 0.3, cripta: 0.3, r3: 1, r4: 1 },
   lockTime: 0.8,
   kickoutTime: 0.9,
-  kickoutSpeed: 520,
+  kickoutSpeed: 520 * K,
   // empujon automatico si la bola se queda quieta en la mesa (encima de algo plano), como el nudge de los
   // pinballs de video; no cuenta si esta sobre una paleta (ahi el jugador decide cuando tirar)
   nudgeAfter: 1.5,
-  nudgeSpeed: 420,
+  nudgeSpeed: 420 * K,
   // skill shot: releasing the plunger inside this band (whole percent, as shown) scores PUNTOS.skill
   skillMin: 0.72,
   skillMax: 0.84,
@@ -253,7 +256,7 @@ export class MesaGemini {
       this.skillListo = false;
       const pct = Math.round(Math.max(0, Math.min(1, power)) * 100);
       if (pct >= Math.round(TUNING.skillMin * 100) && pct <= Math.round(TUNING.skillMax * 100)) {
-        this.events.push({ kind: "skill", puntos: this.sumar("skill"), x: p.x * PX, y: p.y * PX, z: 16 * K });
+        this.events.push({ kind: "skill", puntos: this.sumar("skill"), x: p.x * PX, y: p.y * PX, z: 16 * K_MESA });
       }
     }
   }
@@ -307,7 +310,7 @@ export class MesaGemini {
     // ignora la que va de salida (al regresar de la rampa) o de lado
     if (along < 40) return;
     this.subirRiel(nombre, along);
-    this.events.push({ kind: "rail_in", riel: nombre, x: r.def.boca.x, y: r.def.boca.y, z: 14 * K });
+    this.events.push({ kind: "rail_in", riel: nombre, x: r.def.boca.x, y: r.def.boca.y, z: 14 * K_MESA });
   }
 
   finDeRiel(out) {
@@ -358,20 +361,20 @@ export class MesaGemini {
     v.hit = 0.25;
     v.espera = 0.6;
     this.stats.vallas = (this.stats.vallas ?? 0) + 1;
-    this.events.push({ kind: "valla", valla: v.nombre, quedan: VALLA_PASADAS - v.golpes, x: (v.a[0] + v.b[0]) / 2, y: (v.a[1] + v.b[1]) / 2, z: 12 * K });
+    this.events.push({ kind: "valla", valla: v.nombre, quedan: VALLA_PASADAS - v.golpes, x: (v.a[0] + v.b[0]) / 2, y: (v.a[1] + v.b[1]) / 2, z: 12 * K_MESA });
     if (v.golpes >= VALLA_PASADAS) v.fixture.setSensor(true); // se baja: ya no choca
   }
 
   entrarPortal(p) {
     this.stats[p.nombre]++;
-    this.events.push({ kind: "portal", portal: p.nombre, x: p.x, y: p.y, z: 16 * K });
+    this.events.push({ kind: "portal", portal: p.nombre, x: p.x, y: p.y, z: 16 * K_MESA });
     this.portal = p;
     this.detener("portal", p.x, p.y, p.espera);
   }
 
   entrarKickout() {
     this.stats.kickouts++;
-    this.events.push({ kind: "kickout", puntos: this.sumar("kickout"), x: this.mesa.kickout.x, y: this.mesa.kickout.y, z: 16 * K });
+    this.events.push({ kind: "kickout", puntos: this.sumar("kickout"), x: this.mesa.kickout.x, y: this.mesa.kickout.y, z: 16 * K_MESA });
     this.detener("kickout", this.mesa.kickout.x, this.mesa.kickout.y, TUNING.kickoutTime);
   }
 
@@ -397,9 +400,11 @@ export class MesaGemini {
           // el desviador alterna: una bola baja por el riel 3 (inlane izquierdo), la siguiente por el 4
           const nombre = this.siguienteRiel;
           this.siguienteRiel = nombre === "r3" ? "r4" : "r3";
+          this.events.push({ kind: "lock_fire" });
           this.subirRiel(nombre, 120);
         } else {
           const k = TUNING.kickoutSpeed;
+          this.events.push({ kind: "kickout_fire" });
           this.soltar(this.mesa.kickout.x, this.mesa.kickout.y + this.mesa.rBola, -0.25 * k, 0.97 * k);
         }
       }
@@ -414,7 +419,7 @@ export class MesaGemini {
       else if (ev.type === "blanco") {
         ev.ref.hit = 0.25;
         this.stats.blancos++;
-        this.events.push({ kind: "blanco", ref: ev.ref, puntos: this.sumar("blanco"), x: ev.ref.cx, y: ev.ref.cy, z: 14 * K });
+        this.events.push({ kind: "blanco", ref: ev.ref, puntos: this.sumar("blanco"), x: ev.ref.cx, y: ev.ref.cy, z: 14 * K_MESA });
       } else if (ev.type === "boca" && this.cooldown <= 0) this.entrarBoca(ev.riel);
       else if (ev.type === "kickout" && this.cooldown <= 0) this.entrarKickout();
       else if (ev.type === "portal" && this.cooldown <= 0) this.entrarPortal(ev.ref);
@@ -424,7 +429,7 @@ export class MesaGemini {
         if (fl && Math.abs(fl.body.getAngularVelocity()) > 5) {
           const bp = this.ball.getPosition();
           this.flipperCooldown = 0.08;
-          this.events.push({ kind: "flipper", right: ev.right, x: bp.x * PX, y: bp.y * PX, z: 12 * K });
+          this.events.push({ kind: "flipper", right: ev.right, x: bp.x * PX, y: bp.y * PX, z: 12 * K_MESA });
         }
       }
     }
@@ -461,7 +466,7 @@ export class MesaGemini {
           this.inLane = false;
         } else {
           this.bola++;
-          this.events.push({ kind: "drain", bola: this.bola, x, y: this.mesa.alto, z: 8 * K });
+          this.events.push({ kind: "drain", bola: this.bola, x, y: this.mesa.alto, z: 8 * K_MESA });
           this.resetBall();
         }
       }
@@ -490,7 +495,7 @@ export class MesaGemini {
       puntos: this.sumar(kind),
       x: kind === "bumper" ? cx : bp.x * PX,
       y: kind === "bumper" ? cy : bp.y * PX,
-      z: (kind === "bumper" ? 18 : 12) * K,
+      z: (kind === "bumper" ? 18 : 12) * K_MESA,
       nombre: ref?.nombre,
     });
   }

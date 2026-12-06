@@ -13,6 +13,8 @@ import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
 import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
 import { montarLeds, montarLedsCombo } from "./ledsRiel.js";
+import { createSfx } from "./audio.ts";
+import { chargeCue, eventCues, NEW_RECORD_DELAY, releaseSound } from "./sfx.ts";
 import { montarEmbolo } from "./plunger3d.js";
 import {
   COMBO_VENTANA,
@@ -413,7 +415,7 @@ function moverLiquido(dt) {
   if (!liquido || dt <= 0) return;
   const v = table.modo === "mesa" ? table.ball.getLinearVelocity() : null;
   const { ax, ay, kick } = driveStep(liqDrive, v ? v.x * PX : 0, v ? v.y * PX : 0, dt);
-  stepLiquid(liquido, ax, ay, dt, 720, kick);
+  stepLiquid(liquido, ax, ay, dt, TUNING.gravity, kick);
   const [nx, ny, nz] = surfaceNormal(liquido);
   liqN.set(nx, ny, nz);
   liqBody.position.copy(ball.position);
@@ -738,11 +740,24 @@ function draw(now) {
 // --- controles: teclado y tactil ------------------------------------------------------------------------
 const FRANJA = { min: TUNING.skillMin, max: TUNING.skillMax };
 const lanzador = crearLanzador();
-const setFlip = (i, v) => table.setFlipper(i, v);
+const sfx = createSfx();
+// frames stop in a hidden tab, so the rail loop would keep going: cut it there
+addEventListener("visibilitychange", () => {
+  if (document.hidden) sfx.loop("rail_loop", false);
+});
+const flipDown = [false, false];
+const setFlip = (i, v) => {
+  // sound only on a real change: holding the key or a second finger doesn't retrigger it
+  if (flipDown[i] !== v) sfx.play(v ? "flipper_up" : "flipper_down");
+  flipDown[i] = v;
+  table.setFlipper(i, v);
+};
+let tickStep = -1;
 function plunger(v) {
   // al terminar la partida, Espacio o un toque empiezan otra
   if (v && table.gameOver) {
     table.nuevaPartida();
+    sfx.play("ball_serve");
     efectos = crearEfectos(leerBestActual());
     marcador.setBest(efectos.bestScore);
     window.__efectos = efectos;
@@ -755,6 +770,7 @@ function plunger(v) {
   if (v && table.inLane && lanzador.fase !== "cargando") empezar(lanzador);
   if (!v && lanzador.fase === "cargando") {
     const c = soltar(lanzador);
+    sfx.play(releaseSound(c));
     table.launch(c);
     registrarEvento(efectos, { kind: "launch", carga: c });
     fx3d.chispas(ball.position, 4 + Math.round(c * 12), RECETAS.launch, 0.7 + c * 0.5);
@@ -852,6 +868,7 @@ const GRANDES = {
 };
 const PORTAL = { hotel: "GOING UP", metro: "UNDERGROUND", resonance: "RESONANCE VUK" };
 function efecto(ev) {
+  for (const c of eventCues(ev)) sfx.play(c.name, 1, c.delay);
   music.duck(ev.kind, ev.riel);
   if (pianoState && pianoSynth) {
     const res = pianoForEvent(pianoState, ev);
@@ -946,7 +963,10 @@ function efecto(ev) {
       break;
     case "game_over":
       // daily games count for this post's best (the one that can be shared); free play for this table's
-      recordGame(ALMACEN, ev.score, MODO === "daily" ? { mode: "daily", key: dailyKey(POST_ID, Date.now()) } : { mode: "free", table: MESA });
+      {
+        const r = recordGame(ALMACEN, ev.score, MODO === "daily" ? { mode: "daily", key: dailyKey(POST_ID, Date.now()) } : { mode: "free", table: MESA });
+        if (r.newBest && ev.score > 0) sfx.play("new_record", 1, NEW_RECORD_DELAY);
+      }
       nivel("gameover");
       break;
   }
@@ -979,6 +999,16 @@ function loop(now) {
   worst = Math.max(worst, now - last);
   last = now;
   avanzar(lanzador, dt);
+  // ratchet tick every 10 % of charge, higher as it fills
+  if (lanzador.fase === "cargando") {
+    const pct = porcentaje(cargaMostrada(lanzador));
+    const step = Math.floor(pct / 10);
+    if (step !== tickStep) {
+      const c = chargeCue(pct);
+      sfx.play(c.name, c.rate);
+    }
+    tickStep = step;
+  } else tickStep = -1;
   if (efectos.hitstop <= 0) {
     acc += dt;
     let n = 0;
@@ -991,6 +1021,8 @@ function loop(now) {
   for (const ev of table.events.splice(0)) {
     efecto(ev);
   }
+  // the rolling sound lasts exactly as long as the ball rides a rail (ramps, lock exits, portals)
+  sfx.loop("rail_loop", table.modo === "riel");
   if (pianoState && pianoSynth) {
     const rp = table.railProgress();
     const step = stepPianoRail(pianoState, rp);

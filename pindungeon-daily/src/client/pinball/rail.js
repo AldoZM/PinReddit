@@ -58,13 +58,15 @@ export class RailPath {
   }
 }
 
-// Gravedad en el marco de la mesa (px/s^2): la componente sobre el plano es la de PinDungeon (720) y la
-// normal sale de una inclinacion de 6.5 grados, como una mesa real. Subir 100 px de riel cuesta lo mismo
-// que subir ~ 870 px de mesa.
-export const G_PLANE = 720;
+// Gravedad en el marco de la mesa (px/s^2): la componente sobre el plano es la de una mesa real de 6.5
+// grados (~1.1 m/s^2 a esta escala) y la normal sale de esa misma inclinacion. Subir 100 px de riel cuesta
+// lo mismo que subir ~ 870 px de mesa.
+export const G_PLANE = 980;
+// PinDungeon used 720; every speed was tuned there, so speeds scale by sqrt(g) to keep the same paths
+export const G_SCALE = Math.sqrt(G_PLANE / 720);
 export const TILT = (6.5 * Math.PI) / 180;
 export const G_NORMAL = G_PLANE / Math.tan(TILT);
-const ROLL_DAMP = 0.12; // 1/s, rozamiento del alambre
+const ROLL_DAMP = 0.12 * G_SCALE; // 1/s, rozamiento del alambre
 
 export class RailRide {
   // zCost: cuanto cuesta subir (1 = mesa real de 6.5 grados). En rampas altas se baja para que un buen tiro
