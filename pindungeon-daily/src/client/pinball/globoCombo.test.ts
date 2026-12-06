@@ -10,6 +10,7 @@ import {
   estiloGlobo,
   frenesi,
   indiceRango,
+  parpadeoRojo,
   zoomNumero,
   type FormaGlobo,
 } from './globoCombo.ts';
@@ -42,6 +43,7 @@ void test('every shape of every rank stays inside #fx and under its size limit',
   const versiones = [
     { nombre: 'normal', lista: FORMAS.normal, maxW: 126, maxH: 64 },
     { nombre: 'inflada', lista: FORMAS.inflada, maxW: 132, maxH: 68 },
+    { nombre: 'desinflada', lista: FORMAS.desinflada, maxW: 126, maxH: 64 },
   ];
   for (const { nombre, lista, maxW, maxH } of versiones) {
     assert.equal(lista.length, RANGOS_GLOBO.length, nombre);
@@ -57,26 +59,32 @@ void test('every shape of every rank stays inside #fx and under its size limit',
   }
 });
 
-void test('inflated shapes are bigger for ranks that can reach frenzy', () => {
+void test('breathing shapes: bigger and smaller for ranks that can reach frenzy, aliases below', () => {
   RANGOS_GLOBO.forEach((r, i) => {
-    if (r.desde < 13) return;
-    const n = FORMAS.normal[i]?.[0], inf = FORMAS.inflada[i]?.[0];
-    if (!n || !inf) throw new Error(`missing rank ${i}`);
-    const a = caja(n), b = caja(inf);
-    assert.ok(b.w > a.w && b.h > a.h, `rank ${i}`);
+    const n = FORMAS.normal[i], inf = FORMAS.inflada[i], des = FORMAS.desinflada[i];
+    if (!n || !inf || !des) throw new Error(`missing rank ${i}`);
+    if (r.desde < 13) {
+      assert.equal(inf, n, `rank ${i}`); // no frenzy: reuse the normal shapes
+      assert.equal(des, n, `rank ${i}`);
+      return;
+    }
+    n.forEach((f, fase) => {
+      const a = caja(f), b = caja(inf[fase] ?? f), c = caja(des[fase] ?? f);
+      assert.ok(b.w > a.w && b.h > a.h, `inflada rank ${i} phase ${fase}`);
+      assert.ok(c.w < a.w && c.h < a.h, `desinflada rank ${i} phase ${fase}`);
+    });
   });
 });
 
-void test('ring starts at 12 o clock and runs clockwise in every rank', () => {
-  RANGOS_GLOBO.forEach((_, r) => {
-    const f = primera(r);
+void test('ring starts at 12 o clock and runs clockwise in every rank, phase and size', () => {
+  for (const lista of [FORMAS.normal, FORMAS.inflada, FORMAS.desinflada]) lista.forEach((fases, r) => fases.forEach((f, fase) => {
     const ang = (i: number) => Math.atan2(at(f.anillo, i * 2) + f.ox - CENTRO_GLOBO.x, -(at(f.anillo, i * 2 + 1) + f.oy - CENTRO_GLOBO.y));
     const norm = (a: number) => (a / (2 * Math.PI) + 1) % 1;
-    assert.ok(norm(ang(0)) < 0.02, `rank ${r}`);    // first pixel near the top
+    assert.ok(norm(ang(0)) < 0.02, `rank ${r} phase ${fase}`);    // first pixel near the top
     const q = norm(ang(Math.floor(f.n / 4)));
-    assert.ok(q > 0.1 && q < 0.4, `rank ${r} ${q}`); // a quarter in: right side
+    assert.ok(q > 0.1 && q < 0.4, `rank ${r} phase ${fase} ${q}`); // a quarter in: right side
     for (let i = 1; i < f.n; i++) assert.ok(norm(ang(i)) >= norm(ang(i - 1)) - 1e-9);
-  });
+  }));
 });
 
 void test('round shape has no spikes, the last rank has the most', () => {
@@ -130,7 +138,21 @@ void test('colors per family', () => {
   assert.deepEqual(magenta, new Set(['#ff0044', '#feae34']));   // magenta blinking gold
   const arco = new Set([0, 80, 160, 240, 320].map((t) => estiloGlobo(30, 2.4, t).numero));
   assert.ok(arco.size >= 4);                       // rainbow cycles
-  assert.ok(new Set([0, 50, 100, 150].map((t) => estiloGlobo(30, 0.4, t).contorno)).has('#e43b44')); // red blink still wins
+});
+
+void test('red blink in the last quarter wins over every family', () => {
+  // 0.4 s left of 2.4 is under 25 %; the blink is on in odd 50 ms slots
+  assert.ok(parpadeoRojo(0.4, 50));
+  assert.ok(!parpadeoRojo(0.4, 0));
+  assert.ok(!parpadeoRojo(1.0, 50));               // 42 % left: no blink
+  assert.equal(estiloGlobo(13, 2.4, 50).contorno, '#ffffff');  // cyan family would be white here...
+  assert.equal(estiloGlobo(13, 0.4, 50).contorno, '#e43b44');  // ...but the blink turns it red
+  assert.equal(estiloGlobo(13, 0.4, 0).contorno, '#2ce8f5');   // blink off: cyan again
+  assert.equal(estiloGlobo(30, 2.4, 50).contorno, '#feae34');  // rainbow is gold at 50 ms...
+  assert.equal(estiloGlobo(30, 0.4, 50).contorno, '#e43b44');  // ...the blink still wins
+  assert.equal(estiloGlobo(9, 0.4, 50).contorno, '#e43b44');
+  assert.equal(estiloGlobo(9, 0.4, 50).numero, '#e43b44');     // orange family number stays red
+  assert.equal(estiloGlobo(5, 0.4, 50).numero, '#feae34');     // the blink only touches the outline
 });
 
 void test('number zoom: 4 on the beat, 3 normally, smaller when it would not fit', () => {

@@ -125,10 +125,10 @@ export function crearOverlay2d(canvas) {
   ];
   let arcoIdx = 0;
 
-  // comic bubble shapes ([rank][phase], normal and inflated) and their painted bodies, built once
+  // comic bubble shapes ([rank][phase] at normal, inflated and deflated size) and their bodies, built once
   const formas = crearFormasGlobo();
   const cuerpos = new Map();
-  for (const version of [formas.normal, formas.inflada]) {
+  for (const version of [formas.normal, formas.inflada, formas.desinflada]) {
     for (const fases of version) for (const f of fases) if (!cuerpos.has(f)) cuerpos.set(f, cuerpoGlobo(f));
   }
   const esqCos = new Float32Array(N_ESQUIRLAS);
@@ -235,8 +235,10 @@ export function crearOverlay2d(canvas) {
         // frenzy (0..1 from 13 hits): faster spin, breathing, running stripes, sparks, jittery word
         const f = frenesi(estado.combo);
         const fase = Math.floor((ahora * (1 + 4 * f)) / 120) % FASES_GLOBO;
-        const inflada = f > 0 && Math.sin(ahora * 0.038) * f > 0.5;
-        const forma = (inflada ? formas.inflada : formas.normal)[indiceRango(estado.combo)][fase];
+        // breathing: radii +-5 % around the normal size, deeper with frenzy
+        const respiro = Math.sin(ahora * 0.038) * f;
+        const tamano = respiro > 0.25 ? formas.inflada : respiro < -0.25 ? formas.desinflada : formas.normal;
+        const forma = tamano[indiceRango(estado.combo)][fase];
         const estilo = estiloGlobo(estado.combo, estado.comboTimer, ahora);
         const pulso = estado.comboPulso > 0;
         // per-hit 1 px tug alternates on a 33 ms clock, not per frame

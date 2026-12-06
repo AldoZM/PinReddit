@@ -21,7 +21,7 @@ export type RangoGlobo = {
   temblor: number;
 };
 
-export type FormasGlobo = { normal: FormaGlobo[][]; inflada: FormaGlobo[][] };
+export type FormasGlobo = { normal: FormaGlobo[][]; inflada: FormaGlobo[][]; desinflada: FormaGlobo[][] };
 
 export const CENTRO_GLOBO = { x: 70, y: 40 };
 export const RADIOS_GLOBO = { x: 52, y: 26 };
@@ -51,8 +51,8 @@ const CIAN = '#2ce8f5';
 const BLANCO = '#ffffff';
 const MAGENTA = '#ff0044';
 const ARCOIRIS = [ORO, NARANJA, ROJO, CIAN, '#63c74d'];
-const DESDE_FRENESI = 13; // first rank whose combo can have frenzy (inflated shapes)
-const INFLADO = 1.05;
+const SIN_FRENESI = 12; // last combo with no frenzy
+const RESPIRO = 0.05; // breathing: radii +-5 % with frenzy
 
 const PUNTOS = 160; // polygon vertices
 const GROSOR = 3; // outline thickness in px
@@ -66,7 +66,7 @@ export function indiceRango(combo: number): number {
 
 // Visual frenzy 0..1: starts after 12 hits, peaks at 30
 export function frenesi(combo: number): number {
-  return Math.min(1, Math.max(0, (combo - 12) / 18));
+  return Math.min(1, Math.max(0, (combo - SIN_FRENESI) / 18));
 }
 
 const frac = (v: number): number => v - Math.floor(v);
@@ -139,13 +139,17 @@ function crearForma({ picos, amp }: RangoGlobo, fase: number, escala: number): F
   return { w, h, ox, oy, relleno, anillo, n: borde.length };
 }
 
-// [rank][phase]; ranks that never reach frenzy reuse their normal shapes as "inflada"
+// A rank can breathe if its last combo already has frenzy (the last rank goes on forever)
+const conFrenesi = (i: number): boolean => frenesi((RANGOS_GLOBO[i + 1]?.desde ?? Infinity) - 1) > 0;
+
+// [rank][phase] at three sizes; ranks that never reach frenzy reuse their normal shapes
 export function crearFormasGlobo(): FormasGlobo {
   const fases = (r: RangoGlobo, escala: number): FormaGlobo[] =>
     Array.from({ length: FASES_GLOBO }, (_, f) => crearForma(r, f, escala));
   const normal = RANGOS_GLOBO.map((r) => fases(r, 1));
-  const inflada = RANGOS_GLOBO.map((r, i) => (r.desde >= DESDE_FRENESI ? fases(r, INFLADO) : (normal[i] ?? [])));
-  return { normal, inflada };
+  const tamano = (escala: number): FormaGlobo[][] =>
+    RANGOS_GLOBO.map((r, i) => (conFrenesi(i) ? fases(r, escala) : (normal[i] ?? [])));
+  return { normal, inflada: tamano(1 + RESPIRO), desinflada: tamano(1 - RESPIRO) };
 }
 
 // Lit outline pixels for the remaining combo time
