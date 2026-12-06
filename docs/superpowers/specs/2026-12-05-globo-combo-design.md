@@ -119,3 +119,29 @@ El parpadeo rojo del último cuarto del tiempo sigue ganando sobre todo.
 - el globo "respira" (radio ±5 % con `f`, rápido).
 
 Después de 30 se queda en `FREAK!!!` (decisión de Claude: con el prefijo `VERY` las palabras no caben). Las palabras deben caber dentro del globo a zoom 1.
+
+## Segunda ampliación aprobada (2026-12-05): rango hasta 60 y muchos colores
+
+Maqueta aprobada: `maqueta_globo8.py` / `globo_v8.gif` (copia en `.superpowers/sdd/2026-12-05-globo-combo/`).
+Sustituye la tabla de rangos de la ampliación anterior. Aldo pidió más frases para un rango grande y "muchos más colores"
+cuando el combo está alto, para que se sienta frenético.
+
+Rangos (desde, palabra, familia, picos, amplitud, temblor). Minúsculas abajo de 9, mayúsculas desde 9; después de 60 se queda en `FREAK!!!`:
+- burla (oro): 2 `` 0 0 0 · 3 `meh...` 9 0.03 0 · 4 `cute.` 10 0.038 0 · 5 `okay i guess` 10 0.047 0 · 6 `yawn...` 10 0.056 0 · 7 `lucky shot?` 11 0.064 0 · 8 `kinda ok?` 11 0.073 0
+- cool (naranja): 9 `NOT BAD` 11 0.081 1 · 10 `DECENT` 12 0.089 1 · 11 `SMOOTH` 12 0.098 1 · 12 `NEAT!` 12 0.107 1
+- cool (cian): 13 `SLICK!` 13 0.115 2 · 14 `SHARP!` 13 0.124 2 · 15 `STYLISH!` 14 0.132 2 · 17 `SLAYING!` 14 0.149 2 · 19 `ON FIRE!` 15 0.166 2 · 21 `UNSTOPPABLE` 16 0.183 2
+- freak (magenta): 23 `UNHINGED` 16 0.2 2 · 25 `FERAL!!` 17 0.2 3 · 27 `DERANGED` 18 0.2 3 · 29 `MONSTROUS` 18 0.2 3
+- freak (arcoíris): 32 `CURSED` 19 · 35 `FORBIDDEN` 21 · 38 `UNHOLY!!` 22 · 41 `ABYSSAL` 23 · 44 `GROTESQUE` 24 · 48 `ELDRITCH` 24 · 52 `WHAT ARE YOU` 24 · 56 `???!!!` 24 · 60 `FREAK!!!` 24 (todos amplitud 0.2, temblor 3)
+
+Frenesí: `f = clamp((combo − 12) / 33, 0, 1)` (empieza en 13, máximo en 45). Las demás reglas del frenesí no cambian.
+
+**Muchos colores** (desde 23), paleta `PAL` de 10 colores Endesga 32 en este orden:
+`#ff0044`, `#f77622`, `#fee761`, `#63c74d`, `#2ce8f5`, `#0099db`, `#b55088`, `#f6757a`, `#feae34`, `#e43b44`.
+Cantidad de colores en uso `nc = min(10, 4 + round(6 · (combo − 23) / 22))` (4 en 23, 10 en 45); `pal(k) = PAL[k mod nc]`.
+- contorno encendido: bandas de color que corren, `pal(floor(ang · (8 + 2·nc) − t · 4 · (1 + 3f)))`, y un destello blanco
+  donde `floor(ang · 60 − t · 9 · (1 + 3f)) mod 7 = 0` (reemplaza a las franjas de 1 de cada 3 en estos rangos); `ang` es la fracción de vuelta desde las 12, `t` en segundos;
+- cada dígito del número con su color, `pal(i + floor(t · 10))`; cada letra de la palabra con su color, `pal(i + floor(t · 16))`;
+- chispas: `2 + floor(6f) + nc`, cada una de un color de la paleta;
+- con `nc ≥ 6` la sombra de 2 px del globo cambia de color, `pal(floor(t · 12))`.
+El relleno del globo sigue blanco (que el número se lea). El parpadeo rojo del último cuarto sigue ganando en el contorno.
+Abajo de 23 todo queda como en la ampliación anterior (familias oro, naranja, cian).
