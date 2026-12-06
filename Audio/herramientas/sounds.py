@@ -175,6 +175,11 @@ SOUNDS: tuple[Sound, ...] = (
         Layer("bobina", "Fruit Kick", (Note(C5, 0, 30, 1.0),), (0,), (1.0,)),
         Layer("rebote", "Fruit Kick", (Note(C5, 90, 25, 0.6), Note(C5, 145, 20, 0.35)), (0,), (1.0,)),
     )),
+    # UI: comic pop when the combo bubble bursts
+    Sound("combo_pop", "interfaz", 1, 3, False, 3, 1, 0.08, (
+        Layer("cuerpo", "Fruit Kick", (Note(C5 + 3, 0, 45, 1.0),), (0, 0, 0), (1.0, 0.9, 0.95)),
+        Layer("clic", "3x Osc", (Note(C5, 0, 6, 0.7),), (0, 0, 0), (1.0, 0.85, 0.95)),
+    )),
 )
 
 

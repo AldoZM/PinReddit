@@ -114,3 +114,13 @@ def test_block2_lock_and_kickout_have_exact_length():
 def test_block2_rail_loop_is_the_only_loop():
     from sounds import by_project
     assert [s.name for s in by_project("mecanica") if s.loop] == ["rail_loop"]
+
+
+def test_interfaz_has_only_combo_pop():
+    from sounds import by_project
+    ui = by_project("interfaz")
+    assert [s.name for s in ui] == ["combo_pop"]
+    pop = ui[0]
+    assert (pop.variations, pop.level, pop.stereo, pop.loop) == (3, 3, False, False)
+    assert [l.plugin for l in pop.layers] == ["Fruit Kick", "3x Osc"]
+    assert pop.max_s <= 0.08
