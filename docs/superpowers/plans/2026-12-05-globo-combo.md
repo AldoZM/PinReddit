@@ -417,3 +417,55 @@ void test('colors per family', () => {
 git add pindungeon-daily/src/client/pinball/globoCombo.ts pindungeon-daily/src/client/pinball/globoCombo.test.ts pindungeon-daily/src/client/pinball/overlay2d.js pindungeon-daily/herramientas/captura_combo.py
 git commit -m "Combo: rangos con palabras (burla, cool, freak) y frenesí del globo"
 ```
+
+---
+
+### Task 8: Rango hasta 60 con 29 palabras y muchos colores (segunda ampliación aprobada)
+
+Spec: sección "Segunda ampliación aprobada (2026-12-05)" del spec (tabla de 30 rangos, `PAL`, `nc`, reglas de color). Maqueta: `.superpowers/sdd/2026-12-05-globo-combo/maqueta_globo8.py` y `globo_v8.gif`.
+
+**Files:**
+- Modify: `pindungeon-daily/src/client/pinball/globoCombo.ts`, `globoCombo.test.ts`
+- Modify: `pindungeon-daily/src/client/pinball/overlay2d.js` (globo vivo: colores múltiples)
+- Modify: `pindungeon-daily/herramientas/captura_combo.py` (si hace falta para 62 golpes)
+
+**Interfaces:**
+- Produces (además de lo de Task 7, que sigue igual):
+  - `RANGOS_GLOBO` con los 30 rangos del spec; `frenesi(c) = clamp((c − 12) / 33, 0, 1)`.
+  - `export const PALETA_FRENESI: readonly string[]` — los 10 colores del spec, en orden.
+  - `export function coloresEnUso(combo: number): number` — `0` abajo de 23; si no `min(10, 4 + round(6 · (combo − 23) / 22))`.
+  - `export function colorFrenesi(combo: number, k: number): string` — `PALETA_FRENESI[k mod coloresEnUso(combo)]` con `k` posiblemente negativo (módulo positivo); solo se llama con `coloresEnUso > 0`.
+  - `estiloGlobo` igual; desde 23 su `contorno`/`numero` son los de la familia (el overlay pinta encima los colores múltiples).
+- Consumes: todo lo de Task 7.
+
+**Decisión del controlador (costo de arranque):** con 30 rangos el precálculo crecería a ~250 ms. Las formas se comparten por `(picos, amp, escala)` (los rangos de 44 a 60 son la misma forma), y no se precalculan todas al iniciar: al iniciar se construyen los rangos con `desde < 13`; los demás, uno por cuadro en los primeros cuadros del juego (antes de que un combo pueda llegar a 13). Si el globo necesita una forma que aún no existe, se construye en ese momento (respaldo). Reportar ms al iniciar y ms máximos por cuadro.
+
+- [ ] **Step 1: Pruebas** (`globoCombo.test.ts`): actualizar `ranks follow the approved table` a la tabla nueva (p. ej. `p(4) = 'cute.'`, `p(8) = 'kinda ok?'`, `p(16) = 'STYLISH!'`, `p(22) = 'UNSTOPPABLE'`, `p(30) = 'MONSTROUS'`, `p(55) = 'WHAT ARE YOU'`, `p(60) = 'FREAK!!!'`, `p(99) = 'FREAK!!!'`; regla minúsculas/mayúsculas en todos), `frenzy` a 13 → >0, 45 → 1, y nuevas:
+
+```ts
+void test('frenzy colors grow from 4 at 23 to 10 at 45', () => {
+  assert.equal(coloresEnUso(22), 0); assert.equal(coloresEnUso(23), 4);
+  assert.equal(coloresEnUso(45), 10); assert.equal(coloresEnUso(80), 10);
+  assert.ok(coloresEnUso(34) > 4 && coloresEnUso(34) < 10);
+  assert.deepEqual(PALETA_FRENESI, ['#ff0044', '#f77622', '#fee761', '#63c74d', '#2ce8f5', '#0099db', '#b55088', '#f6757a', '#feae34', '#e43b44']);
+  assert.equal(colorFrenesi(23, 4), '#ff0044');   // wraps at nc = 4
+  assert.equal(colorFrenesi(23, -1), '#63c74d');  // negative k wraps positive
+  assert.equal(colorFrenesi(45, 9), '#e43b44');
+});
+```
+  Las pruebas de tamaño, anillo y fases siguen recorriendo todas las formas (ya construidas todas para la prueba).
+
+- [ ] **Step 2: Correr y ver que fallan.**
+
+- [ ] **Step 3: Implementar en `globoCombo.ts`** (tabla, frenesí, paleta, `coloresEnUso`, `colorFrenesi`, formas compartidas y construcción por partes; la API de construcción por partes la decide el implementador y la documenta en el reporte).
+
+- [ ] **Step 4: Overlay** (bloque del globo vivo), solo con `coloresEnUso(combo) > 0`, sin alocar canvases/arreglos por cuadro, siguiendo las reglas de color del spec: bandas que corren en el contorno encendido con destello blanco, dígitos y letras de colores, chispas `2 + floor(6f) + nc` de colores, sombra de color con `nc ≥ 6`. El parpadeo rojo sigue ganando en el contorno. Abajo de 23 nada cambia. Agrupar los `fillRect` del anillo por tramos del mismo color (no un `fillStyle` por pixel).
+
+- [ ] **Step 5: Verificar** — `npm run test:unit && npm run test:types && npm run lint && npm run test:fisica && npm run build`; captura de **62 golpes** en `nocturna movil` y revisar cuadros de 8, 12, 17, 24, 32, 42, 52 y 61 golpes contra `globo_v8.gif`; fps sin tope (`--disable-gpu-vsync --disable-frame-rate-limit`) en 50+ golpes contra la medición de Task 6 (nocturna fever 244 fps).
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add pindungeon-daily/src/client/pinball/globoCombo.ts pindungeon-daily/src/client/pinball/globoCombo.test.ts pindungeon-daily/src/client/pinball/overlay2d.js pindungeon-daily/herramientas/captura_combo.py
+git commit -m "Combo: rango hasta 60 con 29 palabras y muchos colores en lo alto"
+```
