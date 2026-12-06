@@ -4,18 +4,26 @@ import { COMBO_VENTANA } from './efectos.ts';
 import {
   CENTRO_GLOBO,
   FASES_GLOBO,
+  PALETA_FRENESI,
   RANGOS_GLOBO,
+  asegurarRango,
+  colorFrenesi,
+  coloresEnUso,
+  construirSiguiente,
   crearFormasGlobo,
   encendidos,
   estiloGlobo,
   frenesi,
   indiceRango,
   parpadeoRojo,
+  rangoListo,
   zoomNumero,
   type FormaGlobo,
 } from './globoCombo.ts';
 
+// Every rank built, so the shape tests walk all of them
 const FORMAS = crearFormasGlobo();
+while (construirSiguiente(FORMAS));
 
 // First phase of a rank, failing loudly instead of casting
 function primera(rango: number): FormaGlobo {
@@ -96,9 +104,13 @@ void test('round shape has no spikes, the last rank has the most', () => {
 
 void test('ranks follow the approved table', () => {
   const p = (c: number) => RANGOS_GLOBO[indiceRango(c)]?.palabra;
-  assert.equal(p(2), ''); assert.equal(p(3), 'meh...'); assert.equal(p(6), 'okay i guess');
-  assert.equal(p(8), 'lucky shot?'); assert.equal(p(9), 'NOT BAD'); assert.equal(p(15), 'STYLISH!');
-  assert.equal(p(29), 'MONSTROUS'); assert.equal(p(30), 'FREAK!!!'); assert.equal(p(99), 'FREAK!!!');
+  assert.equal(RANGOS_GLOBO.length, 30);
+  assert.equal(p(2), ''); assert.equal(p(3), 'meh...'); assert.equal(p(4), 'cute.');
+  assert.equal(p(5), 'okay i guess'); assert.equal(p(8), 'kinda ok?'); assert.equal(p(9), 'NOT BAD');
+  assert.equal(p(12), 'NEAT!'); assert.equal(p(16), 'STYLISH!'); assert.equal(p(22), 'UNSTOPPABLE');
+  assert.equal(p(23), 'UNHINGED'); assert.equal(p(30), 'MONSTROUS'); assert.equal(p(32), 'CURSED');
+  assert.equal(p(55), 'WHAT ARE YOU'); assert.equal(p(59), '???!!!');
+  assert.equal(p(60), 'FREAK!!!'); assert.equal(p(99), 'FREAK!!!');
   assert.equal(indiceRango(0), 0); assert.equal(indiceRango(1), 0);
   for (const r of RANGOS_GLOBO) {
     if (r.desde < 9) assert.equal(r.palabra, r.palabra.toLowerCase());
@@ -106,8 +118,54 @@ void test('ranks follow the approved table', () => {
   }
 });
 
-void test('frenzy starts after 12 and peaks at 30', () => {
-  assert.equal(frenesi(12), 0); assert.ok(frenesi(13) > 0); assert.equal(frenesi(30), 1); assert.equal(frenesi(50), 1);
+void test('frenzy starts after 12 and peaks at 45', () => {
+  assert.equal(frenesi(12), 0); assert.ok(frenesi(13) > 0); assert.ok(frenesi(30) < 1);
+  assert.equal(frenesi(45), 1); assert.equal(frenesi(80), 1);
+});
+
+void test('frenzy colors grow from 4 at 23 to 10 at 45', () => {
+  assert.equal(coloresEnUso(22), 0); assert.equal(coloresEnUso(23), 4);
+  assert.equal(coloresEnUso(45), 10); assert.equal(coloresEnUso(80), 10);
+  assert.ok(coloresEnUso(34) > 4 && coloresEnUso(34) < 10);
+  assert.deepEqual(PALETA_FRENESI, ['#ff0044', '#f77622', '#fee761', '#63c74d', '#2ce8f5', '#0099db', '#b55088', '#f6757a', '#feae34', '#e43b44']);
+  assert.equal(colorFrenesi(23, 4), '#ff0044');   // wraps at nc = 4
+  assert.equal(colorFrenesi(23, -1), '#63c74d');  // negative k wraps positive
+  assert.equal(colorFrenesi(45, 9), '#e43b44');
+});
+
+void test('startup builds only ranks below 13, the rest one size per call or on demand, sharing equal shapes', () => {
+  const f = crearFormasGlobo();
+  RANGOS_GLOBO.forEach((r, i) => assert.equal(rangoListo(f, i), r.desde < 13, `rank ${i}`));
+  // next missing rank, one size (its spin phases) per call: normal, inflated, deflated
+  const primero = indiceRango(13);
+  for (let paso = 0; paso < 3; paso++) {
+    assert.ok(!rangoListo(f, primero), `step ${paso}`);
+    assert.equal(construirSiguiente(f)?.length, FASES_GLOBO);
+  }
+  assert.ok(rangoListo(f, primero));
+  assert.ok(!rangoListo(f, indiceRango(14)));
+  const ultimo = indiceRango(60);
+  assert.equal(asegurarRango(f, ultimo), true);      // fallback: built when needed
+  assert.equal(asegurarRango(f, ultimo), false);     // already there
+  assert.equal(asegurarRango(f, indiceRango(44)), true);
+  // same (spikes, amplitude, size): the very same shapes
+  assert.equal(f.normal[indiceRango(44)], f.normal[ultimo]);
+  assert.equal(f.inflada[indiceRango(44)], f.inflada[ultimo]);
+  assert.equal(f.desinflada[indiceRango(44)], f.desinflada[ultimo]);
+  asegurarRango(f, indiceRango(27)); asegurarRango(f, indiceRango(29));
+  assert.equal(f.normal[indiceRango(27)], f.normal[indiceRango(29)]);
+  assert.notEqual(f.normal[indiceRango(25)], f.normal[indiceRango(27)]);
+  // a rank whose shapes already exist only links them: nothing new to draw
+  const f2 = crearFormasGlobo();
+  asegurarRango(f2, indiceRango(44));
+  while (!rangoListo(f2, indiceRango(41))) construirSiguiente(f2);
+  assert.deepEqual(construirSiguiente(f2), []);      // rank 48: same shapes as 44, linked in one call
+  assert.ok(rangoListo(f2, indiceRango(48)) && !rangoListo(f2, indiceRango(52)));
+  let pasos = 0;
+  while (construirSiguiente(f)) pasos++;
+  assert.ok(pasos > 0);
+  RANGOS_GLOBO.forEach((_, i) => assert.ok(rangoListo(f, i), `rank ${i}`));
+  assert.equal(construirSiguiente(f), null);
 });
 
 void test('lit pixels follow the timer, clamped', () => {
@@ -124,19 +182,21 @@ void test('style carries the rank word and shake', () => {
   assert.equal(estiloGlobo(9, 2.4, 0).temblor, 1);
   assert.equal(estiloGlobo(13, 2.4, 0).temblor, 2);
   assert.equal(estiloGlobo(31, 2.4, 0).temblor, 3);
-  assert.equal(estiloGlobo(31, 2.4, 0).etiqueta, 'FREAK!!!');
+  assert.equal(estiloGlobo(31, 2.4, 0).etiqueta, 'MONSTROUS');
+  assert.equal(estiloGlobo(61, 2.4, 0).etiqueta, 'FREAK!!!');
 });
 
 void test('colors per family', () => {
   assert.equal(estiloGlobo(5, 2.4, 0).numero, '#feae34');
   assert.deepEqual([estiloGlobo(9, 2.4, 0).contorno, estiloGlobo(9, 2.4, 0).numero], ['#f77622', '#e43b44']);
   assert.equal(estiloGlobo(13, 2.4, 0).numero, '#2ce8f5');
-  assert.equal(estiloGlobo(18, 2.4, 0).numero, '#ff0044');
+  assert.equal(estiloGlobo(22, 2.4, 0).numero, '#2ce8f5');
+  assert.equal(estiloGlobo(23, 2.4, 0).numero, '#ff0044');
   const cian = new Set([0, 36, 72, 108].map((t) => estiloGlobo(13, 2.4, t).contorno));
   assert.deepEqual(cian, new Set(['#2ce8f5', '#ffffff']));      // cyan blinking white
-  const magenta = new Set([0, 80, 160, 240].map((t) => estiloGlobo(18, 2.4, t).contorno));
+  const magenta = new Set([0, 80, 160, 240].map((t) => estiloGlobo(23, 2.4, t).contorno));
   assert.deepEqual(magenta, new Set(['#ff0044', '#feae34']));   // magenta blinking gold
-  const arco = new Set([0, 80, 160, 240, 320].map((t) => estiloGlobo(30, 2.4, t).numero));
+  const arco = new Set([0, 80, 160, 240, 320].map((t) => estiloGlobo(32, 2.4, t).numero));
   assert.ok(arco.size >= 4);                       // rainbow cycles
 });
 
@@ -148,8 +208,8 @@ void test('red blink in the last quarter wins over every family', () => {
   assert.equal(estiloGlobo(13, 2.4, 50).contorno, '#ffffff');  // cyan family would be white here...
   assert.equal(estiloGlobo(13, 0.4, 50).contorno, '#e43b44');  // ...but the blink turns it red
   assert.equal(estiloGlobo(13, 0.4, 0).contorno, '#2ce8f5');   // blink off: cyan again
-  assert.equal(estiloGlobo(30, 2.4, 50).contorno, '#feae34');  // rainbow is gold at 50 ms...
-  assert.equal(estiloGlobo(30, 0.4, 50).contorno, '#e43b44');  // ...the blink still wins
+  assert.equal(estiloGlobo(32, 2.4, 50).contorno, '#feae34');  // rainbow is gold at 50 ms...
+  assert.equal(estiloGlobo(32, 0.4, 50).contorno, '#e43b44');  // ...the blink still wins
   assert.equal(estiloGlobo(9, 0.4, 50).contorno, '#e43b44');
   assert.equal(estiloGlobo(9, 0.4, 50).numero, '#e43b44');     // orange family number stays red
   assert.equal(estiloGlobo(5, 0.4, 50).numero, '#feae34');     // the blink only touches the outline

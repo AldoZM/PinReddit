@@ -21,28 +21,57 @@ export type RangoGlobo = {
   temblor: number;
 };
 
-export type FormasGlobo = { normal: FormaGlobo[][]; inflada: FormaGlobo[][]; desinflada: FormaGlobo[][] };
+// Shapes per [rank][phase] at three sizes; a rank not built yet has empty lists
+export type FormasGlobo = {
+  normal: FormaGlobo[][];
+  inflada: FormaGlobo[][];
+  desinflada: FormaGlobo[][];
+  compartidas: Map<string, FormaGlobo[]>; // phases by spikes|amplitude|size
+};
 
 export const CENTRO_GLOBO = { x: 70, y: 40 };
 export const RADIOS_GLOBO = { x: 52, y: 26 };
 export const FASES_GLOBO = 6; // precomputed spin frames per rank
 
-// Approved rank table: mocking (lowercase), cool, then freak (uppercase from 9)
+// Approved rank table: mocking (lowercase), cool, then freak (uppercase from 9); stays FREAK!!! after 60
 export const RANGOS_GLOBO: readonly RangoGlobo[] = [
   { desde: 2, palabra: '', familia: 'oro', picos: 0, amp: 0, temblor: 0 },
   { desde: 3, palabra: 'meh...', familia: 'oro', picos: 9, amp: 0.03, temblor: 0 },
-  { desde: 5, palabra: 'okay i guess', familia: 'oro', picos: 9, amp: 0.05, temblor: 0 },
-  { desde: 7, palabra: 'lucky shot?', familia: 'oro', picos: 9, amp: 0.07, temblor: 0 },
-  { desde: 9, palabra: 'NOT BAD', familia: 'naranja', picos: 11, amp: 0.09, temblor: 1 },
-  { desde: 11, palabra: 'SMOOTH', familia: 'naranja', picos: 11, amp: 0.11, temblor: 1 },
-  { desde: 13, palabra: 'SLICK!', familia: 'cian', picos: 14, amp: 0.14, temblor: 2 },
-  { desde: 15, palabra: 'STYLISH!', familia: 'cian', picos: 14, amp: 0.17, temblor: 2 },
-  { desde: 18, palabra: 'UNHINGED', familia: 'magenta', picos: 17, amp: 0.2, temblor: 2 },
-  { desde: 21, palabra: 'FERAL!!', familia: 'magenta', picos: 17, amp: 0.2, temblor: 3 },
-  { desde: 24, palabra: 'DERANGED', familia: 'arcoiris', picos: 20, amp: 0.2, temblor: 3 },
-  { desde: 27, palabra: 'MONSTROUS', familia: 'arcoiris', picos: 22, amp: 0.2, temblor: 3 },
-  { desde: 30, palabra: 'FREAK!!!', familia: 'arcoiris', picos: 24, amp: 0.2, temblor: 3 },
+  { desde: 4, palabra: 'cute.', familia: 'oro', picos: 10, amp: 0.038, temblor: 0 },
+  { desde: 5, palabra: 'okay i guess', familia: 'oro', picos: 10, amp: 0.047, temblor: 0 },
+  { desde: 6, palabra: 'yawn...', familia: 'oro', picos: 10, amp: 0.056, temblor: 0 },
+  { desde: 7, palabra: 'lucky shot?', familia: 'oro', picos: 11, amp: 0.064, temblor: 0 },
+  { desde: 8, palabra: 'kinda ok?', familia: 'oro', picos: 11, amp: 0.073, temblor: 0 },
+  { desde: 9, palabra: 'NOT BAD', familia: 'naranja', picos: 11, amp: 0.081, temblor: 1 },
+  { desde: 10, palabra: 'DECENT', familia: 'naranja', picos: 12, amp: 0.089, temblor: 1 },
+  { desde: 11, palabra: 'SMOOTH', familia: 'naranja', picos: 12, amp: 0.098, temblor: 1 },
+  { desde: 12, palabra: 'NEAT!', familia: 'naranja', picos: 12, amp: 0.107, temblor: 1 },
+  { desde: 13, palabra: 'SLICK!', familia: 'cian', picos: 13, amp: 0.115, temblor: 2 },
+  { desde: 14, palabra: 'SHARP!', familia: 'cian', picos: 13, amp: 0.124, temblor: 2 },
+  { desde: 15, palabra: 'STYLISH!', familia: 'cian', picos: 14, amp: 0.132, temblor: 2 },
+  { desde: 17, palabra: 'SLAYING!', familia: 'cian', picos: 14, amp: 0.149, temblor: 2 },
+  { desde: 19, palabra: 'ON FIRE!', familia: 'cian', picos: 15, amp: 0.166, temblor: 2 },
+  { desde: 21, palabra: 'UNSTOPPABLE', familia: 'cian', picos: 16, amp: 0.183, temblor: 2 },
+  { desde: 23, palabra: 'UNHINGED', familia: 'magenta', picos: 16, amp: 0.2, temblor: 2 },
+  { desde: 25, palabra: 'FERAL!!', familia: 'magenta', picos: 17, amp: 0.2, temblor: 3 },
+  { desde: 27, palabra: 'DERANGED', familia: 'magenta', picos: 18, amp: 0.2, temblor: 3 },
+  { desde: 29, palabra: 'MONSTROUS', familia: 'magenta', picos: 18, amp: 0.2, temblor: 3 },
+  { desde: 32, palabra: 'CURSED', familia: 'arcoiris', picos: 19, amp: 0.2, temblor: 3 },
+  { desde: 35, palabra: 'FORBIDDEN', familia: 'arcoiris', picos: 21, amp: 0.2, temblor: 3 },
+  { desde: 38, palabra: 'UNHOLY!!', familia: 'arcoiris', picos: 22, amp: 0.2, temblor: 3 },
+  { desde: 41, palabra: 'ABYSSAL', familia: 'arcoiris', picos: 23, amp: 0.2, temblor: 3 },
+  { desde: 44, palabra: 'GROTESQUE', familia: 'arcoiris', picos: 24, amp: 0.2, temblor: 3 },
+  { desde: 48, palabra: 'ELDRITCH', familia: 'arcoiris', picos: 24, amp: 0.2, temblor: 3 },
+  { desde: 52, palabra: 'WHAT ARE YOU', familia: 'arcoiris', picos: 24, amp: 0.2, temblor: 3 },
+  { desde: 56, palabra: '???!!!', familia: 'arcoiris', picos: 24, amp: 0.2, temblor: 3 },
+  { desde: 60, palabra: 'FREAK!!!', familia: 'arcoiris', picos: 24, amp: 0.2, temblor: 3 },
 ];
+
+// Many colors at high combo (Endesga 32), more of them in use as the combo grows
+export const PALETA_FRENESI: readonly string[] = [
+  '#ff0044', '#f77622', '#fee761', '#63c74d', '#2ce8f5', '#0099db', '#b55088', '#f6757a', '#feae34', '#e43b44',
+];
+const DESDE_COLORES = 23; // first combo with many colors
 
 const ORO = '#feae34';
 const NARANJA = '#f77622';
@@ -64,9 +93,21 @@ export function indiceRango(combo: number): number {
   return idx;
 }
 
-// Visual frenzy 0..1: starts after 12 hits, peaks at 30
+// Visual frenzy 0..1: starts after 12 hits, peaks at 45
 export function frenesi(combo: number): number {
-  return Math.min(1, Math.max(0, (combo - SIN_FRENESI) / 18));
+  return Math.min(1, Math.max(0, (combo - SIN_FRENESI) / 33));
+}
+
+// Palette colors in use: none below 23, then 4 growing to all 10 at 45
+export function coloresEnUso(combo: number): number {
+  if (combo < DESDE_COLORES) return 0;
+  return Math.min(PALETA_FRENESI.length, 4 + Math.round((6 * (combo - DESDE_COLORES)) / 22));
+}
+
+// k-th color of the palette in use, wrapping (k may be negative)
+export function colorFrenesi(combo: number, k: number): string {
+  const nc = Math.max(1, coloresEnUso(combo));
+  return PALETA_FRENESI[((k % nc) + nc) % nc] ?? MAGENTA;
 }
 
 const frac = (v: number): number => v - Math.floor(v);
@@ -142,14 +183,59 @@ function crearForma({ picos, amp }: RangoGlobo, fase: number, escala: number): F
 // A rank can breathe if its last combo already has frenzy (the last rank goes on forever)
 const conFrenesi = (i: number): boolean => frenesi((RANGOS_GLOBO[i + 1]?.desde ?? Infinity) - 1) > 0;
 
-// [rank][phase] at three sizes; ranks that never reach frenzy reuse their normal shapes
+export function rangoListo(formas: FormasGlobo, i: number): boolean {
+  return (formas.normal[i]?.length ?? 0) > 0;
+}
+
+const clave = (r: RangoGlobo, escala: number): string => `${r.picos}|${r.amp}|${escala}`;
+
+// Spin phases of one (spikes, amplitude, size), built once and shared by every rank that uses them
+function fases(formas: FormasGlobo, r: RangoGlobo, escala: number): FormaGlobo[] {
+  const hecha = formas.compartidas.get(clave(r, escala));
+  if (hecha) return hecha;
+  const lista = Array.from({ length: FASES_GLOBO }, (_, f) => crearForma(r, f, escala));
+  formas.compartidas.set(clave(r, escala), lista);
+  return lista;
+}
+
+// Sizes a rank needs: ranks that never reach frenzy only use the normal one
+const escalas = (i: number): number[] => (conFrenesi(i) ? [1, 1 + RESPIRO, 1 - RESPIRO] : [1]);
+
+// Builds rank i (all its sizes) if it is missing; true if it was missing
+export function asegurarRango(formas: FormasGlobo, i: number): boolean {
+  const r = RANGOS_GLOBO[i];
+  if (!r || rangoListo(formas, i)) return false;
+  const normal = fases(formas, r, 1);
+  const breathes = conFrenesi(i);
+  // ranks that never reach frenzy reuse their normal shapes
+  formas.inflada[i] = breathes ? fases(formas, r, 1 + RESPIRO) : normal;
+  formas.desinflada[i] = breathes ? fases(formas, r, 1 - RESPIRO) : normal;
+  formas.normal[i] = normal; // last: marks the rank ready
+  return true;
+}
+
+// One step of the early-game build: the next missing size (its spin phases) of the next missing rank;
+// the rank is linked once all its sizes exist. Returns the shapes just built ([] if it only linked
+// shared ones), or null when every rank is ready
+export function construirSiguiente(formas: FormasGlobo): FormaGlobo[] | null {
+  for (let i = 0; i < RANGOS_GLOBO.length; i++) {
+    const r = RANGOS_GLOBO[i];
+    if (!r || rangoListo(formas, i)) continue;
+    const faltan = escalas(i).filter((e) => !formas.compartidas.has(clave(r, e)));
+    const hechas = faltan[0] === undefined ? [] : fases(formas, r, faltan[0]);
+    if (faltan.length <= 1) asegurarRango(formas, i); // every size exists now: just links them
+    return hechas;
+  }
+  return null;
+}
+
+// [rank][phase] at three sizes. Only ranks below frenzy (desde <= 12) are built here;
+// the rest stay empty until construirSiguiente (step by step) or asegurarRango (at once) builds them
 export function crearFormasGlobo(): FormasGlobo {
-  const fases = (r: RangoGlobo, escala: number): FormaGlobo[] =>
-    Array.from({ length: FASES_GLOBO }, (_, f) => crearForma(r, f, escala));
-  const normal = RANGOS_GLOBO.map((r) => fases(r, 1));
-  const tamano = (escala: number): FormaGlobo[][] =>
-    RANGOS_GLOBO.map((r, i) => (conFrenesi(i) ? fases(r, escala) : (normal[i] ?? [])));
-  return { normal, inflada: tamano(1 + RESPIRO), desinflada: tamano(1 - RESPIRO) };
+  const vacias = (): FormaGlobo[][] => RANGOS_GLOBO.map(() => []);
+  const formas: FormasGlobo = { normal: vacias(), inflada: vacias(), desinflada: vacias(), compartidas: new Map() };
+  RANGOS_GLOBO.forEach((r, i) => { if (r.desde <= SIN_FRENESI) asegurarRango(formas, i); });
+  return formas;
 }
 
 // Lit outline pixels for the remaining combo time

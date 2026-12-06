@@ -9,6 +9,10 @@ import {
   CENTRO_GLOBO,
   RADIOS_GLOBO,
   FASES_GLOBO,
+  asegurarRango,
+  colorFrenesi,
+  coloresEnUso,
+  construirSiguiente,
   crearFormasGlobo,
   encendidos,
   estiloGlobo,
@@ -65,6 +69,30 @@ function cuerpoGlobo(forma) {
   }
   c.putImageData(img, 0, 0);
   return cv;
+}
+
+// shadow-only pixels of a body (not covered by the dark edge) as [x, y, length] row runs, to recolor them
+function sombraGlobo(forma) {
+  const { w, h, relleno } = forma;
+  const lleno = (x, y) => x >= 0 && y >= 0 && x < w && y < h && relleno[y * w + x] === 1;
+  const soloSombra = (x, y) => {
+    if (!lleno(x - 2, y - 2)) return false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (lleno(x + dx, y + dy)) return false;
+    return true;
+  };
+  const tramos = [];
+  for (let y = 0; y < h; y++) {
+    let x0 = -1;
+    for (let x = 0; x <= w; x++) {
+      const s = x < w && soloSombra(x, y);
+      if (s && x0 < 0) x0 = x;
+      if (!s && x0 >= 0) {
+        tramos.push(x0, y, x - x0);
+        x0 = -1;
+      }
+    }
+  }
+  return Int16Array.from(tramos);
 }
 
 function glifos(g, texto, x0, y0, k, color, yMin = 0, yMax = 7) {
@@ -125,12 +153,21 @@ export function crearOverlay2d(canvas) {
   ];
   let arcoIdx = 0;
 
-  // comic bubble shapes ([rank][phase] at normal, inflated and deflated size) and their bodies, built once
+  // comic bubble shapes ([rank][phase] at normal, inflated and deflated size) and their bodies:
+  // ranks below frenzy now, the rest one size per frame early in the game (or right away when needed)
   const formas = crearFormasGlobo();
   const cuerpos = new Map();
-  for (const version of [formas.normal, formas.inflada, formas.desinflada]) {
-    for (const fases of version) for (const f of fases) if (!cuerpos.has(f)) cuerpos.set(f, cuerpoGlobo(f));
-  }
+  const sombras = new Map();
+  const prepararCuerpo = (f) => {
+    if (cuerpos.has(f)) return;
+    cuerpos.set(f, cuerpoGlobo(f));
+    sombras.set(f, sombraGlobo(f));
+  };
+  const prepararRango = (i) => {
+    for (const version of [formas.normal, formas.inflada, formas.desinflada]) for (const f of version[i]) prepararCuerpo(f);
+  };
+  formas.normal.forEach((_, i) => prepararRango(i));
+  let porConstruir = true;
   const esqCos = new Float32Array(N_ESQUIRLAS);
   const esqSin = new Float32Array(N_ESQUIRLAS);
   for (let i = 0; i < N_ESQUIRLAS; i++) {
@@ -172,6 +209,11 @@ export function crearOverlay2d(canvas) {
 
     dibujar(estado, ahora, dt) {
       g.clearRect(0, 0, LW, LH);
+      if (porConstruir) {
+        const hechas = construirSiguiente(formas);
+        if (!hechas) porConstruir = false;
+        else for (const f of hechas) prepararCuerpo(f);
+      }
 
       // 1) pixel ball trail
       for (let i = 0; i < MAX_ESTELA; i++) {
@@ -238,8 +280,13 @@ export function crearOverlay2d(canvas) {
         // breathing: radii +-5 % around the normal size, deeper with frenzy
         const respiro = Math.sin(ahora * 0.038) * f;
         const tamano = respiro > 0.25 ? formas.inflada : respiro < -0.25 ? formas.desinflada : formas.normal;
-        const forma = tamano[indiceRango(estado.combo)][fase];
+        const rango = indiceRango(estado.combo);
+        if (asegurarRango(formas, rango)) prepararRango(rango); // fallback: not built yet
+        const forma = tamano[rango][fase];
         const estilo = estiloGlobo(estado.combo, estado.comboTimer, ahora);
+        // many colors from 23 hits: palette colors in use (0 below)
+        const nc = coloresEnUso(estado.combo);
+        const blink = parpadeoRojo(estado.comboTimer, ahora);
         const pulso = estado.comboPulso > 0;
         // per-hit 1 px tug alternates on a 33 ms clock, not per frame
         const tiron = pulso ? (Math.floor(ahora / 33) % 2 ? 1 : -1) : 0;
@@ -248,20 +295,43 @@ export function crearOverlay2d(canvas) {
         const bx = forma.ox + sx;
         const by = forma.oy + sy;
         g.drawImage(cuerpos.get(forma), bx, by);
+        if (nc >= 6) {
+          // the 2 px drop shadow cycles through the palette
+          const tramos = sombras.get(forma);
+          g.fillStyle = colorFrenesi(estado.combo, Math.floor(ahora * 0.012));
+          for (let i = 0; i < tramos.length; i += 3) g.fillRect(bx + tramos[i], by + tramos[i + 1], tramos[i + 2], 1);
+        }
 
         // outline meter: lit pixels clockwise from 12 o'clock, the spent rest dark;
         // with frenzy 1 of 3 bands (60 per turn, as in the mockup) runs white, or yellow on white
         const lit = encendidos(forma.n, estado.comboTimer);
         const anillo = forma.anillo;
-        const franjas = f > 0 && !parpadeoRojo(estado.comboTimer, ahora);
+        const franjas = f > 0 && !blink;
         const corre = ahora * 0.006 * (1 + 3 * f);
         const banda = 60 / forma.n; // ring index -> band (the ring is sorted by angle)
-        g.fillStyle = estilo.contorno;
-        for (let i = 0; i < lit; i++) {
-          if (franjas && Math.floor(i * banda - corre) % 3 === 0) continue;
-          g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
+        if (nc > 0 && !blink) {
+          // running palette bands with a white flash every 7th of 60 bands; fillStyle once per same-color run
+          const bandas = (8 + 2 * nc) / forma.n;
+          const correColor = ahora * 0.004 * (1 + 3 * f);
+          const correDestello = ahora * 0.009 * (1 + 3 * f);
+          let actual = -1;
+          for (let i = 0; i < lit; i++) {
+            const d = Math.floor(i * banda - correDestello) % 7;
+            const clave = d === 0 ? nc : (((Math.floor(i * bandas - correColor) % nc) + nc) % nc);
+            if (clave !== actual) {
+              g.fillStyle = clave === nc ? BLANCO : colorFrenesi(estado.combo, clave);
+              actual = clave;
+            }
+            g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
+          }
+        } else {
+          g.fillStyle = estilo.contorno;
+          for (let i = 0; i < lit; i++) {
+            if (franjas && Math.floor(i * banda - corre) % 3 === 0) continue;
+            g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
+          }
         }
-        if (franjas) {
+        if (franjas && nc === 0) {
           g.fillStyle = estilo.contorno === BLANCO ? ORO : BLANCO;
           for (let i = 0; i < lit; i++) {
             if (Math.floor(i * banda - corre) % 3 === 0) g.fillRect(bx + anillo[i * 2], by + anillo[i * 2 + 1], 1, 1);
@@ -275,10 +345,11 @@ export function crearOverlay2d(canvas) {
           const hx = bx + anillo[(lit - 1) * 2];
           const hy = by + anillo[(lit - 1) * 2 + 1];
           let rnd = Math.imul(Math.floor(ahora), 2654435761) >>> 0;
-          const chispas = 2 + Math.round(6 * f);
+          // from 23 hits: one more spark per palette color, each of a palette color
+          const chispas = nc > 0 ? 2 + Math.floor(6 * f) + nc : 2 + Math.round(6 * f);
           for (let s = 0; s < chispas; s++) {
             rnd = (Math.imul(rnd, 1103515245) + 12345) & 0x7fffffff;
-            g.fillStyle = s % 2 ? ORO : BLANCO;
+            g.fillStyle = nc > 0 ? colorFrenesi(estado.combo, rnd >> 3) : s % 2 ? ORO : BLANCO;
             g.fillRect(hx + (rnd % 9) - 4, hy + ((rnd >> 8) % 9) - 6, 1, 1);
           }
         }
@@ -293,17 +364,29 @@ export function crearOverlay2d(canvas) {
         const wNum = awidth(num, k);
         const nx = Math.round(cx - (wNum + 3 + wHit) / 2);
         const ny = cy - 7 * k + (k === 4 ? -2 : 2) - (pulso ? 2 : 0) - k;
-        atext(g, num, nx, ny, k, "arcade", estilo.numero);
+        if (nc > 0) {
+          // each digit in its own palette color, stepping every 100 ms
+          let dx = nx;
+          let i = Math.floor(ahora / 100);
+          for (const ch of num) {
+            atext(g, ch, dx, ny, k, "arcade", colorFrenesi(estado.combo, i++));
+            dx += aadvance(ch, k);
+          }
+        } else {
+          atext(g, num, nx, ny, k, "arcade", estilo.numero);
+        }
         atext(g, "HIT", nx + wNum + 3, cy - 4, 1, "arcade", TINTA);
         const palabra = estilo.etiqueta;
         if (palabra) {
           let lx = Math.round(cx - awidth(palabra, 1) / 2);
           if (f > 0) {
             // each letter shakes on its own, up to 2 px
+            // from 23 hits each letter also takes its own palette color, stepping every 62.5 ms
+            const paso = Math.floor(ahora * 0.016);
             let i = 0;
             for (const ch of palabra) {
               const jy = Math.round(Math.sin(ahora * 0.047 + i * 1.7) * 2 * f);
-              atext(g, ch, lx, cy + 8 + jy, 1, "arcade", estilo.numero);
+              atext(g, ch, lx, cy + 8 + jy, 1, "arcade", nc > 0 ? colorFrenesi(estado.combo, i + paso) : estilo.numero);
               lx += aadvance(ch, 1);
               i++;
             }
