@@ -103,7 +103,7 @@ export function estiloGlobo(combo: number, comboTimer: number, ahoraMs: number):
   let estilo: EstiloGlobo;
   if (nivel === 'fever') {
     const cian = Math.floor(ahoraMs / 36) % 2 === 0;
-    estilo = { contorno: cian ? '#2ce8f5' : '#ffffff', numero: '#ffffff', etiqueta: 'FEVER!', temblor: 2 };
+    estilo = { contorno: cian ? '#2ce8f5' : '#ffffff', numero: '#2ce8f5', etiqueta: 'FEVER!', temblor: 2 };
   } else if (nivel === 'hot') {
     estilo = { contorno: '#f77622', numero: '#e43b44', etiqueta: 'HOT!', temblor: 1 };
   } else if (nivel === 'warm') {

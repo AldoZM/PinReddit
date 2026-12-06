@@ -72,6 +72,7 @@ void test('style per level and the red blink in the last quarter', () => {
   assert.deepEqual(estiloGlobo(6, 2.4, 0), { contorno: '#f77622', numero: '#e43b44', etiqueta: 'HOT!', temblor: 1 });
   assert.equal(estiloGlobo(10, 2.4, 0).etiqueta, 'FEVER!');
   assert.equal(estiloGlobo(10, 2.4, 0).temblor, 2);
+  assert.equal(estiloGlobo(10, 2.4, 0).numero, '#2ce8f5');
   const fever = new Set([0, 36, 72, 108].map((t) => estiloGlobo(10, 2.4, t).contorno));
   assert.deepEqual(fever, new Set(['#2ce8f5', '#ffffff']));           // cyan blinking white
   const bajo = new Set([0, 50, 100, 150].map((t) => estiloGlobo(6, 0.5, t).contorno));
