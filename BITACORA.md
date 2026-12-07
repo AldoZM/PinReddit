@@ -618,3 +618,12 @@ Plan aprobado por Aldo: desenredar los alambres de la ciudad nocturna y el templ
   - Los spinners junto a la boca de una rampa (los dos de Gemini) solo daban puntos en tiros fallidos, porque la boca se lleva la bola antes de que llegue al sensor. Ahora `entrarBoca` hace girar el spinner de esa boca y lo deja en espera 4 s (`TUNING.spinnerEspera`) para que la bola que regresa no lo cobre otra vez.
   - El motor del elevador del balcón se volvía a prender en la bajada al kickout. Ahora se apaga para el resto del viaje al llegar a `motorHastaZ` (`rail.js`).
   - Menores, sin arreglar (para que Aldo decida): la aleta del spinner siempre gira hacia el mismo lado; la valla del carril de salida izquierdo de la nocturna quedó dentro de la guarda nueva (el kickback de ese carril queda de adorno); nombres de los alambres quitados en `revisar_vista_mesa.py` y en el encabezado del generador de la nocturna; `prueba_skill.mjs` ya no distingue un tiro que se pierde por el centro de uno que llega a la paleta.
+
+## Sesión del 6 de diciembre (noche): música del piano con instrumentos de la licencia
+
+- Los cuatro canales de Sytrus de `bgm_piano` (órgano, pizzicato, timbales y celesta) estaban en modo de prueba en el FL de Aldo. Se cambiaron en FL por presets de FLEX (*General Midi Library*): `Church Org.1`, `Pizzcato Strings`, `Timpani` y `Celeste`.
+- FLEX suena mucho más fuerte que Sytrus: se bajaron los cuatro canales para que acompañen debajo del piano y las cuerdas (cada uno entre -18 y -20 LUFS; piano -10.7, cuerdas -9.2) y se les regresó su paneo original. La perilla de volumen de canal de FL no es lineal: el cambio en la salida es del doble de dB que el que marca.
+- Los timbales de FLEX ya suenan en el registro real (alrededor de F#2), no se les movió la octava.
+- Loop del juego: `Audio/musica/tools/loop_from_render.py` (nuevo) arma el loop desde el render de FL sumando la cola de reverb al inicio, con el mismo nivelado del pipeline. Resultado: 56.47 s, -12.9 LUFS (antes -13.0), unión del loop sin salto. Aldo lo aprobó escuchando la versión nueva contra la anterior al mismo volumen.
+- **Ojo:** volver a correr `compose_batch3.py` regresa el piano a Sytrus (anotado en `Audio/musica/README.md`).
+- Pruebas: unitarias 160 de 160 y build en verde.

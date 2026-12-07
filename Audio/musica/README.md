@@ -22,6 +22,15 @@ Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugi
 - `tools/`: generadores reproducibles (`flp_studio_engine.py`, `music_helpers.py`, `compose_batch1.py`, `compose_batch2.py`, `compose_batch3.py`).
 - `pindungeon-daily/public/assets/music/`: loops web `.ogg` + `.m4a` listos para Devvit Web e itch.io.
 
+## `bgm_piano`: editado a mano en FL (FLEX en vez de Sytrus)
+
+El 6 de diciembre los cuatro canales de Sytrus del piano (que en FL Fruity Edition 26 está en modo de prueba) se cambiaron en FL por presets de **FLEX** del paquete *General Midi Library*: `Church Org.1` (órgano), `Pizzcato Strings` (así viene escrito en el paquete), `Timpani` y `Celeste`. Volumen de canal 0.519, 0.573, 0.617 y 0.525; paneo 0, -0.26, -0.16 y +0.28.
+
+- **No volver a correr `compose_batch3.py` para `bgm_piano`:** reconstruye el `.flp` desde el código con Sytrus y borra este cambio.
+- Para regenerar el loop del juego: en FL, File > Export > WAV con *Tail: Leave remainder*, y luego
+  `python tools/loop_from_render.py <render.wav> bgm_piano 136 32`
+  (suma la cola de reverb al inicio, nivela a -15.5 y escribe `masters_wav/` y los `.ogg`/`.m4a` del juego).
+
 ## Re-renderizar desde línea de comandos
 
 ```powershell
