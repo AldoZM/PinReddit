@@ -39,8 +39,9 @@ void test('all 7 tracks have valid tempos, durations, and web URLs', () => {
   assert.equal(TRACK_IDS.length, 7);
   for (const id of TRACK_IDS) {
     const info = TRACKS[id];
-    assert.ok(info.bpm >= 100 && info.bpm <= 160);
-    assert.ok(info.loopSec > 40 && info.loopSec < 65);
+    // 60 BPM floor and 2 min loops leave room for ballads like Night City (72 BPM, 106.7 s)
+    assert.ok(info.bpm >= 60 && info.bpm <= 160);
+    assert.ok(info.loopSec > 40 && info.loopSec < 120);
     const urls = trackUrls(id);
     assert.equal(urls.ogg, `assets/music/${id}.ogg`);
     assert.equal(urls.m4a, `assets/music/${id}.m4a`);
@@ -91,4 +92,16 @@ void test('mute state persists and survives blocked storage', () => {
   };
   assert.equal(readMuted(broken), false);
   assert.doesNotThrow(() => saveMuted(broken, true));
+});
+
+void test('Night City is the 72 BPM synth ballad of 32 bars (Aldo, 2026-12-06)', () => {
+  assert.equal(TRACKS.bgm_nocturna.bpm, 72);
+  assert.equal(TRACKS.bgm_nocturna.loopBars, 32);
+  assert.equal(TRACKS.bgm_nocturna.loopSec, 106.6667);
+});
+
+void test('Neon City is the 100 BPM warm synthwave of 32 bars (Aldo, 2026-12-07)', () => {
+  assert.equal(TRACKS.bgm_ciberciudad.bpm, 100);
+  assert.equal(TRACKS.bgm_ciberciudad.loopBars, 32);
+  assert.equal(TRACKS.bgm_ciberciudad.loopSec, 76.8);
 });

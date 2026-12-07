@@ -8,10 +8,10 @@ Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugi
 |---|---|---|---|---:|---:|---:|
 | `main_theme` | Menú de inicio (`splash.ts`) | Arcade Dungeon Groove | D menor / Dórico | 122 | 24 | 47.21 s |
 | `bgm_gemini` | **CRYPT TABLE** (`gemini`) | Gótico Barroco / Metal Arcade | E menor armónica | 134 | 32 | 57.31 s |
-| `bgm_ciberciudad` | **NEON CITY** (`ciberciudad`) | Synthwave / Outrun | A menor | 128 | 32 | 60.00 s |
+| `bgm_ciberciudad` | **NEON CITY** (`ciberciudad`) | Synthwave cálido con coro oscuro a medio tiempo (FLEX + LinnDrum) | B menor | 100 | 32 | 76.80 s |
 | `bgm_espacio` | **SPACE STATION** (`espacio`) | Sci-Fi Retro Cósmico | C menor / Eb mayor | 132 | 32 | 58.18 s |
 | `bgm_templo` | **JUNGLE TEMPLE** (`templo`) | Aventura Ritual / Marimba & Flauta | G Dórico / Hirajoshi | 118 | 24 | 48.81 s |
-| `bgm_nocturna` | **NIGHT CITY** (`nocturna`) | Noir Jazz-Funk (swing 16%) | F menor / Blues | 114 | 24 | 50.53 s |
+| `bgm_nocturna` | **NIGHT CITY** (`nocturna`) | Balada de sintetizadores estilo Blade Runner (FLEX) | D menor | 72 | 32 | 106.67 s |
 | `bgm_piano` | **GRAND PIANO** (`mapa_06_piano`) | Concierto Piano Virtuoso / Órgano Sinfónico | C menor / Eb mayor | 136 | 32 | 56.47 s |
 
 ## Estructura de archivos
@@ -21,6 +21,12 @@ Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugi
 - `masters_wav/*.wav`: másteres 48 kHz estéreo nivelados (~`-13` a `-14.5 LUFS`, pico seguro `≤ -1.1 dBTP`, salto de borde `0.0000`).
 - `tools/`: generadores reproducibles (`flp_studio_engine.py`, `music_helpers.py`, `compose_batch1.py`, `compose_batch2.py`, `compose_batch3.py`).
 - `pindungeon-daily/public/assets/music/`: loops web `.ogg` + `.m4a` listos para Devvit Web e itch.io.
+
+## `bgm_nocturna` y `bgm_ciberciudad`: rehechas con FLEX (7 de diciembre)
+
+- Scripts propios: `tools/compose_nocturna_balada.py` y `tools/compose_neon_city.py` (renderizan el loop; con `--web` también escriben los archivos del juego). Ya no salen de `compose_batch2.py` ni `compose_batch3.py`: **no volver a correr esos dos para estas pistas**.
+- Los presets de FLEX solo se cargan desde FL (Replace > FLEX > buscar). Están guardados en tres bancos que el generador lee: `flp/flex_bank.flp` (General Midi Library), `flp/flex_bank_synth.flp` (Arksun Cityscape, Core Synths, Olbaid) y `flp/flex_bank_neon.flp` (plucks, voces, bajos y 808). En un `ChannelSpec` se usa `kind="flex"` y el nombre del preset como `source`.
+- Algunos presets no suenan en la nota escrita: los bajos de Core Synths y los 808 suenan dos octavas abajo, Creeper Drone una octava abajo, y 5th Saw Wave, PLK Hermia y Underworld Sky una octava arriba. Cada script lo compensa.
 
 ## `bgm_piano`: editado a mano en FL (FLEX en vez de Sytrus)
 

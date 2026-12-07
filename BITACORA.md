@@ -642,3 +642,12 @@ Plan aprobado por Aldo: desenredar los alambres de la ciudad nocturna y el templ
 - **Juego:** `src/client/menu/uiSound.ts` dice qué sonido toca cada botón (con pruebas). El menú del post carga solo los `ui_*` (`createSfx(isUiSound)`); dentro del juego los botones usan el reproductor del juego (`window.__sfx`).
 - Diseño: `docs/superpowers/specs/2026-12-06-sonidos-botones-design.md`. Plan: `docs/superpowers/plans/2026-12-06-sonidos-botones.md`.
 - Subido al playtest (v0.0.1.75). Sin commit todavía.
+
+## Sesión del 6 y 7 de diciembre (noche): Night City y Neon City nuevas, botones al 40 %
+
+- **Botones al 40 %:** `UI_GAIN = 0.4` en `src/client/menu/uiSound.ts`; `play()` de `pinball/audio.ts` acepta ganancia. Aldo los sentía muy fuertes.
+- **Night City (`bgm_nocturna`):** balada de sintetizadores, 72 BPM, D menor, 32 compases (106.7 s). Emociones que pidió Aldo: soledad introspectiva, nostalgia y anhelo, desahogo, calma resignada (una parte de 8 compases para cada una). Referencia: playlists estilo Blade Runner; "no tanto piano". La primera versión (Rhodes y saxofón) la rechazó; la de sintetizadores la aprobó.
+- **Neon City (`bgm_ciberciudad`):** synthwave cálido, 100 BPM, B menor, 32 compases (76.8 s). Referencias de estilo de Aldo: HOME "Resonance", Rosa Walton "I Really Want to Stay at Your House" y VØJ y Narvent "Memory Reboot". Entrada, verso, coro a medio tiempo con 808 y puente. Aprobada.
+- **Generador (`flp_studio_engine.py`) arreglado para FL 2026:** el evento 0xAC trae 3 bytes (antes se leía como 4 y descolocaba tempo y canales: FL tocaba solo 4 compases); los clips del playlist miden 88 bytes; canales `kind="flex"` desde tres bancos de presets (ver `Audio/musica/README.md`); limitador transparente en el máster de las dos canciones. Pruebas en `Audio/herramientas/tests/test_flex_bank.py` (40 de 40 en verde).
+- **Juego:** `musicaReglas.ts` con los nuevos BPM y compases; la prueba de tempos acepta de 60 a 160 BPM y loops de hasta 120 s. Unitarias 170 de 170, tipos y lint en verde. Subido al playtest (v0.0.1.86).
+- **Falta:** rehacer las otras cuatro (Main Theme, Crypt Table, Space Station, Jungle Temple; siguen con Sytrus) y hacer el commit de todo lo de esta sesión (Aldo no lo ha pedido todavía).
