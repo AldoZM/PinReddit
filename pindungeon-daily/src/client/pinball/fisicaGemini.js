@@ -45,6 +45,10 @@ export const TUNING = {
   nudgeAfter: 1.5,
   nudgeSpeed: 420 * K,
   // skill shot: releasing the plunger inside this band (whole percent, as shown) scores PUNTOS.skill
+  // spinner: share of the ball speed it keeps after spinning the flap (a real spinner takes energy); one
+  // turn per spinnerVuelta px/s, up to 12
+  spinnerFreno: 0.8,
+  spinnerVuelta: 250 * K,
   skillMin: 0.72,
   skillMax: 0.84,
 };
@@ -72,6 +76,7 @@ export const PUNTOS = {
   octava: 2500, // bono al completar el arco de 8 notas
   palco: 3000, // la bola llega al lock del palco del Gran Piano
   sinfonia: 15000, // las 3 lamparas del palco prendidas
+  spinner: 100, // por cada vuelta del spinner
 };
 export const VALLA_PASADAS = 2; // pasadas que aguanta cada valla de outlane por bola
 const WALL_BIT = 0x0002; // las paletas no chocan con los muros (los embudos tocan su base)
@@ -158,6 +163,18 @@ export class MesaGemini {
       v.hit = 0;
       v.espera = 0;
       return v;
+    });
+    // spinners: a sensor across the flap. One at a ramp mouth scores but does not brake (the ramp needs the speed)
+    const bocas = Object.values(mesa.rieles).map((r) => r.boca).filter(Boolean);
+    this.spinners = (mesa.spinners ?? []).map((sp) => {
+      sp.hit = 0;
+      sp.freno = bocas.some((b) => Math.hypot(b.x - sp.x, b.y - sp.y) < 36 * K_MESA) ? 1 : (sp.freno ?? TUNING.spinnerFreno);
+      const [ca, sa] = [Math.cos(sp.angulo), Math.sin(sp.angulo)];
+      const [hx, hy] = [(ca * sp.ancho) / 2, (sa * sp.ancho) / 2];
+      const [nx, ny] = [-sa * 2, ca * 2];
+      const pts = [[-hx - nx, -hy - ny], [hx - nx, hy - ny], [hx + nx, hy + ny], [-hx + nx, -hy + ny]];
+      fijos.createFixture({ shape: new Polygon(pts.map(([x, y]) => V(sp.x + x, sp.y + y))), isSensor: true, userData: { type: "spinner", ref: sp } });
+      return sp;
     });
     // portales: la bola entra al sensor, se detiene y sale por un riel motorizado
     for (const p of mesa.portales ?? []) {
@@ -298,9 +315,29 @@ export class MesaGemini {
     this.ball.setLinearVelocity(V(vx, vy));
   }
 
+  // the ball crosses a spinner: turns by its speed, points per turn, and it keeps spinnerFreno of its speed
+  girarSpinner(sp) {
+    if (sp.hit > 0) return;
+    sp.hit = 0.25;
+    const v = this.ball.getLinearVelocity();
+    const vueltas = Math.max(1, Math.min(12, Math.round((Math.hypot(v.x, v.y) * PX) / TUNING.spinnerVuelta)));
+    let puntos = 0;
+    for (let i = 0; i < vueltas; i++) puntos += this.sumar("spinner");
+    if (sp.freno < 1) this.ball.setLinearVelocity(new Vec2(v.x * sp.freno, v.y * sp.freno));
+    this.stats.spinners = (this.stats.spinners ?? 0) + 1;
+    const p = this.ball.getPosition();
+    this.events.push({ kind: "spinner", nombre: sp.nombre, vueltas, puntos, x: p.x * PX, y: p.y * PX, z: 12 * K_MESA });
+  }
+
   subirRiel(nombre, rapidez) {
     this.riel = this.rieles[nombre];
     this.riel.ride.start(rapidez);
+    // a lift (Gemini balcony): a fast enough ball rides at a fixed speed up to hastaZ
+    const lift = this.riel.def.ascensor;
+    if (lift) {
+      this.riel.ride.motor = rapidez >= lift.min ? lift.v : 0;
+      this.riel.ride.motorHastaZ = lift.hastaZ;
+    }
     this.modo = "riel";
     this.ball.setActive(false);
   }
@@ -397,6 +434,7 @@ export class MesaGemini {
     this.flipperCooldown = Math.max(0, this.flipperCooldown - dt);
     for (const b of this.bumpers) b.hit = Math.max(0, b.hit - dt);
     for (const b of this.blancos) b.hit = Math.max(0, b.hit - dt);
+    for (const sp of this.spinners) sp.hit = Math.max(0, sp.hit - dt);
     for (const v of this.vallas) {
       v.hit = Math.max(0, v.hit - dt);
       v.espera = Math.max(0, v.espera - dt);
@@ -438,6 +476,7 @@ export class MesaGemini {
       else if (ev.type === "kickout" && this.cooldown <= 0) this.entrarKickout();
       else if (ev.type === "portal" && this.cooldown <= 0) this.entrarPortal(ev.ref);
       else if (ev.type === "valla") this.golpeValla(ev.ref);
+      else if (ev.type === "spinner") this.girarSpinner(ev.ref);
       else if (ev.type === "flipper" && this.flipperCooldown <= 0) {
         const fl = this.flippers.find((f) => f.def.right === ev.right);
         if (fl && Math.abs(fl.body.getAngularVelocity()) > 5) {

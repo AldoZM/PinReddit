@@ -7,7 +7,7 @@
 // Primera etapa: la fisica base (muros, bumpers, slingshots, blancos, paletas, compuerta del carril), las 3
 // rampas con sus paredes, el desviador del manifold y dos portales motorizados (elevador del hotel y tunel del
 // metro). Las demas zonas interactivas del .md se agregan despues, una por una.
-import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, tapaEnV, sling } from "./mesaGemini.js";
+import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, spinnersDe, tapaEnV, sling } from "./mesaGemini.js";
 
 const s = (v) => v * K;
 const p2 = ([x, y]) => [s(x), s(y)];
@@ -133,5 +133,8 @@ export function leerMesaNocturna(datos) {
   const valla = (nombre, a, b) => ({ nombre, a: p2(a), b: p2(b), puntos: cajaDeSegmento(p2(a), p2(b), s(4)) });
   mesa.vallas = [valla("izq", [23.5, 506], [55.4, 520]), valla("der", [359, 506], [326.6, 520])];
 
+  // the left orbit spinner takes more speed: a full plunge comes back down that orbit, and without it the ball
+  // crossed the table into the slingshots at ~1,300 px/s
+  mesa.spinners = spinnersDe(datos).map((sp) => (sp.nombre === "Spinner_LeftOrbit" ? { ...sp, freno: 0.55 } : sp));
   return mesa;
 }

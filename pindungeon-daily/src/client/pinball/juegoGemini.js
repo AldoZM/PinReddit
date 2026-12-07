@@ -15,6 +15,7 @@ import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, s
 import { montarLeds, montarLedsCombo } from "./ledsRiel.js";
 import { createSfx } from "./audio.ts";
 import { chargeCue, eventCues, NEW_RECORD_DELAY, releaseSound } from "./sfx.ts";
+import { avanzarAleta, girarAleta, nuevaAleta } from "./aletas.ts";
 import { montarEmbolo } from "./plunger3d.js";
 import {
   COMBO_VENTANA,
@@ -487,6 +488,8 @@ const giro = new THREE.Quaternion();
 const eje = new THREE.Vector3();
 
 const paletas = []; // { fl, pivot }
+const aletas = new Map(); // spinner name -> { pivot, eje, a }: the flap turns on its axle (drawing only)
+let aletasAntes = performance.now();
 let embolo = null; // the 3D plunger, once the model is loaded
 let leds = null; // the power LEDs on the right cabinet rail (null if the table has no rail)
 let ledsCombo = null; // the combo LEDs on the left cabinet rail (null if the table has no rail)
@@ -553,6 +556,25 @@ new GLTFLoader().load(MESAS[MESA].glb, (gltf) => {
     scene.add(pivot);
     paletas.push({ fl, pivot });
   }
+  // spinner flaps: moved to a pivot on the axle, turned around the axle direction
+  for (const sp of table.spinners) {
+    const o = mallas.find((x) => x.name === `${sp.nombre}_Blade` && x.parent);
+    if (!o) continue;
+    const pivot = new THREE.Group();
+    const centro = toV(sp.x, sp.y, sp.z);
+    pivot.position.copy(centro);
+    o.geometry = o.geometry.clone();
+    o.geometry.applyMatrix4(o.matrixWorld);
+    o.geometry.translate(-centro.x, -centro.y, -centro.z);
+    o.position.set(0, 0, 0);
+    o.rotation.set(0, 0, 0);
+    o.scale.set(1, 1, 1);
+    o.parent.remove(o);
+    pivot.add(o);
+    scene.add(pivot);
+    const eje = new THREE.Vector3(Math.cos(sp.angulo), 0, Math.sin(sp.angulo)).normalize();
+    aletas.set(sp.nombre, { pivot, eje, a: nuevaAleta() });
+  }
   scene.add(root);
   window.__ready = true;
   requestAnimationFrame(loop);
@@ -603,7 +625,7 @@ function juntarFijas(mallas) {
   const animables = (MESAS[MESA].datos.zonas_interactivas ?? []).flatMap((z) => z.mallas_animables ?? []);
   const grupos = new Map();
   for (const o of mallas) {
-    if (!o.parent || !o.userData.matKey || o.userData.destella || o.userData.bumperPop) continue;
+    if (!o.parent || !o.userData.matKey || o.userData.destella || o.userData.bumperPop || /^Spinner_\w+_Blade$/.test(o.name)) continue;
     if (/^(Pinball_|Flipper_|Plunger)/.test(o.name) || animables.some((a) => o.name.startsWith(a))) continue;
     const g = o.geometry;
     const key = `${o.userData.matKey}|${Object.keys(g.attributes).sort().join(",")}|${g.index ? 1 : 0}`;
@@ -671,6 +693,12 @@ function draw(now) {
     if (ballMat.emissiveMap) ballMat.emissiveMap.offset.x = f / bolaActual.frames;
   }
   for (const p of paletas) p.pivot.rotation.y = -(p.fl.body.getAngle() - p.fl.reposo);
+  const dtAletas = Math.min(0.1, (now - aletasAntes) / 1000);
+  aletasAntes = now;
+  for (const al of aletas.values()) {
+    avanzarAleta(al.a, dtAletas);
+    al.pivot.quaternion.setFromAxisAngle(al.eje, al.a.giro);
+  }
   for (const bm of table.bumpers) {
     destellar(bm.nombre, bm.hit);
     // golpe nuevo: una de las dos luces salta al bumper y se apaga sola
@@ -917,6 +945,12 @@ function efecto(ev) {
       fx3d.chispas(fxPos, 10, RECETAS.blanco);
       fx3d.onda(fxPos, 18, "#f77622");
       break;
+    case "spinner": {
+      nivel("chico", { texto: mas(ev.puntos) });
+      const al = aletas.get(ev.nombre);
+      if (al) girarAleta(al.a, ev.vueltas);
+      break;
+    }
     case "sling":
       tablero.reaccion("chico");
       fx3d.chispas(fxPos, 4, RECETAS.sling, 0.75);

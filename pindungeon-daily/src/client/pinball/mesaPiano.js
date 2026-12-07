@@ -4,7 +4,7 @@
 // paired with their 4 return wireforms, the Resonance Scoop VUK motorized portal (R5),
 // and the outlane safety gates. Omits the legacy right-outlane filler of mesaAGY.js
 // because mapa_06_piano already has 33.25 px of free clearance in both outlanes.
-import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, tapaEnV, sling } from "./mesaGemini.js";
+import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, spinnersDe, tapaEnV, sling } from "./mesaGemini.js";
 
 const s = (v) => v * K;
 const p2 = ([x, y]) => [s(x), s(y)];
@@ -165,5 +165,6 @@ export function leerMesaPiano(datos) {
   const valla = (nombre, a, b) => ({ nombre, a: p2(a), b: p2(b), puntos: cajaDeSegmento(p2(a), p2(b), s(4)) });
   mesa.vallas = [valla("izq", [23.5, 506], [55.4, 520]), valla("der", [359, 506], [326.6, 520])];
 
+  mesa.spinners = spinnersDe(datos);
   return mesa;
 }

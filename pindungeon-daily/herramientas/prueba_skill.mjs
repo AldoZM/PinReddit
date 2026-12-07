@@ -61,7 +61,10 @@ for (const m of Object.keys(LECTORES)) {
     let salio = false;
     for (let i = 0; i < 240 * 3; i++) {
       t.step(1 / 240);
+      // a ball lost at the idle flippers comes back as the next ball, not by rolling down the lane
+      const perdida = t.events.some((e) => e.kind === "drain");
       t.events.length = 0;
+      if (perdida) break;
       if (t.ballPos().x < t.mesa.carrilX) salio = true;
       assert.equal(t.inLane, false, `${m} ${f}: la bola regreso al carril`);
     }

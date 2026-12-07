@@ -1163,9 +1163,11 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     b.add_tube_along_points("LeftDome_ToCannon_FeedL", [Vector((44.0, 400.0, 32.0)), Vector((43.0, 426.0, 31.0))], 1.2, mats["gold_metal"], col_mechs, sides=6)
     b.add_tube_along_points("LeftDome_ToCannon_FeedR", [Vector((53.0, 400.0, 32.0)), Vector((53.0, 426.0, 31.0))], 1.2, mats["gold_metal"], col_mechs, sides=6)
 
-    left_pocket_guard = [(23.5, 408.0), (54.0, 434.0), (54.0, 464.0), (23.5, 480.0)]
+    # long steep guard: a ball coming down the left orbit glances off it into the left inlane (to the flipper)
+    # instead of bouncing across the table into the center drain; it closes the top of the left outlane
+    left_pocket_guard = [(18.0, 373.5), (61.0, 518.0), (18.0, 518.0)]
     b.add_extruded_polygon("LeftMedallion_WallGuard", left_pocket_guard, 0.0, 22.0, mats["plastic_dark"], col_walls, physics=True)
-    b.add_wall_segment("LeftMedallion_NeonEdge", 26.0, 480.0, 54.0, 464.0, 20.0, 23.2, 2.8, mats["neon_green"], col_walls, physics=False)
+    b.add_wall_segment("LeftMedallion_NeonEdge", 21.5, 384.0, 59.0, 512.0, 20.0, 23.2, 2.8, mats["neon_green"], col_walls, physics=False)
 
     # ZONA INTERACTIVA 5B: KICKBACK RETRACTIL EN OUTLANE IZQUIERDO (salva bolas con laser!)
     b.add_cylinder("LeftOutlane_KickbackBase", 41.0, 600.0, 1.0, 12.0, 6.0, mats["gunmetal"], col_mechs, segments=12, physics=False)

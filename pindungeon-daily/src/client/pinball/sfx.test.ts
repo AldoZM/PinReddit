@@ -110,3 +110,10 @@ void test('the shipped manifest has every sound the game plays, and rail_loop lo
 void test('the balcony symphony fires the knocker (the lock arrival already played lock_in)', () => {
   assert.deepEqual(names({ kind: 'sinfonia' }), ['knocker']);
 });
+
+void test('a spinner ticks once per turn, up to 8 ticks, each a little later', () => {
+  const cues = eventCues({ kind: 'spinner', vueltas: 3 });
+  assert.deepEqual(cues.map((c) => c.name), ['plunger_tick', 'plunger_tick', 'plunger_tick']);
+  assert.ok(cues[0]!.delay === 0 && cues[1]!.delay > 0 && cues[2]!.delay > cues[1]!.delay);
+  assert.equal(eventCues({ kind: 'spinner', vueltas: 20 }).length, 8);
+});

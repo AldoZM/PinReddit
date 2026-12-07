@@ -32,6 +32,13 @@ export function cajaDeSegmento(a, b, grosor) {
   ];
 }
 
+// spinners of the JSON (all tables): position, width and angle in game px; the engine gives them a sensor
+export function spinnersDe(datos) {
+  return datos.piezas
+    .filter((p) => p.tipo === "spinner")
+    .map((p) => ({ nombre: p.nombre, x: s(p.x), y: s(p.y), z: s(p.z ?? 20), ancho: s(p.ancho ?? 22), angulo: p.angulo ?? 0 }));
+}
+
 export function centro(pts) {
   const n = pts.length;
   return [pts.reduce((t, p) => t + p[0], 0) / n, pts.reduce((t, p) => t + p[1], 0) / n];
@@ -227,6 +234,10 @@ export function leerMesa(datos) {
     return { x: s(a[0] - ((b[0] - a[0]) / d) * 10), y: s(a[1] - ((b[1] - a[1]) / d) * 10), r: s(13) };
   };
   mesa.rieles.balcon.boca = boca(c.ramp1_ctrl);
+  // the balcony mouth sits low by the left inlane and the ramp climbs the whole side: a good shot (min, px/s
+  // along the ramp) rides a lift at a fixed speed up to the balcony level, then rolls on by itself
+  mesa.rieles.balcon.ascensor = { min: s(90), v: s(600), hastaZ: s(zb) - 1 };
+  mesa.spinners = spinnersDe(datos);
   mesa.rieles.cripta.boca = boca(c.crypt_ramp_ctrl);
 
   return mesa;

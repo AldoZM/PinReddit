@@ -20,6 +20,7 @@
     "../src/client/pinball/lanzador.ts",
     "../src/client/pinball/leds.ts",
     "../src/client/pinball/sfx.ts",
+    "../src/client/pinball/aletas.ts",
     "../src/client/pinball/efectos.ts",
     "../src/client/pinball/globoCombo.ts",
     "../src/client/audio/musicaReglas.ts",

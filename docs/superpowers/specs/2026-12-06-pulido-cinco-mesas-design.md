@@ -38,3 +38,5 @@ La causa y el arreglo de cada problema, dentro de las reglas de arriba. Si un ar
 ## Resultado de la parte 1 (6 de diciembre, noche)
 
 Empujones en 150 bolas: nocturna 120 → 0, templo 103 → 1, espacio 48 → 0, Gemini 22 → 5, ciberciudad 19 → 0. Dos puntos no se arreglaron porque piden una decisión de Aldo: el lanzador de la nocturna (151/220, falta el spinner y el cañón) y la rampa del balcón de Gemini (0 completas, la boca está abajo junto al carril).
+
+Decisiones de Aldo después: spinner implementado en las 6 mesas, elevador en la rampa del balcón de Gemini (26 completas de 85 toques en 400 bolas) y guarda larga en la nocturna que manda el tiro fuerte al carril de la paleta izquierda (152 s por bola en la simulación, antes 95 s). La sonda sin paletas de la nocturna sigue en 147/220; ya no aplica como criterio para esa mesa, porque el tiro fuerte termina en una paleta.

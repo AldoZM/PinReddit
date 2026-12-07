@@ -2,7 +2,7 @@
 // into the same physics pieces as leerMesa(), for the same engine (fisicaGemini.js). These maps share the
 // base of map 05 (same piece names) and have plain ramps: each ramp climbs from the table (z < 5) and a
 // wireform starts where it ends and drops the ball to an inlane.
-import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, tapaEnV, sling } from "./mesaGemini.js";
+import { K, cajaDeSegmento, centro, paleta, paredesDeRampa, spinnersDe, tapaEnV, sling } from "./mesaGemini.js";
 
 const s = (v) => v * K;
 const p2 = ([x, y]) => [s(x), s(y)];
@@ -134,5 +134,6 @@ export function leerMesaAGY(datos) {
   const valla = (nombre, a, b) => ({ nombre, a: p2(a), b: p2(b), puntos: cajaDeSegmento(p2(a), p2(b), s(4)) });
   mesa.vallas = [valla("izq", [23.5, 506], [55.4, 520]), valla("der", [359, 506], [326.6, 520])];
 
+  mesa.spinners = spinnersDe(datos);
   return mesa;
 }
