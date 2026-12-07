@@ -627,3 +627,10 @@ Plan aprobado por Aldo: desenredar los alambres de la ciudad nocturna y el templ
 - Loop del juego: `Audio/musica/tools/loop_from_render.py` (nuevo) arma el loop desde el render de FL sumando la cola de reverb al inicio, con el mismo nivelado del pipeline. Resultado: 56.47 s, -12.9 LUFS (antes -13.0), unión del loop sin salto. Aldo lo aprobó escuchando la versión nueva contra la anterior al mismo volumen.
 - **Ojo:** volver a correr `compose_batch3.py` regresa el piano a Sytrus (anotado en `Audio/musica/README.md`).
 - Pruebas: unitarias 160 de 160 y build en verde.
+
+## Sesión del 6 de diciembre (noche): poste central quitado en cinco mesas
+
+- **Problema (lo vio Aldo en el piano):** la bola nunca caía por en medio de las paletas. El poste de hule del centro (`CenterPost_*`) dejaba 12 px a cada lado y la bola mide 20. Pasaba lo mismo en Gemini, Ciberciudad, Espacio y Templo; la Nocturna no tiene ese poste (el suyo es el retráctil y no choca).
+- **Arreglo:** el poste se quita del dibujo y de la física en las cinco mesas (`POSTE_CENTRAL` y `QUITADAS` en `mesaGemini.js`, `quitar` en `juegoGemini.js`, se salta en `mesaAGY.js` y `mesaPiano.js`). Los generadores lo siguen creando.
+- **Prueba nueva:** `herramientas/prueba_drenaje.mjs` (en `npm run test:fisica`): en las seis mesas ningún poste ni muro tapa la caída entre las paletas.
+- Subido al playtest (v0.0.1.66). Sin commit todavía.

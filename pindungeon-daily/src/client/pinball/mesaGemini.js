@@ -108,7 +108,10 @@ export const AJUSTES = {
 
 // Pieces of the model taken out of the game (physics and drawing). The generator still makes them.
 // Medal_1..3: the three gold medals above the left flipper got in the way (Aldo, 2026-11-28)
-export const QUITADAS = /^Medal_\d_/;
+// CenterPost_*: the rubber post between the flippers left 12 px on each side of a 20 px ball, so the ball
+// never drained through the middle (Aldo, 2026-12-06). Same post in maps 02, 03, 04 and 06
+export const POSTE_CENTRAL = /^CenterPost_/;
+export const QUITADAS = /^(Medal_\d_|CenterPost_)/;
 
 // Rellenos que solo existen en la fisica: bolsas sin salida donde la bola caia y ya no salia.
 export const RELLENOS = [

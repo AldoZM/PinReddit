@@ -8,7 +8,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LW, LH, PALETTE_SHADER, toon } from "./render.js";
 import { MesaGemini, PX, TUNING, VALLA_PASADAS } from "./fisicaGemini.js";
-import { K, QUITADAS } from "./mesaGemini.js";
+import { K, POSTE_CENTRAL, QUITADAS } from "./mesaGemini.js";
 import { Marcador, conComas } from "./marcador.js";
 import { Tablero } from "./tablero.js";
 import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
@@ -58,6 +58,7 @@ const MESAS = {
     glb: "assets/mapa_02_ciberciudad.glb",
     leer: leerMesaAGY,
     nombre: TABLE_NAMES.ciberciudad,
+    quitar: POSTE_CENTRAL,
     rieles: { r1: "CYBER RAMP", r2: "U-TURN", r3: "TOWER" },
   },
   espacio: {
@@ -65,6 +66,7 @@ const MESAS = {
     glb: "assets/mapa_03_espacio.glb",
     leer: leerMesaAGY,
     nombre: TABLE_NAMES.espacio,
+    quitar: POSTE_CENTRAL,
     rieles: { r1: "ORBIT", r2: "HYPERSPACE" },
   },
   templo: {
@@ -72,6 +74,7 @@ const MESAS = {
     glb: "assets/mapa_04_templo.glb",
     leer: leerMesaAGY,
     nombre: TABLE_NAMES.templo,
+    quitar: POSTE_CENTRAL,
     rieles: { r1: "BRIDGE", r2: "GOLEM" },
   },
   piano: {
@@ -79,6 +82,7 @@ const MESAS = {
     glb: "assets/mapa_06_piano.glb",
     leer: leerMesaPiano,
     nombre: TABLE_NAMES.piano,
+    quitar: POSTE_CENTRAL,
     rieles: { r1: "SOLOIST", r2: "GRAND HARP", r3: "ORGAN LOFT", r4: "KEYBOARD", vuk: "RESONANCE", palcoDer: "BALCONY", palcoIzq: "BALCONY" },
   },
 };
