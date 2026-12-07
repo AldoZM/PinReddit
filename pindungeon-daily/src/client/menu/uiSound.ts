@@ -4,6 +4,9 @@
 export const UI_SOUNDS = ['ui_move', 'ui_confirm', 'ui_back', 'ui_ball_select'] as const;
 export type UiSound = (typeof UI_SOUNDS)[number];
 
+// buttons play at 40 % of the rendered level: at full level they were too loud (Aldo, 2026-12-06)
+export const UI_GAIN = 0.4;
+
 export const isUiSound = (name: string): boolean => (UI_SOUNDS as readonly string[]).includes(name);
 
 // musicOn: music state after the click; canShare: there is a new best to share

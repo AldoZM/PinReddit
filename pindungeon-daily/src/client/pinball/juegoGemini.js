@@ -14,7 +14,7 @@ import { Tablero } from "./tablero.js";
 import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
 import { montarLeds, montarLedsCombo } from "./ledsRiel.js";
 import { createSfx } from "./audio.ts";
-import { uiSound } from "../menu/uiSound.ts";
+import { UI_GAIN, uiSound } from "../menu/uiSound.ts";
 import { chargeCue, eventCues, NEW_RECORD_DELAY, releaseSound } from "./sfx.ts";
 import { avanzarAleta, girarAleta, nuevaAleta } from "./aletas.ts";
 import { montarEmbolo } from "./plunger3d.js";
@@ -836,7 +836,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyT") cambiarMesa();
   if (e.code === "KeyN") {
     music.toggleMute();
-    sfx.play(uiSound("music", { musicOn: !music.isMuted() }));
+    sfx.play(uiSound("music", { musicOn: !music.isMuted() }), 1, 0, UI_GAIN);
   }
   if (e.code === "KeyB" && bolas.length) {
     const i = (bolas.indexOf(bolaActual) + 1) % bolas.length;

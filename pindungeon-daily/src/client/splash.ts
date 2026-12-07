@@ -13,7 +13,7 @@ import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type Sha
 import type { BallTexture } from './menu/ballShade';
 import { createMusicPlayer } from './audio/musica';
 import { createSfx } from './pinball/audio';
-import { isUiSound, uiSound, type UiState } from './menu/uiSound';
+import { UI_GAIN, isUiSound, uiSound, type UiState } from './menu/uiSound';
 
 const el = document.getElementById('menu');
 if (!(el instanceof HTMLCanvasElement)) throw new Error('menu canvas missing');
@@ -51,7 +51,7 @@ const music = createMusicPlayer('main_theme');
 const sfx = createSfx(isUiSound);
 function ui(id: string, state: UiState = {}): void {
   const s = uiSound(id, state);
-  if (s) sfx.play(s);
+  if (s) sfx.play(s, 1, 0, UI_GAIN);
 }
 let W = 400;
 let H = 320;

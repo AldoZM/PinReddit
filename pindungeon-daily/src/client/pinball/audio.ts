@@ -5,7 +5,7 @@ import { filesOf, pickVariation, rateJitter, type Manifest } from './sfx.ts';
 const BASE = 'assets/sfx/';
 
 export type Sfx = {
-  play: (name: string, rate?: number, delay?: number) => void;
+  play: (name: string, rate?: number, delay?: number, gain?: number) => void;
   // keeps a looping sound running while `on` is true (called every frame)
   loop: (name: string, on: boolean) => void;
 };
@@ -47,7 +47,7 @@ export function createSfx(only: (name: string) => boolean = () => true): Sfx {
     .catch(() => {});
 
   return {
-    play(name, rate = 1, delay = 0) {
+    play(name, rate = 1, delay = 0, gain = 1) {
       const list = buffers[name];
       if (!list) return;
       unlock();
@@ -56,7 +56,13 @@ export function createSfx(only: (name: string) => boolean = () => true): Sfx {
       const src = ctx.createBufferSource();
       src.buffer = list[i] ?? null;
       src.playbackRate.value = rate * rateJitter(Math.random());
-      src.connect(out);
+      if (gain === 1) src.connect(out);
+      else {
+        // per-sound level (menu buttons)
+        const g = ctx.createGain();
+        g.gain.value = gain;
+        src.connect(g).connect(out);
+      }
       src.start(ctx.currentTime + delay);
     },
     loop(name, on) {

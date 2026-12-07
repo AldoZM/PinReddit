@@ -9,13 +9,13 @@ import { browserStore, readChosenBall } from './menu/records';
 import type { BallTexture } from './menu/ballShade';
 import type { MusicPlayer } from './audio/musica';
 import type { Sfx } from './pinball/audio';
-import { uiSound } from './menu/uiSound';
+import { UI_GAIN, uiSound } from './menu/uiSound';
 
 // button sounds through the game's sound player (juegoGemini.js window.__sfx)
 function ui(id: string, musicOn = false): void {
   const s = uiSound(id, { musicOn });
   const sfx = Reflect.get(window, '__sfx') as Sfx | undefined;
-  if (s) sfx?.play(s);
+  if (s) sfx?.play(s, 1, 0, UI_GAIN);
 }
 
 const el = document.getElementById('intro');

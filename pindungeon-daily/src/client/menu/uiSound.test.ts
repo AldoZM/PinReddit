@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UI_SOUNDS, isUiSound, uiSound } from './uiSound.ts';
+import { UI_GAIN, UI_SOUNDS, isUiSound, uiSound } from './uiSound.ts';
 
 void test('arrows and the ball carousel click softly', () => {
   for (const id of ['tprev', 'tnext', 'prev', 'next', 'random']) assert.equal(uiSound(id), 'ui_move', id);
@@ -33,4 +33,8 @@ void test('the menu loads only the ui sounds', () => {
   assert.deepEqual([...UI_SOUNDS].sort(), ['ui_back', 'ui_ball_select', 'ui_confirm', 'ui_move']);
   assert.equal(isUiSound('ui_move'), true);
   assert.equal(isUiSound('bumper_mech'), false);
+});
+
+void test('buttons play at 40 % of the rendered volume (Aldo: too loud at 100 %)', () => {
+  assert.equal(UI_GAIN, 0.4);
 });
