@@ -20,7 +20,10 @@ import wave
 from dataclasses import dataclass, field
 from typing import Iterable
 
-FL_ROOT = pathlib.Path(r"C:\Program Files\Image-Line\FL Studio 2025")
+# FL Studio 2026 on this machine (the soundtrack was first made with 2025)
+FL_ROOT = next((p for p in (pathlib.Path(r"C:\Program Files\Image-Line\FL Studio 2026"),
+                             pathlib.Path(r"C:\Program Files\Image-Line\FL Studio 2025")) if p.exists()),
+               pathlib.Path(r"C:\Program Files\Image-Line\FL Studio 2026"))
 FL_EXE = FL_ROOT / "FL64.exe"
 FL_PATCHES = FL_ROOT / "Data" / "Patches"
 FL_TEMPLATE = FL_ROOT / "Data" / "Templates" / "Minimal" / "Basic with limiter" / "Basic with limiter.flp"
@@ -35,6 +38,11 @@ TICKS_PER_BAR = PPQ * 4  # 384 ticks in 4/4
 # ---------------------------------------------------------------------------
 # Low-level FLP binary codec
 # ---------------------------------------------------------------------------
+
+# FL Studio 2026 writes event 0xAC with 3 data bytes (FL 2024/2025 projects do not have it). Read as a
+# dword it put the parser out of step: the tempo and whole channels were read as junk
+_EV_3BYTE = 0xAC
+
 
 def parse_flp(path: pathlib.Path | str) -> tuple[int, int, int, list[tuple[int, int | bytes]]]:
     data = pathlib.Path(path).read_bytes()
@@ -52,7 +60,10 @@ def parse_flp(path: pathlib.Path | str) -> tuple[int, int, int, list[tuple[int, 
     while pos < end:
         ev = data[pos]
         pos += 1
-        if ev < 64:
+        if ev == _EV_3BYTE:
+            val = data[pos : pos + 3]
+            pos += 3
+        elif ev < 64:
             val: int | bytes = data[pos]
             pos += 1
         elif ev < 128:
@@ -94,7 +105,10 @@ def write_flp(path: pathlib.Path | str, fmt: int, nch: int, ppq: int, events: li
     body = bytearray()
     for ev, val in events:
         body.append(ev)
-        if ev < 64:
+        if ev == _EV_3BYTE:
+            assert isinstance(val, (bytes, bytearray)) and len(val) == 3
+            body.extend(val)
+        elif ev < 64:
             body.append(int(val) & 0xFF)
         elif ev < 128:
             body.extend(struct.pack("<H", int(val) & 0xFFFF))
@@ -144,7 +158,7 @@ class Note:
 @dataclass
 class ChannelSpec:
     name: str
-    kind: str  # "fst" or "sampler"
+    kind: str  # "fst", "sampler" or "flex" (source = preset name in FLEX_BANKS)
     source: str  # path relative to FL_PATCHES (or absolute path)
     mixer_track: int = 1
     volume: float = 0.78   # 0.0 .. 1.0 (maps to 0..12800; 0.78 = 10000 default)
@@ -248,6 +262,41 @@ def _read_fst_plugin(fst_path: pathlib.Path) -> tuple[str, bytes, bytes]:
     return plugin_name, meta_212, state_213
 
 
+# FLEX presets loaded by hand in FL (Replace > FLEX > preset) and saved in these projects: their states keep
+# each preset's own macro values, which change the sound (a renamed state of another preset does not).
+FLEX_BANK = pathlib.Path(__file__).resolve().parents[1] / "flp" / "flex_bank.flp"  # General Midi Library
+FLEX_BANK_SYNTH = FLEX_BANK.with_name("flex_bank_synth.flp")  # synth packs: Arksun, Core Synths, Olbaid
+FLEX_BANK_NEON = FLEX_BANK.with_name("flex_bank_neon.flp")  # Neon City: plucks, voices, basses, 808s
+FLEX_BANKS = (FLEX_BANK, FLEX_BANK_SYNTH, FLEX_BANK_NEON)
+_FLEX_NAME_AT = 1041  # preset name field inside the FLEX state
+
+
+def read_flex_bank(path: pathlib.Path | str = FLEX_BANK) -> dict[str, tuple[bytes, bytes]]:
+    """Preset name -> (ev 212 meta, ev 213 state) of every FLEX channel in a project saved by FL."""
+    _, _, _, events = parse_flp(path)
+    out: dict[str, tuple[bytes, bytes]] = {}
+    plugin, meta = None, b""
+    for ev, val in events:
+        if ev == 201:
+            plugin = _decode_fl_str(val)
+        elif ev == 212:
+            meta = val
+        elif ev == 213 and plugin == "FLEX":
+            name = val[_FLEX_NAME_AT:_FLEX_NAME_AT + 64].split(bytes(1), 1)[0].decode("utf-8")
+            out[name] = (meta, val)
+            plugin = None
+    return out
+
+
+def flex_presets() -> dict[str, tuple[bytes, bytes]]:
+    # every preset of every bank that exists
+    out: dict[str, tuple[bytes, bytes]] = {}
+    for bank in FLEX_BANKS:
+        if bank.exists():
+            out.update(read_flex_bank(bank))
+    return out
+
+
 def _build_channel_events(
     ch_index: int,
     spec: ChannelSpec,
@@ -291,13 +340,20 @@ def _build_channel_events(
                 out.append((e, v))
         return out
 
-    elif spec.kind == "fst":
-        fst_path = pathlib.Path(spec.source)
-        if not fst_path.is_absolute():
-            fst_path = FL_PATCHES / spec.source
-        if not fst_path.exists():
-            raise FileNotFoundError(f"Missing FST preset: {fst_path}")
-        plugin_name, meta_212, state_213 = _read_fst_plugin(fst_path)
+    elif spec.kind in ("fst", "flex"):
+        if spec.kind == "flex":
+            # source = FLEX preset name, as saved in FLEX_BANK
+            bank = flex_presets()
+            if spec.source not in bank:
+                raise KeyError(f"FLEX preset {spec.source!r} is in no FLEX bank: {sorted(bank)}")
+            plugin_name, (meta_212, state_213) = "FLEX", bank[spec.source]
+        else:
+            fst_path = pathlib.Path(spec.source)
+            if not fst_path.is_absolute():
+                fst_path = FL_PATCHES / spec.source
+            if not fst_path.exists():
+                raise FileNotFoundError(f"Missing FST preset: {fst_path}")
+            plugin_name, meta_212, state_213 = _read_fst_plugin(fst_path)
         # Keep window closed flag clean in meta_212 (bytes 0..52)
         out = []
         inserted_213 = False
@@ -385,8 +441,11 @@ def _encode_playlist_clips(clips: list[ClipSpec]) -> bytes:
         # Bytes 56..63: 8 zero bytes
         # Bytes 64..71: 1.0d (float64 stretch = 0x3FF0000000000000)
         # Bytes 72..79: 8 zero bytes
+        # FL Studio 2026 items are 88 bytes (read from Audio/fl/mecanica.flp, saved by FL 26.1.3): the 80-byte
+        # layout above with bytes 52..55 zero, bytes 76..79 = 0xFFFFFFFF and 8 more zero bytes. With 80-byte
+        # items FL 2026 reads only the first clip of the playlist
         chunk = struct.pack(
-            "<IHHIIHHIIII16sf8sd8s",
+            "<IHHIIHHIIII16s4s8sd4sI8s",
             pos,
             20480,
             pat_item,
@@ -399,12 +458,14 @@ def _encode_playlist_clips(clips: list[ClipSpec]) -> bytes:
             0xFFFFFFFF,
             idx,
             b"\x00" * 16,
-            1.0,
+            b"\x00" * 4,
             b"\x00" * 8,
             1.0,
+            b"\x00" * 4,
+            0xFFFFFFFF,
             b"\x00" * 8,
         )
-        assert len(chunk) == 80, len(chunk)
+        assert len(chunk) == 88, len(chunk)
         buf.extend(chunk)
     return bytes(buf)
 
