@@ -100,8 +100,14 @@ void test('Night City is the 72 BPM synth ballad of 32 bars (Aldo, 2026-12-06)',
   assert.equal(TRACKS.bgm_nocturna.loopSec, 106.6667);
 });
 
-void test('Neon City is the 100 BPM warm synthwave of 32 bars (Aldo, 2026-12-07)', () => {
-  assert.equal(TRACKS.bgm_ciberciudad.bpm, 100);
+void test('Neon City is the slowed warm synthwave: 85 BPM, 32 bars (Aldo, 2026-12-07)', () => {
+  assert.equal(TRACKS.bgm_ciberciudad.bpm, 85);
   assert.equal(TRACKS.bgm_ciberciudad.loopBars, 32);
-  assert.equal(TRACKS.bgm_ciberciudad.loopSec, 76.8);
+  assert.ok(Math.abs(TRACKS.bgm_ciberciudad.loopSec - 90.353) < 0.01);
+});
+
+void test('Jungle Temple is the dark jungle swing slowed to 115 BPM, 32 bars (Aldo, 2026-12-07)', () => {
+  assert.equal(TRACKS.bgm_templo.bpm, 115);
+  assert.equal(TRACKS.bgm_templo.loopBars, 32);
+  assert.ok(Math.abs(TRACKS.bgm_templo.loopSec - 66.783) < 0.01);
 });

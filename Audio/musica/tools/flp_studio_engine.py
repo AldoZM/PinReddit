@@ -267,7 +267,8 @@ def _read_fst_plugin(fst_path: pathlib.Path) -> tuple[str, bytes, bytes]:
 FLEX_BANK = pathlib.Path(__file__).resolve().parents[1] / "flp" / "flex_bank.flp"  # General Midi Library
 FLEX_BANK_SYNTH = FLEX_BANK.with_name("flex_bank_synth.flp")  # synth packs: Arksun, Core Synths, Olbaid
 FLEX_BANK_NEON = FLEX_BANK.with_name("flex_bank_neon.flp")  # Neon City: plucks, voices, basses, 808s
-FLEX_BANKS = (FLEX_BANK, FLEX_BANK_SYNTH, FLEX_BANK_NEON)
+FLEX_BANK_JUNGLE = FLEX_BANK.with_name("flex_bank_jungle.flp")  # Jungle Temple: marimba, flute, taiko...
+FLEX_BANKS = (FLEX_BANK, FLEX_BANK_SYNTH, FLEX_BANK_NEON, FLEX_BANK_JUNGLE)
 _FLEX_NAME_AT = 1041  # preset name field inside the FLEX state
 
 

@@ -651,3 +651,12 @@ Plan aprobado por Aldo: desenredar los alambres de la ciudad nocturna y el templ
 - **Generador (`flp_studio_engine.py`) arreglado para FL 2026:** el evento 0xAC trae 3 bytes (antes se leía como 4 y descolocaba tempo y canales: FL tocaba solo 4 compases); los clips del playlist miden 88 bytes; canales `kind="flex"` desde tres bancos de presets (ver `Audio/musica/README.md`); limitador transparente en el máster de las dos canciones. Pruebas en `Audio/herramientas/tests/test_flex_bank.py` (40 de 40 en verde).
 - **Juego:** `musicaReglas.ts` con los nuevos BPM y compases; la prueba de tempos acepta de 60 a 160 BPM y loops de hasta 120 s. Unitarias 170 de 170, tipos y lint en verde. Subido al playtest (v0.0.1.86).
 - **Falta:** rehacer las otras cuatro (Main Theme, Crypt Table, Space Station, Jungle Temple; siguen con Sytrus) y hacer el commit de todo lo de esta sesión (Aldo no lo ha pedido todavía).
+
+## Sesión del 7 de diciembre (tarde): Jungle Temple nueva
+
+- **Jungle Temple (`bgm_templo`)** rehecha con FLEX. Referencias de Aldo: "DK Island Swing" y "Jungle" de Terraria (solo estilo). Recorrido: versión en La dórico con swing (118 BPM); una versión en mayor alegre, rechazada; regreso a la dórica a 138 BPM con percusión que nunca para ("es más un todo rápido"); variante dark (La menor natural, pad/metales/steel una octava abajo, coro grave, taiko en cada compás); y al final *slowed + reverb* (5/6, 115 BPM). Aldo aprobó la slowed.
+- Banco de FLEX sin abrir FL: `make_flex_bank_jungle.py` clona un estado de FLEX con otro nombre de preset; FLEX carga el sonido por nombre (comprobado con renders contra un nombre inexistente).
+- Herramienta nueva `Audio/musica/tools/make_slowed.py` (cualquier pista: lentitud y reverb circulares, el loop sigue sin costura).
+- Juego: `musicaReglas.ts` con `bgm_templo` a 115 BPM y 32 compases (66.78 s). Unitarias 170 de 170, tipos y lint en verde.
+- **Neon City en slowed** (85 BPM, 90.35 s), aprobada: el juego usa `bgm_ciberciudad_slowed.wav` con `make_slowed.py --web-as bgm_ciberciudad`; el máster original queda como fuente.
+- **Falta:** las otras tres pistas con Sytrus: Main Theme, Crypt Table y Space Station.

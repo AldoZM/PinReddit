@@ -8,9 +8,9 @@ Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugi
 |---|---|---|---|---:|---:|---:|
 | `main_theme` | Menú de inicio (`splash.ts`) | Arcade Dungeon Groove | D menor / Dórico | 122 | 24 | 47.21 s |
 | `bgm_gemini` | **CRYPT TABLE** (`gemini`) | Gótico Barroco / Metal Arcade | E menor armónica | 134 | 32 | 57.31 s |
-| `bgm_ciberciudad` | **NEON CITY** (`ciberciudad`) | Synthwave cálido con coro oscuro a medio tiempo (FLEX + LinnDrum) | B menor | 100 | 32 | 76.80 s |
+| `bgm_ciberciudad` | **NEON CITY** (`ciberciudad`) | Synthwave cálido con coro oscuro a medio tiempo (FLEX + LinnDrum), en *slowed + reverb* | B menor (sonando ~3 semitonos abajo) | 85 | 32 | 90.35 s |
 | `bgm_espacio` | **SPACE STATION** (`espacio`) | Sci-Fi Retro Cósmico | C menor / Eb mayor | 132 | 32 | 58.18 s |
-| `bgm_templo` | **JUNGLE TEMPLE** (`templo`) | Aventura Ritual / Marimba & Flauta | G Dórico / Hirajoshi | 118 | 24 | 48.81 s |
+| `bgm_templo` | **JUNGLE TEMPLE** (`templo`) | Swing de selva oscuro en *slowed + reverb* (FLEX) | La menor (sonando ~3 semitonos abajo) | 115 | 32 | 66.78 s |
 | `bgm_nocturna` | **NIGHT CITY** (`nocturna`) | Balada de sintetizadores estilo Blade Runner (FLEX) | D menor | 72 | 32 | 106.67 s |
 | `bgm_piano` | **GRAND PIANO** (`mapa_06_piano`) | Concierto Piano Virtuoso / Órgano Sinfónico | C menor / Eb mayor | 136 | 32 | 56.47 s |
 
@@ -27,6 +27,18 @@ Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugi
 - Scripts propios: `tools/compose_nocturna_balada.py` y `tools/compose_neon_city.py` (renderizan el loop; con `--web` también escriben los archivos del juego). Ya no salen de `compose_batch2.py` ni `compose_batch3.py`: **no volver a correr esos dos para estas pistas**.
 - Los presets de FLEX solo se cargan desde FL (Replace > FLEX > buscar). Están guardados en tres bancos que el generador lee: `flp/flex_bank.flp` (General Midi Library), `flp/flex_bank_synth.flp` (Arksun Cityscape, Core Synths, Olbaid) y `flp/flex_bank_neon.flp` (plucks, voces, bajos y 808). En un `ChannelSpec` se usa `kind="flex"` y el nombre del preset como `source`.
 - Algunos presets no suenan en la nota escrita: los bajos de Core Synths y los 808 suenan dos octavas abajo, Creeper Drone una octava abajo, y 5th Saw Wave, PLK Hermia y Underworld Sky una octava arriba. Cada script lo compensa.
+
+## `bgm_ciberciudad`: slowed (7 de diciembre)
+
+Aldo la prefirió en *slowed + reverb*. El máster original (`masters_wav/bgm_ciberciudad.wav`, 100 BPM) sigue siendo la fuente; el juego usa `masters_wav/bgm_ciberciudad_slowed.wav` (85 BPM, -2.81 semitonos):
+`python tools/make_slowed.py bgm_ciberciudad 100 32 85 --web --web-as bgm_ciberciudad`
+
+## `bgm_templo`: Jungle Temple nueva (7 de diciembre)
+
+- Referencias de estilo de Aldo: "DK Island Swing" (Donkey Kong Country) y "Jungle" de Terraria. Lo que pidió: lo rápido de DK, sin volverla alegre (una versión en mayor se rechazó), luego "un poco más dark" y al final *slowed*.
+- Cadena: `tools/compose_jungle_temple.py --dark` (138 BPM, La menor natural, 32 compases) escribe `masters_wav/bgm_templo_dark.wav`; después `python tools/make_slowed.py bgm_templo_dark 138 32 115 --out bgm_templo --web` la pone a 5/6 de velocidad (115 BPM, -3.16 semitonos) con reverb circular y escribe el máster y los archivos del juego. **No correr `compose_jungle_temple.py` sin `--dark`** para el juego: esa es la versión rápida sin oscurecer.
+- Presets FLEX en `flp/flex_bank_jungle.flp`, hecho sin abrir FL con `tools/make_flex_bank_jungle.py`: FLEX carga el sonido por el nombre guardado en el estado, así que se clona el estado de Warm Pad con otro nombre (las perillas quedan las de Warm Pad). Nombres que sí existen: Marimba, Steel Drums, Pan Flute, Kalimba, Slap Bass 1, Brass Section 1, Strings 1, Choir Aahs, Taiko, Trumpet, French Horns. No existen: Brass Section, Strings, String Ensemble 1, Brass 1.
+- La versión rápida sin oscurecer (aprobada antes del cambio a dark) está en `respaldos/templo_rapida_138/`.
 
 ## `bgm_piano`: editado a mano en FL (FLEX en vez de Sytrus)
 
