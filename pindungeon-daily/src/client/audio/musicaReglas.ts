@@ -32,7 +32,7 @@ export type DuckProfile = {
 const barSec = (bpm: number, bars: number) => Number((((bars * 4) * 60) / bpm).toFixed(4));
 
 export const TRACKS: Record<TrackId, MusicTrackInfo> = {
-  main_theme: { id: 'main_theme', title: 'Main Theme', bpm: 122, loopBars: 24, loopSec: barSec(122, 24) },
+  main_theme: { id: 'main_theme', title: 'Main Theme', bpm: 112, loopBars: 32, loopSec: barSec(112, 32) },
   bgm_gemini: { id: 'bgm_gemini', title: 'Crypt Table', bpm: 134, loopBars: 32, loopSec: barSec(134, 32) },
   bgm_ciberciudad: { id: 'bgm_ciberciudad', title: 'Neon City', bpm: 85, loopBars: 32, loopSec: barSec(85, 32) },
   bgm_espacio: { id: 'bgm_espacio', title: 'Space Station', bpm: 132, loopBars: 32, loopSec: barSec(132, 32) },

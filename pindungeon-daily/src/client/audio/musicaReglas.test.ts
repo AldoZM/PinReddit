@@ -106,6 +106,12 @@ void test('Neon City is the slowed warm synthwave: 85 BPM, 32 bars (Aldo, 2026-1
   assert.ok(Math.abs(TRACKS.bgm_ciberciudad.loopSec - 90.353) < 0.01);
 });
 
+void test('Main Theme is the witchy dungeon march: 112 BPM, 32 bars (Aldo, 2026-12-07)', () => {
+  assert.equal(TRACKS.main_theme.bpm, 112);
+  assert.equal(TRACKS.main_theme.loopBars, 32);
+  assert.ok(Math.abs(TRACKS.main_theme.loopSec - 68.571) < 0.01);
+});
+
 void test('Jungle Temple is the dark jungle swing slowed to 115 BPM, 32 bars (Aldo, 2026-12-07)', () => {
   assert.equal(TRACKS.bgm_templo.bpm, 115);
   assert.equal(TRACKS.bgm_templo.loopBars, 32);

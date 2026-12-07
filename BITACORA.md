@@ -659,4 +659,5 @@ Plan aprobado por Aldo: desenredar los alambres de la ciudad nocturna y el templ
 - Herramienta nueva `Audio/musica/tools/make_slowed.py` (cualquier pista: lentitud y reverb circulares, el loop sigue sin costura).
 - Juego: `musicaReglas.ts` con `bgm_templo` a 115 BPM y 32 compases (66.78 s). Unitarias 170 de 170, tipos y lint en verde.
 - **Neon City en slowed** (85 BPM, 90.35 s), aprobada: el juego usa `bgm_ciberciudad_slowed.wav` con `make_slowed.py --web-as bgm_ciberciudad`; el máster original queda como fuente.
-- **Falta:** las otras tres pistas con Sytrus: Main Theme, Crypt Table y Space Station.
+- **Main Theme nueva** (112 BPM, Re menor, 32 compases, 68.57 s): ostinato de clavecín que nunca para (patrón de Terraria "Dungeon") con *oom-pah* de tuba y pizzicato y melodías cromáticas de fagot y oboe (estilo de "Gruntilda's Lair"). Aldo la escuchó y la aprobó (2026-12-07), sin slowed. Prueba nueva en `musicaReglas.test.ts`.
+- **Falta:** las dos pistas con Sytrus que quedan: Crypt Table y Space Station. El repositorio pasó a público el 2026-12-07.
