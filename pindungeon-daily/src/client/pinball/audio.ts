@@ -10,7 +10,8 @@ export type Sfx = {
   loop: (name: string, on: boolean) => void;
 };
 
-export function createSfx(): Sfx {
+// only: which sounds of the manifest to load (the menu takes just the ui_* ones); all by default
+export function createSfx(only: (name: string) => boolean = () => true): Sfx {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return { play: () => {}, loop: () => {} };
   const ctx = new AC({ latencyHint: 'interactive' });
@@ -30,6 +31,7 @@ export function createSfx(): Sfx {
     .then((r) => r.json() as Promise<Manifest>)
     .then(async (m) => {
       for (const [name, files] of Object.entries(filesOf(m))) {
+        if (!only(name)) continue;
         const decoded = await Promise.all(
           files.map((f) =>
             fetch(BASE + f)

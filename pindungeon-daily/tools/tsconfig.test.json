@@ -17,6 +17,7 @@
     "../src/client/menu/liquid.ts",
     "../src/client/menu/font.ts",
     "../src/client/menu/play.ts",
+    "../src/client/menu/uiSound.ts",
     "../src/client/pinball/lanzador.ts",
     "../src/client/pinball/leds.ts",
     "../src/client/pinball/sfx.ts",

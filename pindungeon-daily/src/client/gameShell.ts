@@ -8,6 +8,15 @@ import { WIPE_S } from './menu/nav';
 import { browserStore, readChosenBall } from './menu/records';
 import type { BallTexture } from './menu/ballShade';
 import type { MusicPlayer } from './audio/musica';
+import type { Sfx } from './pinball/audio';
+import { uiSound } from './menu/uiSound';
+
+// button sounds through the game's sound player (juegoGemini.js window.__sfx)
+function ui(id: string, musicOn = false): void {
+  const s = uiSound(id, { musicOn });
+  const sfx = Reflect.get(window, '__sfx') as Sfx | undefined;
+  if (s) sfx?.play(s);
+}
 
 const el = document.getElementById('intro');
 const ctx = el instanceof HTMLCanvasElement ? el.getContext('2d') : null;
@@ -215,6 +224,7 @@ if (el instanceof HTMLCanvasElement && ctx) {
       }
       const m = Reflect.get(window, '__music') as MusicPlayer | undefined;
       m?.pause();
+      ui('exit');
       try {
         exitExpandedMode(e);
       } catch (err) {
@@ -272,6 +282,7 @@ if (el instanceof HTMLCanvasElement && ctx) {
     mbtn.addEventListener('click', (e) => {
       e.stopPropagation();
       getMusic()?.toggleMute();
+      ui('music', !(getMusic()?.isMuted() ?? true));
       paintMusic(false);
     });
   }

@@ -180,6 +180,27 @@ SOUNDS: tuple[Sound, ...] = (
         Layer("cuerpo", "Fruit Kick", (Note(C5 + 3, 0, 45, 1.0),), (0, 0, 0), (1.0, 0.9, 0.95)),
         Layer("clic", "3x Osc", (Note(C5, 0, 6, 0.7),), (0, 0, 0), (1.0, 0.85, 0.95)),
     )),
+    # ---- Menu buttons (recipe 12): played by build_menu_sfx.py on tuned mecanica.flp channels ----
+    # ui_move: soft micro-switch + quiet A5 (880 Hz) ping
+    Sound("ui_move", "menu", 1, 1, False, 1, 1, 0.1, (
+        Layer("clic", "3x Osc", (Note(C5, 0, 12, 0.6),), (0,), (1.0,)),
+        Layer("tono", "Fruity DX10", (Note(C5 + 9, 0, 18, 0.35),), (0,), (1.0,)),
+    )),
+    # ui_confirm: micro-switch + quick perfect fourth up C5 -> F5
+    Sound("ui_confirm", "menu", 1, 2, False, 1, 1, 0.3, (
+        Layer("clic", "3x Osc", (Note(C5, 0, 12, 0.7),), (0,), (1.0,)),
+        Layer("salto", "Fruity DX10", (Note(C5, 0, 50, 0.8), Note(C5 + 5, 55, 80, 0.8)), (0,), (1.0,)),
+    )),
+    # ui_back: softer fourth down F5 -> C5
+    Sound("ui_back", "menu", 1, 2, False, 1, 1, 0.3, (
+        Layer("clic", "3x Osc", (Note(C5, 0, 12, 0.5),), (0,), (1.0,)),
+        Layer("salto", "Fruity DX10", (Note(C5 + 5, 0, 45, 0.6), Note(C5, 50, 70, 0.6)), (0,), (1.0,)),
+    )),
+    # ui_ball_select: bright metal ping on C6 + the steel ball dropping in its slot
+    Sound("ui_ball_select", "menu", 1, 2, False, 1, 1, 0.3, (
+        Layer("aro", "Fruity DX10", (Note(C5 + 12, 0, 90, 0.9),), (0,), (1.0,)),
+        Layer("golpe", "Fruit Kick", (Note(C5, 0, 25, 0.7),), (0,), (1.0,)),
+    )),
 )
 
 

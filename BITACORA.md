@@ -634,3 +634,11 @@ Plan aprobado por Aldo: desenredar los alambres de la ciudad nocturna y el templ
 - **Arreglo:** el poste se quita del dibujo y de la física en las cinco mesas (`POSTE_CENTRAL` y `QUITADAS` en `mesaGemini.js`, `quitar` en `juegoGemini.js`, se salta en `mesaAGY.js` y `mesaPiano.js`). Los generadores lo siguen creando.
 - **Prueba nueva:** `herramientas/prueba_drenaje.mjs` (en `npm run test:fisica`): en las seis mesas ningún poste ni muro tapa la caída entre las paletas.
 - Subido al playtest (v0.0.1.66). Sin commit todavía.
+
+## Sesión del 6 de diciembre (noche): sonidos de los botones
+
+- **Cuatro sonidos nuevos** (receta 12 de la guía de SFX): `ui_move` (flechas, carrusel, RANDOM), `ui_confirm` (PLAY, DAILY, GO, BALLS, RECORD, SHARE, POST, prender la música), `ui_back` (BACK, CANCEL, salir del juego, apagar la música) y `ui_ball_select` (SELECT). Suenan con clic, toque, deslizar y teclado (flechas, R, Enter, Escape, N); nunca al pasar el mouse.
+- **Cómo se hacen:** `Audio/herramientas/build_menu_sfx.py` copia `Audio/fl/mecanica.flp`, escribe las notas de cada sonido en canales ya afinados (3x Osc, Fruity DX10, Fruit Kick; sin Sytrus), lo renderiza con `FL64.exe /R` (**FL tiene que estar cerrado**, si no ignora la orden) y deja el pico a la mitad del rango de su nivel. Luego `python Audio/herramientas/process_render.py menu`. Los sonidos están en `sounds.py`, proyecto `menu`.
+- **Juego:** `src/client/menu/uiSound.ts` dice qué sonido toca cada botón (con pruebas). El menú del post carga solo los `ui_*` (`createSfx(isUiSound)`); dentro del juego los botones usan el reproductor del juego (`window.__sfx`).
+- Diseño: `docs/superpowers/specs/2026-12-06-sonidos-botones-design.md`. Plan: `docs/superpowers/plans/2026-12-06-sonidos-botones.md`.
+- Subido al playtest (v0.0.1.75). Sin commit todavía.

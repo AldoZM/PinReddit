@@ -132,3 +132,7 @@ Misma estructura que `flipper_up` (receta 1, versión Down).
 - Insert: EQ 2 con Low pass que baja de 2,000 a 150 Hz (automatizado dentro del patrón).
 
 **Bus `sfx_game_over`**: Fruity Reeverb 2 corto para dar estéreo y Limiter con techo −1 dB. Pico entre −3 y −1 dBFS.
+
+## Sonidos del menú (proyecto `menu`)
+
+No tienen canales propios: `Audio/herramientas/build_menu_sfx.py` toca sus notas en canales de este proyecto (tabla `SOURCE` del script) y renderiza con FL por línea de comandos, con FL cerrado. Después: `python Audio/herramientas/process_render.py menu`.

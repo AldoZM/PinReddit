@@ -14,6 +14,7 @@ import { Tablero } from "./tablero.js";
 import { avanzar, cargaMostrada, crearLanzador, empezar, enFranja, porcentaje, soltar, temblor, tiron, zona } from "./lanzador.ts";
 import { montarLeds, montarLedsCombo } from "./ledsRiel.js";
 import { createSfx } from "./audio.ts";
+import { uiSound } from "../menu/uiSound.ts";
 import { chargeCue, eventCues, NEW_RECORD_DELAY, releaseSound } from "./sfx.ts";
 import { avanzarAleta, girarAleta, nuevaAleta } from "./aletas.ts";
 import { montarEmbolo } from "./plunger3d.js";
@@ -773,6 +774,7 @@ function draw(now) {
 const FRANJA = { min: TUNING.skillMin, max: TUNING.skillMax };
 const lanzador = crearLanzador();
 const sfx = createSfx();
+window.__sfx = sfx; // the shell buttons (gameShell.ts) play their sounds through it
 // frames stop in a hidden tab, so the rail loop would keep going: cut it there
 addEventListener("visibilitychange", () => {
   if (document.hidden) sfx.loop("rail_loop", false);
@@ -832,7 +834,10 @@ addEventListener("keydown", (e) => {
   }
   // B cambia de bola (para probar las de PinDungeon mientras se hace el selector)
   if (e.code === "KeyT") cambiarMesa();
-  if (e.code === "KeyN") music.toggleMute();
+  if (e.code === "KeyN") {
+    music.toggleMute();
+    sfx.play(uiSound("music", { musicOn: !music.isMuted() }));
+  }
   if (e.code === "KeyB" && bolas.length) {
     const i = (bolas.indexOf(bolaActual) + 1) % bolas.length;
     ponerBola(bolas[i]);

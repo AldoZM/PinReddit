@@ -12,6 +12,8 @@ import { TABLES, TABLE_NAMES, isTable, tableOfDay, type TableId } from '../share
 import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type ShareState } from './menu/share';
 import type { BallTexture } from './menu/ballShade';
 import { createMusicPlayer } from './audio/musica';
+import { createSfx } from './pinball/audio';
+import { isUiSound, uiSound, type UiState } from './menu/uiSound';
 
 const el = document.getElementById('menu');
 if (!(el instanceof HTMLCanvasElement)) throw new Error('menu canvas missing');
@@ -45,6 +47,12 @@ const DAILY_TABLE: TableId = postTable() ?? tableOfDay(Date.now());
 void loadArcadeFont();
 const store = browserStore();
 const music = createMusicPlayer('main_theme');
+// button sounds: only the ui_* files of the sound pack
+const sfx = createSfx(isUiSound);
+function ui(id: string, state: UiState = {}): void {
+  const s = uiSound(id, state);
+  if (s) sfx.play(s);
+}
 let W = 400;
 let H = 320;
 let bg = bricks(W, H, 2);
@@ -298,9 +306,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function act(b: Button, e: MouseEvent): void {
+  if (b.id !== 'music') ui(b.id, { canShare: records.best > shared });
   switch (b.id) {
     case 'music':
       music.toggleMute();
+      ui('music', { musicOn: !music.isMuted() });
       break;
     case 'play':
       records = readRecords(store, DAY_KEY);
@@ -385,8 +395,13 @@ cv.addEventListener('pointerup', (e) => {
   Object.assign(pointer, toLogical(e), { down: false });
   // swipe on the ball screen
   const dx = pointer.x - pointer.startX;
-  if (nav.phase === 'idle' && nav.screen === 'balls' && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
-  else if (nav.phase === 'idle' && nav.screen === 'play' && pointer.y > 100 && Math.abs(dx) > 40) stepTable(dx < 0 ? 1 : -1);
+  if (nav.phase === 'idle' && nav.screen === 'balls' && Math.abs(dx) > 40) {
+    step(dx < 0 ? 1 : -1);
+    ui('next');
+  } else if (nav.phase === 'idle' && nav.screen === 'play' && pointer.y > 100 && Math.abs(dx) > 40) {
+    stepTable(dx < 0 ? 1 : -1);
+    ui('tnext');
+  }
 });
 cv.addEventListener('click', (e) => {
   if (nav.phase !== 'idle') return;
@@ -397,22 +412,36 @@ cv.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => {
   if (e.code === 'KeyN' && !e.repeat) {
     music.toggleMute();
+    ui('music', { musicOn: !music.isMuted() });
     return;
   }
   if (nav.phase !== 'idle' || nav.screen === 'title') return;
   if (e.key === 'Escape' || e.key === 'Backspace') {
-    if (nav.screen !== 'share') go('title', null);
-    else if (shareState !== 'sending' && shareState !== 'done') go('record', null);
+    if (nav.screen !== 'share') {
+      go('title', null);
+      ui('back');
+    } else if (shareState !== 'sending' && shareState !== 'done') {
+      go('record', null);
+      ui('back');
+    }
   }
+  const arrow = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
   if (nav.screen === 'play') {
-    if (e.key === 'ArrowLeft') stepTable(-1);
-    if (e.key === 'ArrowRight') stepTable(1);
+    if (arrow) {
+      stepTable(arrow);
+      ui('tnext');
+    }
     return;
   }
   if (nav.screen !== 'balls') return;
-  if (e.key === 'ArrowLeft') step(-1);
-  if (e.key === 'ArrowRight') step(1);
-  if (e.key === 'r' || e.key === 'R') randomBall();
+  if (arrow) {
+    step(arrow);
+    ui('next');
+  }
+  if (e.key === 'r' || e.key === 'R') {
+    randomBall();
+    ui('random');
+  }
   if (e.key === 'Enter') {
     const b = buttonsFor('balls').find((x) => x.id === 'select');
     if (b) act(b, new MouseEvent('click'));

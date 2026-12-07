@@ -399,6 +399,66 @@
       "channels": 1,
       "level": 3,
       "loop": false
+    },
+    "ui_move": {
+      "project": "menu",
+      "files": [
+        "sfx_ui_move.m4a"
+      ],
+      "duration_s": [
+        0.0729
+      ],
+      "peak_db": [
+        -8.5
+      ],
+      "channels": 1,
+      "level": 1,
+      "loop": false
+    },
+    "ui_confirm": {
+      "project": "menu",
+      "files": [
+        "sfx_ui_confirm.m4a"
+      ],
+      "duration_s": [
+        0.2366
+      ],
+      "peak_db": [
+        -5.02
+      ],
+      "channels": 1,
+      "level": 2,
+      "loop": false
+    },
+    "ui_back": {
+      "project": "menu",
+      "files": [
+        "sfx_ui_back.m4a"
+      ],
+      "duration_s": [
+        0.2197
+      ],
+      "peak_db": [
+        -5.0
+      ],
+      "channels": 1,
+      "level": 2,
+      "loop": false
+    },
+    "ui_ball_select": {
+      "project": "menu",
+      "files": [
+        "sfx_ui_ball_select.m4a"
+      ],
+      "duration_s": [
+        0.169
+      ],
+      "peak_db": [
+        -5.0
+      ],
+      "channels": 1,
+      "level": 2,
+      "loop": false
     }
   }
 }
