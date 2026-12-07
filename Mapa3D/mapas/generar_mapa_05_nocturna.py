@@ -1235,7 +1235,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         (44.0, 232.0, 46.0),
         (42.0, 326.0, 37.0),
         (48.0, 400.0, 32.0),
-        (84.0, 452.0, 24.0),
+        (68.0, 452.0, 24.0),  # straighter: its width stayed out of the middle of the table
         (72.0, 496.0, 16.0),
         (72.0, 536.0, 12.0),
     ]
@@ -1366,23 +1366,8 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         (110.0, 392.0, 6.0),
     ])
 
-    # === 3) ICONICO WIREFORM DIAGONAL CRUZANDO TODO EL TABLERO (Manifold Der -> Izq -> Inlane Izq!) ===
-    wf_cross_diag = [
-        (322.0, 194.0, 56.0),
-        (246.0, 220.0, 50.0),
-        (164.0, 250.0, 44.0),
-        (86.0, 282.0, 38.0),
-        (54.0, 316.0, 34.0),
-        (58.0, 386.0, 29.0),
-        (86.0, 448.0, 24.0),
-        (74.0, 496.0, 17.0),
-        (74.0, 536.0, 12.5),
-    ]
-    build_sleek_wireform(
-        b, "R2_CrossDiagonal_ToLeftInlane", wf_cross_diag,
-        rail_mat=mats["chrome"], guard_mat=mats["chrome"], hoop_mat=mats["steel"],
-        col=col_rails, samples=8, hoop_step=9, stanchion_indices=[20, 44],
-    )
+    # (the diagonal wireform that crossed the whole table to the left inlane is gone: every return from the
+    # right manifold goes down the right stack, so nothing crosses the center and the bumpers stay in view)
 
     # === 4) RAMPA DERECHA -> MANIFOLD -> DOBLE BANCO APILADO DE WIREFORMS DERECHOS -> INLANE DERECHO ===
     ramp_right_ctrl = [
@@ -1426,20 +1411,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         col=col_rails, samples=8, hoop_step=8, stanchion_indices=[12, 28],
     )
 
-    # Segundo wireform inferior paralelo/apilado en el flanco derecho (termina limpio en x=308, y=534)
-    wf_right_low = [
-        (328.0, 240.0, 36.0),
-        (344.0, 296.0, 31.0),
-        (346.0, 386.0, 24.0),
-        (342.0, 464.0, 19.0),
-        (324.0, 502.0, 15.0),
-        (308.0, 534.0, 11.5),
-    ]
-    build_sleek_wireform(
-        b, "R4_RightStackLow_ToInlane", wf_right_low,
-        rail_mat=mats["steel"], guard_mat=mats["chrome"], hoop_mat=mats["gunmetal"],
-        col=col_rails, samples=7, hoop_step=8, stanchion_indices=[14],
-    )
+    # (the second, lower right wireform was decoration only: one wire per side)
 
     b.add_sphere("Pinball_UTurnApex", 238.0, 52.0, 81.0, 10.0, mats["chrome"], col_ramps, segments=18, rings=10, physics=False)
 
@@ -1480,7 +1452,7 @@ def main():
             "entrada": {"x": 257.0, "y": 194.0, "z": 0.0, "r": 13.5},
             "salida": {"x": 328.0, "y": 168.0, "z": 60.0},
             "curva": "R5_HotelElevator_ToRoofExit",
-            "encadena_con": ["R2_CrossDiagonal_ToLeftInlane", "R3_RightStackTop_ToInlane"],
+            "encadena_con": ["R3_RightStackTop_ToInlane"],
             "mallas_animables": ["Hotel_Door_Left", "Hotel_Door_Right", "Hotel_ElevatorCar_Disk", "Hotel_ElevatorCar_Glow", "Hotel_RoofHatch_N", "Hotel_RoofHatch_S"],
             "descripcion": "Bola entra por las puertas del lobby, sube visiblemente por el elevador panoramico de cristal y sale por la azotea del edificio al riel dorado hacia el manifold derecho.",
         },
@@ -1556,9 +1528,9 @@ def main():
             "id": "manifold_diverter_gate",
             "tipo": "diverter_gate",
             "centro": {"x": 327.0, "y": 166.0, "z": 60.0},
-            "rutas": ["R2_CrossDiagonal_ToLeftInlane", "R3_RightStackTop_ToInlane"],
+            "rutas": ["R3_RightStackTop_ToInlane"],
             "mallas_animables": ["Manifold_DiverterArm", "Manifold_RouteLED_Left", "Manifold_RouteLED_Right"],
-            "descripcion": "Brazo desviador articulado en el manifold derecho: alterna retornos entre el wireform diagonal cruzado (inlane izq) y la pila derecha (inlane der).",
+            "descripcion": "Brazo desviador articulado en el manifold derecho: manda todos los retornos por la pila derecha (inlane der).",
         },
         {
             "id": "left_outlane_kickback",

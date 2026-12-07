@@ -101,12 +101,12 @@ export function leerMesaNocturna(datos) {
   // --- rieles ---
   // rampa izquierda: sube al domo y baja por el wireform al inlane izquierdo
   mesa.rieles.domo = { puntos: [...c.R1_LeftDomeRamp, ...c.R1_LeftDome_ToInlane].map(p3), fin: "mesa", zCost: 0.3 };
-  // rampa en U y rampa de la torre: llegan al manifold derecho, donde el desviador alterna la bajada
-  const bajadas = ["cruce", "pila"];
+  // rampa en U y rampa de la torre: llegan al manifold derecho y bajan por la pila derecha al inlane derecho
+  // (la diagonal que cruzaba la mesa se quito: un alambre por lado, nada sobre el centro)
+  const bajadas = ["pila"];
   mesa.rieles.u = { puntos: [...c.R2_CenterUTurnRamp, MANIFOLD].map(p3), fin: "desviador", siguiente: bajadas, zCost: 0.3 };
   mesa.rieles.torre = { puntos: [...c.R3_RightTowerRamp, MANIFOLD].map(p3), fin: "desviador", siguiente: bajadas, zCost: 0.3 };
-  // bajadas del manifold: la diagonal que cruza la mesa al inlane izquierdo y la pila derecha al inlane derecho
-  mesa.rieles.cruce = { puntos: [MANIFOLD, ...c.R2_CrossDiagonal_ToLeftInlane].map(p3), fin: "mesa", zCost: 1 };
+  // bajada del manifold: la pila derecha al inlane derecho
   mesa.rieles.pila = { puntos: [MANIFOLD, ...c.R3_RightStackTop_ToInlane].map(p3), fin: "mesa", zCost: 1 };
   // motorizados: van a rapidez fija, siempre llegan
   mesa.rieles.hotel = { puntos: [...c.R5_HotelElevator_ToRoofExit, MANIFOLD].map(p3), fin: "desviador", siguiente: bajadas, motor: 560 };

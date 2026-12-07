@@ -196,29 +196,29 @@ def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails
         p = bridge_pts[idx]
         b.add_box(f"Bridge_Plank_{idx}", p.x - 10, p.x + 10, p.y - 3.0, p.y + 3.0, p.z + 0.2, p.z + 1.4, mats["wall_outer"], col_levels, physics=False)
 
-    # Corkscrew izquierdo saliendo limpio POR DELANTE del puente (sin cruzar sus paredes!)
-    # rodea el Totem en (88, 286) y baja al INLANE izquierdo (x=78, dentro de x=62!)
+    # Return wire of the bridge: a hairpin behind the bridge, along the top arch and down the left wall to the
+    # left inlane. It used to spiral around the Totem through the middle of the table; now nothing crosses the
+    # center. Always downhill in rail energy (y toward the back costs 980/px, z gives 0.3 * G_NORMAL/px)
     cork_pts = [
         (192.0, 74.0, 65.0),
-        (160.0, 102.0, 64.0),
-        (114.0, 166.0, 60.0),
-        (104.0, 238.0, 56.0),
-    ]
-    c_cx, c_cy, c_r = 88.0, 286.0, 33.0
-    for i in range(13):
-        t = i / 12.0
-        ang = -math.pi * 0.35 + t * (2.10 * math.pi)
-        cork_pts.append((c_cx + math.cos(ang) * c_r, c_cy + math.sin(ang) * c_r, 54.0 - t * 24.0))
-    cork_pts.extend([
+        (208.0, 62.0, 60.0),
+        (200.0, 44.0, 53.0),
+        (160.0, 34.0, 49.0),
+        (110.0, 42.0, 46.0),
+        (70.0, 66.0, 43.0),
+        (46.0, 104.0, 40.0),
+        (38.0, 160.0, 37.0),
+        (38.0, 240.0, 33.0),
+        (42.0, 320.0, 29.0),
         (46.0, 392.0, 26.0),
         (50.0, 475.0, 20.0),
         (75.0, 522.0, 16.0),
         (78.0, 560.0, 13.0),
-    ])
+    ]
     b.build_wireform_habitrail(
         "R1_JungleCorkscrew_ToInlane", cork_pts,
         rail_mat=mats["copper"], guard_mat=mats["side_rail"], hoop_mat=mats["steel"],
-        col=col_rails, samples=5, hoop_step=6, stanchion_indices=[16, 60, 82], stanchion_mat=mats["steel"],
+        col=col_rails, samples=5, hoop_step=6, stanchion_indices=[36, 48], stanchion_mat=mats["steel"],
     )
 
     # --- 5) RAMPA #2 (Rampa del Altar central-der -> curva suave -> RIEL DIAGONAL LARGO -> Inlane Der!) ---
@@ -234,20 +234,28 @@ def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails
         col=col_levels, half_width=13.0, wall_h=11.0, pillar_indices=[12], pillar_mat=mats["stone_sand"],
     )
 
-    # Curva suave en U arriba del altar -> riel diagonal largo al INLANE derecho (x=322)!
+    # Return wire of the altar ramp: a falling hairpin at the top of the ramp, between Tiki bumper 2 and the
+    # golem, that passes low and well in front of the altar targets (so the camera still sees them), then down
+    # the right wall to the right inlane. It used to cross the middle of the table diagonally. Always downhill in rail energy
     diag_wf = [
         (236.0, 174.0, 58.0),
-        (206.0, 174.0, 58.0),
-        (188.0, 214.0, 54.0),
-        (216.0, 304.0, 44.0),
-        (278.0, 396.0, 32.0),
-        (328.0, 475.0, 21.0),
+        (231.0, 160.0, 52.0),
+        (240.0, 150.0, 47.0),
+        (252.0, 164.0, 42.0),
+        (266.0, 182.0, 34.0),
+        (304.0, 186.0, 28.0),
+        (324.0, 204.0, 26.0),
+        (329.0, 250.0, 25.0),
+        (331.0, 320.0, 23.0),
+        (338.0, 400.0, 21.0),
+        (336.0, 470.0, 18.0),
+        (326.0, 520.0, 15.0),
         (322.0, 558.0, 13.0),
     ]
     b.build_wireform_habitrail(
         "R2_DiagonalCrossing_ToRightInlane", diag_wf,
         rail_mat=mats["chrome"], guard_mat=mats["amber_glow"], hoop_mat=mats["copper"],
-        col=col_rails, samples=7, hoop_step=6, stanchion_indices=[14, 28], stanchion_mat=mats["steel"],
+        col=col_rails, samples=7, hoop_step=6, stanchion_indices=[42, 56], stanchion_mat=mats["steel"],
     )
 
     # Bola de muestra recorriendo el puente superior

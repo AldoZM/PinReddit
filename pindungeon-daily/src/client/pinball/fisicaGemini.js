@@ -49,6 +49,7 @@ export const TUNING = {
   // turn per spinnerVuelta px/s, up to 12
   spinnerFreno: 0.8,
   spinnerVuelta: 250 * K,
+  spinnerEspera: 4, // s a ramp-mouth spinner waits after the ball goes up its ramp
   skillMin: 0.72,
   skillMax: 0.84,
 };
@@ -165,10 +166,11 @@ export class MesaGemini {
       return v;
     });
     // spinners: a sensor across the flap. One at a ramp mouth scores but does not brake (the ramp needs the speed)
-    const bocas = Object.values(mesa.rieles).map((r) => r.boca).filter(Boolean);
     this.spinners = (mesa.spinners ?? []).map((sp) => {
       sp.hit = 0;
-      sp.freno = bocas.some((b) => Math.hypot(b.x - sp.x, b.y - sp.y) < 36 * K_MESA) ? 1 : (sp.freno ?? TUNING.spinnerFreno);
+      // the ramp whose mouth it guards: the mouth takes the ball first, so entrarBoca spins it
+      sp.riel = Object.entries(mesa.rieles).find(([, r]) => r.boca && Math.hypot(r.boca.x - sp.x, r.boca.y - sp.y) < 36 * K_MESA)?.[0];
+      sp.freno = sp.riel ? 1 : (sp.freno ?? TUNING.spinnerFreno);
       const [ca, sa] = [Math.cos(sp.angulo), Math.sin(sp.angulo)];
       const [hx, hy] = [(ca * sp.ancho) / 2, (sa * sp.ancho) / 2];
       const [nx, ny] = [-sa * 2, ca * 2];
@@ -352,6 +354,13 @@ export class MesaGemini {
     // toda bola que entra a la boca sube la rampa: si va lenta, sube un poco y se regresa sola. Solo se
     // ignora la que va de salida (al regresar de la rampa) o de lado
     if (along < 40) return;
+    // the spinner at this mouth turns as the ball goes in; it waits out the ride so a ball that rolls back
+    // down past it does not score it again
+    for (const sp of this.spinners) {
+      if (sp.riel !== nombre) continue;
+      this.girarSpinner(sp);
+      sp.hit = TUNING.spinnerEspera;
+    }
     this.subirRiel(nombre, along);
     this.events.push({ kind: "rail_in", riel: nombre, x: r.def.boca.x, y: r.def.boca.y, z: 14 * K_MESA });
   }

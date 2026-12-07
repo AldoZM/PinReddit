@@ -40,3 +40,7 @@ La causa y el arreglo de cada problema, dentro de las reglas de arriba. Si un ar
 Empujones en 150 bolas: nocturna 120 → 0, templo 103 → 1, espacio 48 → 0, Gemini 22 → 5, ciberciudad 19 → 0. Dos puntos no se arreglaron porque piden una decisión de Aldo: el lanzador de la nocturna (151/220, falta el spinner y el cañón) y la rampa del balcón de Gemini (0 completas, la boca está abajo junto al carril).
 
 Decisiones de Aldo después: spinner implementado en las 6 mesas, elevador en la rampa del balcón de Gemini (26 completas de 85 toques en 400 bolas) y guarda larga en la nocturna que manda el tiro fuerte al carril de la paleta izquierda (152 s por bola en la simulación, antes 95 s). La sonda sin paletas de la nocturna sigue en 147/220; ya no aplica como criterio para esa mesa, porque el tiro fuerte termina en una paleta.
+
+## Resultado de la parte 2 (alambres)
+
+Nocturna: un alambre por lado (domo a la izquierda, pila derecha para todo lo que llega al colector), sin la diagonal ni el segundo alambre derecho. Templo: R1 baja por detrás del puente y el muro izquierdo, R2 por el muro derecho; bumpers Tiki y blancos del altar visibles al 100 %. Revisión de cámara en `Mapa3D/mapas/revisar_vista_mesa.py` (6/6 y 9/9) y prueba `prueba_alambres.mjs`.

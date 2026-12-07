@@ -88,8 +88,10 @@ export class RailRide {
   // avanza; devuelve null mientras sigue en el riel, o { where: "end" | "mouth", x, y, vx, vy } al salir
   step(dt) {
     const { p, t } = this.path.at(this.s);
-    // a motor drives the ball at a fixed speed (up to motorHastaZ when set, then it rolls on by itself)
-    if (this.motor && !(p[2] >= this.motorHastaZ)) this.v = this.motor;
+    // a motor drives the ball at a fixed speed; with motorHastaZ it lets go for good once the ball gets that
+    // high, and the ball rolls on by itself
+    if (this.motor && p[2] >= this.motorHastaZ) this.motor = 0;
+    if (this.motor) this.v = this.motor;
     else {
       const a = G_PLANE * t[1] - G_NORMAL * this.zCost * t[2];
       this.v += (a - ROLL_DAMP * this.v) * dt;
