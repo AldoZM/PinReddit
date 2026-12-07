@@ -821,6 +821,10 @@ def build_bumpers_and_targets(mats, col):
         add_box(f"Hazard_{tag}_Base", hx - 14, hx + 14, hy - 9, hy + 9, 0, 17, mats["hazard_body"], col, bevel=1.2)
         add_box(f"Hazard_{tag}_TopGem", hx - 10, hx + 10, hy - 5, hy + 5, 17, 20.5, mats["hazard_glow"], col, bevel=0.8)
         add_box(f"Hazard_{tag}_FrontStrip", hx - 10, hx + 10, hy + 7.5, hy + 10.0, 4, 14, mats["gold_glow"], col)
+    # caps on the top target of each column: its flat top held a ball falling from above. The right one only
+    # slopes left, into the game's filler on its right (Relleno_BolsaHazardsDerechos, from (339, 241) up to (362, 190))
+    add_extruded_polygon("Hazard_L_Roof", [(61, 241.5), (75, 231.5), (89, 241.5)], 0, 17, mats["hazard_body"], col, bevel=0.6)
+    add_extruded_polygon("Hazard_R_Roof", [(311, 241.5), (346, 226.5), (346, 241.5)], 0, 17, mats["hazard_body"], col, bevel=0.6)
 
     # Banco de Mision (3 pads bajos de runas verdes visibles bajo el tramo abierto de la rampa)
     for i, my in enumerate([480, 510, 540]):
@@ -991,6 +995,8 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
         add_cylinder(pname, px, py, 0, z_bot, 3.6, mats["cabinet_trim"], col_levels, segments=16)
         add_cylinder(f"{pname}_CapTop", px, py, z_bot - 5, z_bot, 5.5, mats["gold"], col_levels, segments=16)
         add_cylinder(f"{pname}_CapBot", px, py, 0, 5, 5.5, mats["gold"], col_levels, segments=16)
+    # wedge from the launch lane post down to the exit pillar (the 11 px slit between them held the ball)
+    add_extruded_polygon("Balcony_ExitWedge", [(333, 107.5), (361, 96.5), (363, 113), (345, 116)], 0, 20, mats["cabinet_trim"], col_levels)  # covers the pillar, stays left of the lane exit
 
     # =======================================================================
     # RIEL #2: HABITRAIL DE BAJADA DEL BALCON AL KICKOUT DERECHO (347, 326)
@@ -1086,6 +1092,8 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
         add_cylinder(cname, px, py, 0, zc_bot, 3.2, mats["cabinet_trim"], col_levels, segments=14)
         add_cylinder(f"{cname}_Base", px, py, 0, 4.5, 5.2, mats["copper"], col_levels, segments=14)
         add_cylinder(f"{cname}_Cap", px, py, zc_bot - 4.5, zc_bot, 5.2, mats["gold"], col_levels, segments=14)
+    # wedge from the right chute's inner wall down to the SE pillar (the 12 px slit between them held the ball)
+    add_extruded_polygon("CryptMezz_ChuteWedge", [(304, 421), (327.5, 401), (327.5, 423), (308, 424)], 0, 20, mats["cabinet_trim"], col_levels)
 
     # =======================================================================
     # RIEL #3: GRAN HABITRAIL CRUZADO SOBRE EL CENTRO -> INLANE IZQUIERDO!

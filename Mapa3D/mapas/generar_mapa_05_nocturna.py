@@ -879,6 +879,9 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         (236.0, 148.0),
         (238.0, 220.0),
         (196.0, 220.0),
+        # nose over the V cap of the U ramp's walls (apex about (181, 203)): the ball slides off it instead of
+        # resting between the island's left face and the cap
+        (179.0, 203.0),
     ]
     b.add_extruded_polygon("Car_IslandPhysics", car_island, 0.0, 12.0, mats["cabinet_black"], col_walls, physics=True)
     # Bloque trasero del Hotel (solo detras del lobby y=130..172 -> lobby frontal 100% ABIERTO!)
@@ -1175,9 +1178,11 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     b.add_mechanical_spinner("Spinner_LeftOrbit", 44.0, 250.0, 20.0, 22.0, 0.0, mats["chrome"], mats["neon_cyan"], col_mechs)
 
     # Guias y plasticos divisorios con bordes neon rosa/verde (cerrando huecos < 20 px contra rampas!)
-    left_orbit_island = [(60.0, 230.0), (88.0, 240.0), (94.0, 306.0), (62.0, 336.0)]
+    # the top peaks over the V cap the game puts on the dome ramp's walls (apex about (97, 233)) and slopes down to
+    # the orbit lane: a ball falling there rolls into the lane instead of resting between the island and the cap
+    left_orbit_island = [(58.0, 250.0), (96.0, 231.0), (94.0, 306.0), (62.0, 336.0)]
     b.add_extruded_polygon("Guide_LeftOrbit_Island", left_orbit_island, 0.0, 22.0, mats["plastic_dark"], col_walls, physics=True)
-    b.add_wall_segment("Guide_LeftOrbit_Neon", 60.0, 230.0, 62.0, 336.0, 22, 24.8, 2.8, mats["neon_green"], col_walls, physics=False)
+    b.add_wall_segment("Guide_LeftOrbit_Neon", 58.0, 250.0, 62.0, 336.0, 22, 24.8, 2.8, mats["neon_green"], col_walls, physics=False)
 
     # Molduras visuales neon rosa flanqueando la rampa derecha (la propia pared de la rampa hace la fisica sin crear doble pared!)
     b.add_wall_segment("Guide_RightRamp_Outer", 316.0, 222.0, 330.0, 294.0, 0, 22, 5.5, mats["plastic_dark"], col_walls, physics=False)
@@ -1186,8 +1191,9 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     b.add_wall_segment("Guide_RightRamp_InnerNeon", 282.0, 212.0, 272.0, 292.0, 22, 24.8, 2.8, mats["neon_pink"], col_walls, physics=False)
 
     b.build_target_box("Medal_1", 122.0, 276.0, 12.0, 7.0, math.radians(-16.0), mats["plastic_blue"], mats["neon_amber"], col_mechs, h=17.0)
-    b.build_target_box("Medal_2", 258.0, 286.0, 11.0, 7.0, math.radians(-26.0), mats["plastic_blue"], mats["neon_pink"], col_mechs, h=17.0)
-    b.build_target_box("Medal_3", 336.0, 314.0, 12.0, 6.5, math.radians(60.0), mats["plastic_blue"], mats["neon_amber"], col_mechs, h=17.0)
+    # Medal_2 and Medal_3 sit 22+ px from the tower ramp wall and the right deflector (narrower slits held the ball)
+    b.build_target_box("Medal_2", 250.0, 288.0, 11.0, 7.0, math.radians(-26.0), mats["plastic_blue"], mats["neon_pink"], col_mechs, h=17.0)
+    b.build_target_box("Medal_3", 308.0, 304.0, 12.0, 6.5, math.radians(60.0), mats["plastic_blue"], mats["neon_amber"], col_mechs, h=17.0)
 
 
 # ---------------------------------------------------------------------------

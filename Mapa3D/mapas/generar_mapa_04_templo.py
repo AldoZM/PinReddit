@@ -90,6 +90,7 @@ def build_golem_boss_sculpt(b, mats, col):
     gx, gy = 302.0, 108.0
     # Base rocosa / pedestal del golem (solida para fisica)
     b.add_box("Golem_Pedestal", gx - 34, gx + 34, gy - 26, gy + 26, 0, 26, mats["stone_golem"], col, bevel=1.5, physics=True)
+    b.add_roof("Golem_PedestalRoof", gx - 34, gx + 34, gy - 26, mats["stone_golem"], col, h=26.0)  # its flat top held the ball
     # Torso ancho y hombros inclinados hacia el tablero (elevado sobre la base)
     b.add_box("Golem_Torso", gx - 30, gx + 30, gy - 20, gy + 18, 26, 72, mats["stone_golem"], col, bevel=2.0, physics=False)
     b.add_box("Golem_ChestRune", gx - 14, gx + 14, gy + 16, gy + 22, 38, 58, mats["green_glow"], col, physics=False)
@@ -172,6 +173,9 @@ def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails
         b.build_target_box(f"Hazard_L{idx+1}", 30, hy, 9.0, 15.0, 0.0, mats["target_body"], mats["green_glow"], col_targets, h=18.0)
     for idx, hy in enumerate((382, 410, 438)):
         b.build_target_box(f"Hazard_R{idx+1}", 338, hy, 9.0, 16.0, 0.0, mats["target_body"], mats["amber_glow"], col_targets, h=18.0)
+    # wedges over both banks: a ball falling on them slides back into play (was resting on the top target)
+    b.add_bank_cap("Hazard_L_Cap", 23.5, 34.5, 476.5, mats["wall_outer"], col_walls)
+    b.add_bank_cap("Hazard_R_Cap", 359.0, 333.5, 374.0, mats["wall_outer"], col_walls)
 
     # --- 4) RAMPA #1 (Puente Colgante de Jungla izq -> Arco superior -> Corkscrew izq -> Inlane Izq!) ---
     ramp_bridge_ctrl = [

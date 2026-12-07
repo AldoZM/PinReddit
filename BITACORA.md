@@ -574,3 +574,20 @@ Desde `~/Documents/Codigo Abierto/PinReddit/prueba`:
 - **Días 3-10:** mesa propia (de los mapas de AGY o nueva), juego diario (mesa del día, tabla, compartir, racha) y selector de bolas. Al terminar ya hay algo que se puede entregar. Día 3 (22 de noviembre): tablero y animaciones, mapa 05 jugable con vallas y luces, build para itch.io.
 - **Días 11-14:** mesas de la comunidad, si da tiempo.
 - **Días 15-16:** pulir, README en inglés, video, probar en celular y entregar.
+
+## Sesión del 6 de diciembre (noche): pulido de las otras cinco mesas, parte 1 (juego)
+
+Aldo pidió pulir las demás mesas. Diseño en `docs/superpowers/specs/2026-12-06-pulido-cinco-mesas-design.md`; lo hizo Claude.
+
+- **Diagnóstico:** capturas desde el juego, `sim_gemini.mjs 150` y `sonda_lanzador.mjs` por mesa, más un escáner nuevo de bolsas: suelta una bola quieta en una cuadrícula y anota dónde se queda en reposo (está en el scratchpad de la sesión, no en el repo).
+- **Causa común:** rendijas más angostas que la bola (20 px) entre dos piezas, o caras de arriba planas. Muchas rendijas se forman entre una pieza del generador y las paredes o la tapa en V que el juego calcula para cada rampa (`paredesDeRampa`, `tapaEnV` en `mesaGemini.js`).
+- **Arreglos (en los generadores):**
+  - `pinball_base.py`: `add_bank_cap` (cuña sobre el banco de blancos de un costado) y `add_roof` (techo en pico sobre una pieza de tapa plana).
+  - Ciudad neón, estación espacial y templo: cuñas sobre los bancos `Hazard_L` y `Hazard_R`; techos sobre `ShieldBank_Back`, `Golem_Pedestal` y `TowerLock_Base`; en la ciudad neón, la bóveda y sus 3 blancos 8 px a la izquierda y una cuña entre la guía de la órbita y la rampa izquierda.
+  - Ciudad nocturna: la isla de la órbita izquierda y la isla del coche con pico sobre la tapa de su rampa; `Medal_2` y `Medal_3` movidas para dejar 22 px o más.
+  - Gemini (`Mapa3D/generar_mapa_pinball.py`, que ahora se regenera con el `.blend`, `blend_a_glb.py` y `exportar_fisica.py`): techos sobre las columnas de blancos y cuñas junto al pilar del balcón y al pilar de la cripta.
+- **Empujones automáticos en 150 bolas:** ciudad nocturna de 120 a 0, templo de 103 a 1, estación espacial de 48 a 0, Gemini de 22 a 5 y ciudad neón de 19 a 0. Las rampas y bumpers bajaron un poco en algunas mesas porque antes cada empujón lanzaba la bola hacia arriba (con 400 bolas: rampa 1 del templo 34 % de sus toques).
+- **Sin arreglar, esperando a Aldo:**
+  - El lanzador de la ciudad nocturna (151 de 220): el tiro fuerte baja por la órbita izquierda sin perder velocidad, porque el juego no implementa el spinner ni el cañón del medallón.
+  - La rampa del balcón de Gemini (0 completas): su boca está abajo junto al carril izquierdo y recorrer la mesa hasta arriba pide más velocidad de la que da un tiro.
+- **Verificación:** 156 de 156 pruebas unitarias, `tsc`, `eslint`, `test:fisica` 5 de 5 y `npm run build`; lanzador 219 a 220 de 220 en Gemini, ciudad neón, estación espacial y templo.

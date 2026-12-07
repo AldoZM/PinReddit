@@ -122,6 +122,9 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
     # Deja canal amplio >=34 px entre Wall_Left (x=20) y este muro guia (x=64)
     b.add_wall_segment("Guide_LeftOrbit_Inner", 64, 240, 64, 340, 0, 24, 6.0, mats["wall_outer"], col_walls, cap_posts=True, cap_mat=mats["cyan_glow"])
     b.add_mechanical_spinner("Spinner_LeftOrbit", 42, 295, 21.0, 24.0, 0.0, mats["chrome"], mats["cyan_glow"], col_targets)
+    # wedge from the guide to the top of R1's side walls (the game caps them in a V at about (84, 268)):
+    # the ball rolls off toward the playfield instead of resting between the guide and the cap
+    b.add_extruded_polygon("Guide_LeftOrbit_Wedge", [(66.0, 248.0), (88.0, 266.0), (74.0, 282.0), (66.0, 282.0)], 0.0, 22.0, mats["wall_outer"], col_walls, bevel=0.4, physics=True)
 
     # --- 2) Bolsillo de 3 Pop Bumpers Cyber arriba-izquierda (separacion >=68 px entre centros!) ---
     b.build_pop_bumper("Bumper_Cyber1", 108, 126, mats["bumper_skirt"], mats["cyan_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=18.0)
@@ -129,13 +132,15 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
     b.build_pop_bumper("Bumper_Cyber3", 142, 184, mats["bumper_skirt"], mats["amber_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=18.0)
 
     # --- 3) Boveda / Banco central-izquierdo de 3 blancos (estilo caja de armas / contrato) ---
-    b.add_wall_segment("Vault_BackWall", 122, 250, 174, 236, 0, 26, 8.0, mats["vault_body"], col_walls, cap_posts=True, cap_mat=mats["amber_glow"])
-    for idx, (tx, ty) in enumerate([(132, 262), (149, 257), (166, 252)]):
+    # 8 px left of where it was: leaves a 22 px channel along R2's left wall (a 14 px slit held the ball)
+    b.add_wall_segment("Vault_BackWall", 114, 250, 166, 236, 0, 26, 8.0, mats["vault_body"], col_walls, cap_posts=True, cap_mat=mats["amber_glow"])
+    for idx, (tx, ty) in enumerate([(124, 262), (141, 257), (158, 252)]):
         b.build_target_box(f"Chest_Center_{idx+1}", tx, ty, 13.0, 8.0, -0.26, mats["vault_body"], mats["amber_glow"], col_targets, h=19.0)
 
     # --- 4) Torre Rascacielos / Jaula Multiball Lock arriba-derecha (x=276..314, y=165..220) ---
     # Bloque solido con inclinacion frontal y torre luminosa encima
     b.add_box("TowerLock_Base", 276, 314, 165, 220, 0, 44, mats["building_dark"], col_targets, bevel=1.2, physics=True)
+    b.add_roof("TowerLock_BaseRoof", 276, 314, 165, mats["building_dark"], col_targets, h=44.0)  # its flat top held the ball
     b.add_box("TowerLock_Upper", 280, 310, 170, 215, 44, 86, mats["building_mid"], col_targets, bevel=1.0, physics=False)
     for tz in (52, 64, 76):
         b.add_box(f"TowerLock_Win_{tz}", 278, 312, 168, 217, tz, tz + 5.0, mats["amber_glow"], col_targets, physics=False)
@@ -147,6 +152,9 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
     # 3 Blancos en pared izquierda baja (Hazard_L1..3) + Medallas centrales
     for idx, hy in enumerate((455, 482, 509)):
         b.build_target_box(f"Hazard_L{idx+1}", 30, hy, 9.0, 16.0, 0.0, mats["vault_body"], mats["cyan_glow"], col_targets, h=18.0)
+    # wedges over both banks: a ball falling on them slides back into play (was resting on the top target)
+    b.add_bank_cap("Hazard_L_Cap", 23.5, 34.5, 447.0, mats["wall_outer"], col_walls)
+    b.add_bank_cap("Hazard_R_Cap", 359.0, 329.5, 242.0, mats["wall_outer"], col_walls)
 
     # Kickout Cyber-Portal derecho (libre y accesible!)
     kx, ky = 320.0, 405.0

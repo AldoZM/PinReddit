@@ -533,6 +533,23 @@ class MapBuilder:
         self.add_cylinder(f"{name}_CapGem", cx, cy, 24.5, 27.5, radius * 0.45, glow_mat, col, segments=16, physics=False)
         self.add_cylinder(f"{name}_CenterPin", cx, cy, 27.5, 29.0, 2.5, chrome_mat, col, segments=10, physics=False)
 
+    def add_roof(self, name, x0, x1, y_top, mat, col, h=20.0, slope=0.4):
+        """Peaked cap over a flat-topped piece (its top edge runs along x at y_top): a ball landing on it rolls
+        off one side instead of resting on the flat top."""
+        rise = max(8.0, (x1 - x0) * 0.5 * slope)
+        pts = [(x0, y_top + 0.5), ((x0 + x1) * 0.5, y_top - rise), (x1, y_top + 0.5)]
+        self.add_extruded_polygon(name, pts, 0.0, h, mat, col, bevel=0.4, physics=True)
+
+    def add_bank_cap(self, name, x_wall, x_face, y_top, mat, col, rise=16.0, h=18.0):
+        """Wedge over the top target of a side bank: from the wall (high) down to the target's playfield face,
+        so a ball falling on the bank slides back into play instead of resting on the flat top or in the gap
+        between the bank and the wall."""
+        side = 1.0 if x_wall > x_face else -1.0
+        pts = [(x_face, y_top + 0.5), (x_wall + 2.0 * side, y_top + 0.5), (x_wall + 2.0 * side, y_top - rise)]
+        if side < 0:
+            pts = [pts[0], pts[2], pts[1]]
+        self.add_extruded_polygon(name, pts, 0.0, h, mat, col, bevel=0.4, physics=True)
+
     def build_target_box(self, name, cx, cy, w, d, angle_rad, body_mat, glow_mat, col, h=20.0):
         """Standup / drop target orientado que destella al golpe (Hazard_* o Chest_Center_* o Medal_*)."""
         if abs(angle_rad) < 1e-3:

@@ -134,6 +134,7 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
 
     # --- 3) Banco de 4 Blancos de Escudo bajo el Crucero + Spinner central ---
     b.add_wall_segment("ShieldBank_Back", 154, 212, 244, 212, 0, 22, 7.0, mats["wall_outer"], col_walls, cap_posts=True, cap_mat=mats["cyan_glow"])
+    b.add_roof("ShieldBank_Roof", 150.5, 247.5, 208.5, mats["wall_outer"], col_walls, h=22.0)  # the wall's top was a shelf
     for idx, tx in enumerate((165, 188, 211, 234)):
         gmat = mats["cyan_glow"] if idx % 2 == 0 else mats["red_glow"]
         b.build_target_box(f"Chest_Center_{idx+1}", tx, 224, 15.0, 8.0, 0.0, mats["target_body"], gmat, col_targets, h=19.0)
@@ -148,6 +149,9 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
     for idx, hy in enumerate((456, 484, 512)):
         b.build_target_box(f"Hazard_L{idx+1}", 30, hy, 9.0, 16.0, 0.0, mats["target_body"], mats["cyan_glow"], col_targets, h=18.0)
         b.build_target_box(f"Hazard_R{idx+1}", 336, hy, 9.0, 16.0, 0.0, mats["target_body"], mats["red_glow"], col_targets, h=18.0)
+    # wedges over both banks: a ball falling on them slides back into play (was resting on the top target)
+    b.add_bank_cap("Hazard_L_Cap", 23.5, 34.5, 448.0, mats["wall_outer"], col_walls)
+    b.add_bank_cap("Hazard_R_Cap", 359.0, 331.5, 448.0, mats["wall_outer"], col_walls)
 
     kx, ky = 318.0, 398.0
     b.add_cone_frustum("Kickout_OuterRing", kx, ky, 0.4, 3.2, 16.0, 13.5, mats["amber_glow"], col_targets, segments=20, physics=True)
