@@ -7,9 +7,9 @@ Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugi
 | Track ID | Uso / Mesa | Género | Tonalidad | BPM | Compases | Duración loop |
 |---|---|---|---|---:|---:|---:|
 | `main_theme` | Menú de inicio (`splash.ts`) | Marcha de bruja en mazmorra: ostinato de clavecín y *oom-pah* (FLEX) | Re menor | 112 | 32 | 68.57 s |
-| `bgm_gemini` | **CRYPT TABLE** (`gemini`) | Gótico Barroco / Metal Arcade | E menor armónica | 134 | 32 | 57.31 s |
+| `bgm_gemini` | **CRYPT TABLE** (`gemini`) | Gótico barroco con metal (FLEX: órgano, clavecín, guitarras con distorsión), en *slowed + reverb* | E menor armónica (sonando ~3 semitonos abajo) | 112 | 32 | 68.57 s |
 | `bgm_ciberciudad` | **NEON CITY** (`ciberciudad`) | Synthwave cálido con coro oscuro a medio tiempo (FLEX + LinnDrum), en *slowed + reverb* | B menor (sonando ~3 semitonos abajo) | 85 | 32 | 90.35 s |
-| `bgm_espacio` | **SPACE STATION** (`espacio`) | Sci-Fi Retro Cósmico | C menor / Eb mayor | 132 | 32 | 58.18 s |
+| `bgm_espacio` | **SPACE STATION** (`espacio`) | Ciencia ficción retro (FLEX: lead, arpegio láser, celesta, theremín), en *slowed + reverb* | C menor / Eb mayor (sonando ~3 semitonos abajo) | 110 | 32 | 69.82 s |
 | `bgm_templo` | **JUNGLE TEMPLE** (`templo`) | Swing de selva oscuro en *slowed + reverb* (FLEX) | La menor (sonando ~3 semitonos abajo) | 115 | 32 | 66.78 s |
 | `bgm_nocturna` | **NIGHT CITY** (`nocturna`) | Balada de sintetizadores estilo Blade Runner (FLEX) | D menor | 72 | 32 | 106.67 s |
 | `bgm_piano` | **GRAND PIANO** (`mapa_06_piano`) | Concierto Piano Virtuoso / Órgano Sinfónico | C menor / Eb mayor | 136 | 32 | 56.47 s |
@@ -32,6 +32,16 @@ Música 100% original producida con **FL Studio 2025** (`FL64.exe 25.1.6`, plugi
 
 - Referencias de estilo de Aldo: Banjo-Kazooie "Gruntilda's Lair" para empezar (melodía traviesa y tenebrosa, *oom-pah*) y Terraria "Dungeon" para el patrón (un ostinato oscuro que nunca para y capas encima). Melodías propias.
 - `python tools/compose_main_theme.py --web`. Presets en `flp/flex_bank_main.flp` (`tools/make_flex_bank_main.py`): Church Org.1, Celeste, Pizzcato Strings y Timpani son los estados reales de `bgm_piano.flp`; Tuba, Bassoon, Harpsichord, Music Box, Oboe, Contrabass, Choir Aahs y Strings 1 son clones por nombre. Glockenspiel y Clarinet no existen en el paquete. Todos suenan en la nota escrita (medido con un La3).
+
+## `bgm_gemini` y `bgm_espacio`: Crypt Table y Space Station con FLEX (7 de diciembre)
+
+- Sin referencias nuevas: mismas melodías, armonía y forma que las versiones de Sytrus. `tools/compose_crypt_table.py` y `tools/compose_space_station.py` llaman a `build_bgm_gemini()` (`compose_batch1.py`) y `build_bgm_espacio()` (`compose_batch2.py`), cambian los canales por presets de FLEX y corrigen la octava de los que en Sytrus no sonaban en la nota escrita. **No volver a correr `compose_batch1.py` ni `compose_batch2.py`** para el juego: reescriben estas pistas (y la Main Theme y Neon City) con Sytrus.
+- Capas nuevas: en Crypt Table una guitarra con distorsión en galope con acordes de quinta y timbales en cada cambio de acorde; en Space Station un theremín con las notas largas del lead y voces espaciales en las partes B y C.
+- Banco nuevo `flp/flex_bank_crypt.flp` (`tools/make_flex_bank_crypt.py`): Distortion Guitar, Overdriven Guitar, Synth Bass 1, Synth Bass 2 y Reed Organ. Todo suena en la nota escrita salvo BAS Pulse Atrik y BAS Dark SQ (dos octavas abajo). Dystopian Lead suena unos 15 dB más bajo que el resto: va al volumen 1.0.
+- Aldo eligió las dos en *slowed*. Cadena:
+  `python tools/compose_crypt_table.py` y luego `python tools/make_slowed.py bgm_gemini 134 32 112 --web --web-as bgm_gemini` (56/67 de velocidad).
+  `python tools/compose_space_station.py` y luego `python tools/make_slowed.py bgm_espacio 132 32 110 --soft-limit --web --web-as bgm_espacio` (5/6). `--soft-limit` redondea los picos de la batería muestra por muestra (toca el 1.4 % de las muestras) para que llegue a -15.5 sin costura.
+- Las versiones de Sytrus quedan como `masters_wav/bgm_gemini_sytrus.wav` y `masters_wav/bgm_espacio_sytrus.wav` (sin subir).
 
 ## `bgm_ciberciudad`: slowed (7 de diciembre)
 

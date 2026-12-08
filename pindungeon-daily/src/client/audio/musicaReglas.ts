@@ -33,9 +33,9 @@ const barSec = (bpm: number, bars: number) => Number((((bars * 4) * 60) / bpm).t
 
 export const TRACKS: Record<TrackId, MusicTrackInfo> = {
   main_theme: { id: 'main_theme', title: 'Main Theme', bpm: 112, loopBars: 32, loopSec: barSec(112, 32) },
-  bgm_gemini: { id: 'bgm_gemini', title: 'Crypt Table', bpm: 134, loopBars: 32, loopSec: barSec(134, 32) },
+  bgm_gemini: { id: 'bgm_gemini', title: 'Crypt Table', bpm: 112, loopBars: 32, loopSec: barSec(112, 32) },
   bgm_ciberciudad: { id: 'bgm_ciberciudad', title: 'Neon City', bpm: 85, loopBars: 32, loopSec: barSec(85, 32) },
-  bgm_espacio: { id: 'bgm_espacio', title: 'Space Station', bpm: 132, loopBars: 32, loopSec: barSec(132, 32) },
+  bgm_espacio: { id: 'bgm_espacio', title: 'Space Station', bpm: 110, loopBars: 32, loopSec: barSec(110, 32) },
   bgm_templo: { id: 'bgm_templo', title: 'Jungle Temple', bpm: 115, loopBars: 32, loopSec: barSec(115, 32) },
   bgm_nocturna: { id: 'bgm_nocturna', title: 'Night City', bpm: 72, loopBars: 32, loopSec: barSec(72, 32) },
   bgm_piano: { id: 'bgm_piano', title: 'Grand Piano', bpm: 136, loopBars: 32, loopSec: barSec(136, 32) },

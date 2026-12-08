@@ -5,6 +5,7 @@ Both steps are circular (the loop is tiled before resampling, the reverb tail wr
 result loops without a seam. Leveling is the usual one of flp_studio_engine.
 
 Usage: python make_slowed.py <slug> <bpm> <bars> <new_bpm> [--wet 0.32] [--out <new_slug>] [--web] [--web-as <name>]
+       [--soft-limit]
   e.g. python make_slowed.py bgm_templo_dark 138 32 115      ->  masters_wav/bgm_templo_dark_slowed.wav
   --web-as names the game files differently from the master, so the source master is not overwritten:
        python make_slowed.py bgm_ciberciudad 100 32 85 --web --web-as bgm_ciberciudad
@@ -64,6 +65,16 @@ def circular_reverb(loop: np.ndarray, wet: float) -> np.ndarray:
     return (1 - wet) * loop + wet * folded
 
 
+def soft_limit(audio: np.ndarray, rms_db: float, knee_db: float = -7.0, ceiling_db: float = -1.5) -> np.ndarray:
+    # raise to the target RMS and round off only the peaks over the knee; one sample at a time, so the seam stays clean
+    x = audio * (10 ** (rms_db / 20) / (np.sqrt((audio ** 2).mean()) + 1e-12))
+    k, c = 10 ** (knee_db / 20), 10 ** (ceiling_db / 20)
+    a = np.abs(x)
+    over = a > k
+    x[over] = np.sign(x[over]) * (k + (c - k) * np.tanh((a[over] - k) / (c - k)))
+    return x
+
+
 def write_wav(path: pathlib.Path, audio: np.ndarray) -> None:
     pcm = (np.clip(audio, -1, 1) * 32767).astype("<i2")
     with wave.open(str(path), "wb") as w:
@@ -84,13 +95,16 @@ def main() -> None:
     ap.add_argument("--lufs", type=float, default=-15.5)
     ap.add_argument("--web", action="store_true")
     ap.add_argument("--web-as")
+    ap.add_argument("--soft-limit", action="store_true", help="tame drum peaks when the loop ends under --lufs")
     a = ap.parse_args()
 
     src = load_48k(MUSIC_ROOT / "masters_wav" / f"{a.slug}.wav").astype(np.float64)
     loop_n = int(round(a.bars * 4 * 60 / a.bpm * SR))
     loop = src[:loop_n]
-    factor = Fraction(a.new_bpm / a.bpm).limit_denominator(64)
+    factor = Fraction(a.new_bpm / a.bpm).limit_denominator(256)  # 112/134 needs 56/67
     slowed = circular_reverb(slow_down(loop, factor), a.wet)
+    if a.soft_limit:
+        slowed = soft_limit(slowed, a.lufs)
     out_slug = a.out or f"{a.slug}_slowed"
     tmp = MUSIC_ROOT / "_render_tmp" / f"{out_slug}_2x.wav"
     tmp.parent.mkdir(exist_ok=True)

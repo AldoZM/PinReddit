@@ -269,7 +269,8 @@ FLEX_BANK_SYNTH = FLEX_BANK.with_name("flex_bank_synth.flp")  # synth packs: Ark
 FLEX_BANK_NEON = FLEX_BANK.with_name("flex_bank_neon.flp")  # Neon City: plucks, voices, basses, 808s
 FLEX_BANK_JUNGLE = FLEX_BANK.with_name("flex_bank_jungle.flp")  # Jungle Temple: marimba, flute, taiko...
 FLEX_BANK_MAIN = FLEX_BANK.with_name("flex_bank_main.flp")  # Main Theme: organ, tuba, bassoon, harpsichord...
-FLEX_BANKS = (FLEX_BANK, FLEX_BANK_SYNTH, FLEX_BANK_NEON, FLEX_BANK_JUNGLE, FLEX_BANK_MAIN)
+FLEX_BANK_CRYPT = FLEX_BANK.with_name("flex_bank_crypt.flp")  # Crypt Table: guitars, synth basses, reed organ
+FLEX_BANKS = (FLEX_BANK, FLEX_BANK_SYNTH, FLEX_BANK_NEON, FLEX_BANK_JUNGLE, FLEX_BANK_MAIN, FLEX_BANK_CRYPT)
 _FLEX_NAME_AT = 1041  # preset name field inside the FLEX state
 
 

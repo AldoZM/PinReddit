@@ -117,3 +117,15 @@ void test('Jungle Temple is the dark jungle swing slowed to 115 BPM, 32 bars (Al
   assert.equal(TRACKS.bgm_templo.loopBars, 32);
   assert.ok(Math.abs(TRACKS.bgm_templo.loopSec - 66.783) < 0.01);
 });
+
+void test('Crypt Table is the FLEX version slowed to 112 BPM, 32 bars (Aldo, 2026-12-07)', () => {
+  assert.equal(TRACKS.bgm_gemini.bpm, 112);
+  assert.equal(TRACKS.bgm_gemini.loopBars, 32);
+  assert.ok(Math.abs(TRACKS.bgm_gemini.loopSec - 68.571) < 0.01);
+});
+
+void test('Space Station is the FLEX version slowed to 110 BPM, 32 bars (Aldo, 2026-12-07)', () => {
+  assert.equal(TRACKS.bgm_espacio.bpm, 110);
+  assert.equal(TRACKS.bgm_espacio.loopBars, 32);
+  assert.ok(Math.abs(TRACKS.bgm_espacio.loopSec - 69.818) < 0.01);
+});
