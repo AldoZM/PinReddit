@@ -1,960 +1,7 @@
 [
  {
-  "id": "acero",
-  "nombre": "Esfera de acero",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.76484,
-    0.64422
-   ],
-   [
-    0.0,
-    -0.64422,
-    0.76484
-   ]
-  ]
- },
- {
-  "id": "arana",
-  "nombre": "Arana del umbral",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "armadillo",
-  "nombre": "Armadillo enrollado",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    0.82534,
-    0.0,
-    -0.56464
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.56464,
-    0.0,
-    0.82534
-   ]
-  ]
- },
- {
-  "id": "artificiero",
-  "nombre": "Reactor del artificiero",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "barbaro",
-  "nombre": "Orbe del barbaro",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "bardo",
-  "nombre": "Orbe del bardo",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "bomba",
-  "nombre": "Bomba goblin",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "buho",
-  "nombre": "Buho cornudo",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "campana",
-  "nombre": "Trofeo: el Badajo",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "coloso",
-  "nombre": "Caparazon del coloso",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "craneo",
-  "nombre": "Craneo coronado",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "d10",
-  "nombre": "Dado d10 de amatista",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "d12",
-  "nombre": "Dado d12 de ambar",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.85252,
-    -0.52269
-   ],
-   [
-    0.0,
-    0.52269,
-    0.85252
-   ]
-  ]
- },
- {
-  "id": "d20",
-  "nombre": "Dado d20 de rubi",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    0.30902,
-    -0.80902,
-    0.5
-   ],
-   [
-    -0.75576,
-    0.11026,
-    0.6455
-   ],
-   [
-    -0.57735,
-    -0.57735,
-    -0.57735
-   ]
-  ]
- },
- {
-  "id": "d20_obsidiana",
-  "nombre": "Dado d20 de obsidiana",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    0.30902,
-    -0.80902,
-    0.5
-   ],
-   [
-    -0.75576,
-    0.11026,
-    0.6455
-   ],
-   [
-    -0.57735,
-    -0.57735,
-    -0.57735
-   ]
-  ]
- },
- {
-  "id": "d6",
-  "nombre": "Dado d6 esmeralda",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    0.87758,
-    -0.20853,
-    0.4317
-   ],
-   [
-    0.0,
-    0.90045,
-    0.43497
-   ],
-   [
-    -0.47943,
-    -0.38172,
-    0.79022
-   ]
-  ]
- },
- {
-  "id": "d8",
-  "nombre": "Dado d8 de zafiro",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    0.70739,
-    0.41069,
-    0.57527
-   ],
-   [
-    0.0,
-    0.81388,
-    -0.58104
-   ],
-   [
-    -0.70683,
-    0.41102,
-    0.57573
-   ]
-  ]
- },
- {
-  "id": "diana",
-  "nombre": "Orbe del guardabosques",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "dragon",
-  "nombre": "Escamas de dragon",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "druida",
-  "nombre": "Orbe del druida",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "engrane",
-  "nombre": "Giroscopio de vapor",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.93937,
-    0.3429
-   ],
-   [
-    0.0,
-    -0.3429,
-    0.93937
-   ]
-  ]
- },
- {
-  "id": "escarabajo",
-  "nombre": "Escarabajo solar",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "escudo",
-  "nombre": "Poder: escudo runico",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "espinas",
-  "nombre": "Bulbo espinoso",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "fantasma",
-  "nombre": "Estado: fase espectral",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ],
-  "liquido": {
-   "fill": 0.55,
-   "ramp": [
-    "ffffff",
-    "2ce8f5",
-    "0099db",
-    "124e89"
-   ],
-   "floaters": [
-    {
-     "shape": "wisp",
-     "cols": [
-      "ffffff",
-      "124e89"
-     ],
-     "off": 0.0,
-     "pos": 0.1
-    }
-   ]
-  }
- },
- {
-  "id": "gelatina",
-  "nombre": "Gelatina tragona",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ],
-  "liquido": {
-   "fill": 0.75,
-   "ramp": [
-    "2ce8f5",
-    "0099db",
-    "124e89",
-    "193c3e"
-   ],
-   "floaters": [
-    {
-     "shape": "dagger",
-     "cols": [
-      "c0cbdc",
-      "feae34"
-     ],
-     "off": -0.25,
-     "pos": 0.2
-    },
-    {
-     "shape": "coin",
-     "cols": [
-      "feae34",
-      "fee761"
-     ],
-     "off": 0.3,
-     "pos": 0.3
-    }
-   ]
-  }
- },
- {
-  "id": "geoda",
-  "nombre": "Ojo de la geoda",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "glaciar",
-  "nombre": "Nucleo glaciar",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "hongos",
-  "nombre": "Coro de hongos",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.92106,
-    0.38942
-   ],
-   [
-    0.0,
-    -0.38942,
-    0.92106
-   ]
-  ]
- },
- {
-  "id": "iman",
-  "nombre": "Poder: iman",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    0.87758,
-    0.0,
-    0.47943
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    -0.47943,
-    0.0,
-    0.87758
-   ]
-  ]
- },
- {
-  "id": "limo",
-  "nombre": "Nucleo de limo acido",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    0.82534,
-    0.16686,
-    0.53942
-   ],
-   [
-    0.0,
-    0.95534,
-    -0.29552
-   ],
-   [
-    -0.56464,
-    0.2439,
-    0.78847
-   ]
-  ],
-  "liquido": {
-   "fill": 0.48,
-   "ramp": [
-    "63c74d",
-    "3e8948",
-    "265c42",
-    "193c3e"
-   ],
-   "floaters": [
-    {
-     "shape": "skull",
-     "cols": [
-      "ead4aa",
-      "265c42"
-     ],
-     "off": 0.0,
-     "pos": 0.38
-    }
-   ]
-  }
- },
- {
-  "id": "magma",
-  "nombre": "Roca de la forja",
-  "frames": 8,
-  "frameMs": 125,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "mago",
-  "nombre": "Orbe del mago astral",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "mimico",
-  "nombre": "Orbe mimico",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "monje",
-  "nombre": "Orbe del monje",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "nigromante",
-  "nombre": "Orbe del nigromante",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ],
-  "liquido": {
-   "fill": 0.5,
-   "ramp": [
-    "ffffff",
-    "63c74d",
-    "3e8948",
-    "265c42"
-   ],
-   "floaters": [
-    {
-     "shape": "soul",
-     "cols": [
-      "ffffff",
-      "63c74d"
-     ],
-     "off": 0.0,
-     "pos": 0.15
-    }
-   ]
-  }
- },
- {
-  "id": "ocho",
-  "nombre": "Bola ocho",
+  "id": "blanca",
+  "nombre": "Cue ball",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -977,8 +24,368 @@
   ]
  },
  {
-  "id": "paladin",
-  "nombre": "Orbe del paladin",
+  "id": "uno",
+  "nombre": "One ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "dos",
+  "nombre": "Two ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "tres",
+  "nombre": "Three ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "cuatro",
+  "nombre": "Four ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "cinco",
+  "nombre": "Five ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "seis",
+  "nombre": "Six ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "siete",
+  "nombre": "Seven ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "ocho",
+  "nombre": "Eight ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "nueve",
+  "nombre": "Nine ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "diez",
+  "nombre": "Ten ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "once",
+  "nombre": "Eleven ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "doce",
+  "nombre": "Twelve ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "trece",
+  "nombre": "Thirteen ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "catorce",
+  "nombre": "Fourteen ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "quince",
+  "nombre": "Fifteen ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.95534,
+    0.0,
+    0.29552
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.29552,
+    0.0,
+    0.95534
+   ]
+  ]
+ },
+ {
+  "id": "futbol",
+  "nombre": "Soccer ball",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1001,8 +408,8 @@
   ]
  },
  {
-  "id": "paracaidas",
-  "nombre": "Poder: paracaidas",
+  "id": "baloncesto",
+  "nombre": "Basketball",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1014,19 +421,187 @@
    ],
    [
     0.0,
-    0.92106,
-    0.38942
+    1.0,
+    0.0
    ],
    [
     0.0,
-    -0.38942,
-    0.92106
+    0.0,
+    1.0
    ]
   ]
  },
  {
-  "id": "picaro",
-  "nombre": "Orbe del picaro",
+  "id": "beisbol",
+  "nombre": "Baseball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.69671,
+    0.6686,
+    0.25994
+   ],
+   [
+    0.0,
+    0.36236,
+    -0.93204
+   ],
+   [
+    -0.71736,
+    0.64936,
+    0.25246
+   ]
+  ]
+ },
+ {
+  "id": "tenis",
+  "nombre": "Tennis ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.87758,
+    -0.47943
+   ],
+   [
+    0.0,
+    0.47943,
+    0.87758
+   ]
+  ]
+ },
+ {
+  "id": "voleibol",
+  "nombre": "Volleyball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    0.87758,
+    0.1867,
+    0.44158
+   ],
+   [
+    0.0,
+    0.92106,
+    -0.38942
+   ],
+   [
+    -0.47943,
+    0.34175,
+    0.80831
+   ]
+  ]
+ },
+ {
+  "id": "boliche",
+  "nombre": "Bowling ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "golf",
+  "nombre": "Golf ball",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "tierra",
+  "nombre": "Planet Earth",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "luna",
+  "nombre": "Full moon",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "luna_sangre",
+  "nombre": "Blood moon",
   "frames": 1,
   "frameMs": 125,
   "luz": true,
@@ -1049,8 +624,32 @@
   ]
  },
  {
-  "id": "pingpong",
-  "nombre": "Pelota de celuloide",
+  "id": "sol",
+  "nombre": "Sun",
+  "frames": 12,
+  "frameMs": 83,
+  "luz": true,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "marte",
+  "nombre": "Mars",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1073,8 +672,32 @@
   ]
  },
  {
-  "id": "pingpong_naranja",
-  "nombre": "Pelota de torneo",
+  "id": "jupiter",
+  "nombre": "Jupiter",
+  "frames": 12,
+  "frameMs": 83,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "anillado",
+  "nombre": "Ringed planet",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1097,8 +720,32 @@
   ]
  },
  {
-  "id": "pocion",
-  "nombre": "Matraz de pocion",
+  "id": "agujero_negro",
+  "nombre": "Black hole",
+  "frames": 12,
+  "frameMs": 83,
+  "luz": true,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ {
+  "id": "adivina",
+  "nombre": "Fortune ball",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1110,53 +757,39 @@
    ],
    [
     0.0,
-    0.93937,
-    0.3429
+    1.0,
+    0.0
    ],
    [
     0.0,
-    -0.3429,
-    0.93937
+    0.0,
+    1.0
    ]
   ],
   "liquido": {
-   "fill": 0.42,
+   "fill": 0.9,
    "ramp": [
-    "f6757a",
-    "e43b44",
-    "a22633",
-    "3e2731"
+    "0099db",
+    "124e89",
+    "262b44",
+    "181425"
    ],
-   "floaters": []
+   "floaters": [
+    {
+     "shape": "tri",
+     "cols": [
+      "ffffff",
+      "0099db"
+     ],
+     "off": 0.0,
+     "pos": 0.0
+    }
+   ]
   }
  },
  {
-  "id": "polilla",
-  "nombre": "Polilla del oxido",
-  "frames": 1,
-  "frameMs": 125,
-  "luz": false,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "santuario",
-  "nombre": "Orbe del santuario",
+  "id": "nieve",
+  "nombre": "Snow globe",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1178,7 +811,51 @@
    ]
   ],
   "liquido": {
-   "fill": 0.6,
+   "fill": 0.88,
+   "ramp": [
+    "ffffff",
+    "c0cbdc",
+    "8b9bb4",
+    "5a6988"
+   ],
+   "floaters": [
+    {
+     "shape": "pine",
+     "cols": [
+      "3e8948",
+      "733e39"
+     ],
+     "off": 0.0,
+     "pos": 0.42
+    }
+   ]
+  }
+ },
+ {
+  "id": "pecera",
+  "nombre": "Fishbowl",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "liquido": {
+   "fill": 0.7,
    "ramp": [
     "2ce8f5",
     "0099db",
@@ -1187,20 +864,29 @@
    ],
    "floaters": [
     {
-     "shape": "pearl",
+     "shape": "fish",
      "cols": [
-      "c0cbdc",
+      "f77622",
       "ffffff"
      ],
-     "off": 0.0,
-     "pos": 0.45
+     "off": -0.15,
+     "pos": 0.25
+    },
+    {
+     "shape": "pearl",
+     "cols": [
+      "ffffff",
+      "2ce8f5"
+     ],
+     "off": 0.3,
+     "pos": 0.1
     }
    ]
   }
  },
  {
-  "id": "sapo",
-  "nombre": "Trofeo: Sapo tendero",
+  "id": "lava_lampara",
+  "nombre": "Lava lamp",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1220,83 +906,40 @@
     0.0,
     1.0
    ]
-  ]
- },
- {
-  "id": "sello",
-  "nombre": "Orbe del sello carmesi",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
+  ],
+  "liquido": {
+   "fill": 0.62,
+   "ramp": [
+    "fee761",
+    "feae34",
+    "f77622",
+    "be4a2f"
    ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
+   "floaters": [
+    {
+     "shape": "blob",
+     "cols": [
+      "e43b44",
+      "f77622"
+     ],
+     "off": -0.2,
+     "pos": 0.15
+    },
+    {
+     "shape": "blob",
+     "cols": [
+      "e43b44",
+      "f77622"
+     ],
+     "off": 0.25,
+     "pos": 0.35
+    }
    ]
-  ]
+  }
  },
  {
-  "id": "solar",
-  "nombre": "Estado: sobrecarga solar",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "tesla",
-  "nombre": "Estado: hipercarga",
-  "frames": 4,
-  "frameMs": 250,
-  "luz": true,
-  "inicio": [
-   [
-    1.0,
-    0.0,
-    0.0
-   ],
-   [
-    0.0,
-    1.0,
-    0.0
-   ],
-   [
-    0.0,
-    0.0,
-    1.0
-   ]
-  ]
- },
- {
-  "id": "tesoro",
-  "nombre": "Orbe del tesoro",
+  "id": "ambar",
+  "nombre": "Prehistoric amber",
   "frames": 1,
   "frameMs": 125,
   "luz": false,
@@ -1315,6 +958,50 @@
     0.0,
     0.0,
     1.0
+   ]
+  ],
+  "liquido": {
+   "fill": 0.97,
+   "ramp": [
+    "fee761",
+    "feae34",
+    "d77643",
+    "733e39"
+   ],
+   "floaters": [
+    {
+     "shape": "bug",
+     "cols": [
+      "3e2731",
+      "733e39"
+     ],
+     "off": 0.0,
+     "pos": 0.05
+    }
+   ]
+  }
+ },
+ {
+  "id": "gachapon",
+  "nombre": "Capsule toy",
+  "frames": 1,
+  "frameMs": 125,
+  "luz": false,
+  "inicio": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.96891,
+    0.2474
+   ],
+   [
+    0.0,
+    -0.2474,
+    0.96891
    ]
   ]
  }

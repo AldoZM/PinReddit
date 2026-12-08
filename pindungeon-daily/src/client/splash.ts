@@ -6,7 +6,7 @@ import { conComas } from './pinball/marcador.js';
 import { C, aadvance, acentered, aheight, atext, awidth, bricks, button, drawBall, drawWipe, glow, glyph, inside, liveBall, liveOpts, loadArcadeFont, loadBallTextures, stepLive, torch, type BallInfo, type Button, type LiveBall } from './menu/draw';
 import { dropPose, logicalSize, pickBall, wrapIndex } from './menu/motion';
 import { closeAll, coverage, createNav, navigate, reveal, stepNav, type Nav, type Screen } from './menu/nav';
-import { browserStore, dailyKey, readChosenBall, readRecords, readShared, readTableBest, saveChosenBall, saveShared } from './menu/records';
+import { DEFAULT_BALL, browserStore, dailyKey, readChosenBall, readRecords, readShared, readTableBest, saveChosenBall, saveShared } from './menu/records';
 import { savePlayChoice } from './menu/play';
 import { TABLES, TABLE_NAMES, isTable, tableOfDay, type TableId } from '../shared/tables';
 import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type ShareState } from './menu/share';
@@ -62,7 +62,7 @@ let records = readRecords(store, DAY_KEY);
 let shared = POST ? readShared(store, POST) : 0;
 let shareState: ShareState = 'confirm';
 let sharedAt: number | null = null;
-let chosen = readChosenBall(store) ?? 'acero';
+let chosen = readChosenBall(store) ?? DEFAULT_BALL;
 let logoBall: string | null = params.get('ball');
 let dropStart: number | null = null;
 let idx = 0;
@@ -118,6 +118,8 @@ fetch('assets/bolas/bolas.json')
   .then((r) => r.json())
   .then((list: BallInfo[]) => {
     balls = list;
+    // a ball saved before it left the game: show the default as chosen (nothing is saved until SELECT)
+    if (!balls.some((b) => b.id === chosen)) chosen = balls.find((b) => b.id === DEFAULT_BALL)?.id ?? balls[0]?.id ?? chosen;
     if (!logoBall) newLogoBall();
     idx = Math.max(0, balls.findIndex((b) => b.id === chosen));
   })

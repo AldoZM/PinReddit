@@ -41,7 +41,7 @@ import datosTemplo from "./mesa_templo.json";
 import datosPiano from "./mesa_piano.json";
 import { context } from "@devvit/web/client";
 import { TABLES, TABLE_NAMES, isTable, tableOfDay } from "../../shared/tables.ts";
-import { browserStore, dailyKey, readDailyBest, readTableBest, recordGame } from "../menu/records.ts";
+import { DEFAULT_BALL, browserStore, dailyKey, readDailyBest, readTableBest, recordGame } from "../menu/records.ts";
 import { pickTable, readPlayChoice, savePlayChoice } from "../menu/play.ts";
 import { SHAPES, capRadius, createDrive, createLiquid, driveStep, floaterPos, stepLiquid, surfaceNormal } from "../menu/liquid.ts";
 import { createMusicPlayer } from "../audio/musica.ts";
@@ -485,7 +485,7 @@ fetch("assets/bolas/bolas.json")
   .then((r) => r.json())
   .then((lista) => {
     bolas = lista;
-    ponerBola(lista.find((b) => b.id === leerBola()) ?? lista.find((b) => b.id === "acero") ?? lista[0]);
+    ponerBola(lista.find((b) => b.id === leerBola()) ?? lista.find((b) => b.id === DEFAULT_BALL) ?? lista[0]);
   })
   .catch(() => {});
 const antes = new THREE.Vector3();

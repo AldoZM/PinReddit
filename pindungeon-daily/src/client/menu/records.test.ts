@@ -87,7 +87,7 @@ void test('blocked or missing storage never throws', () => {
   assert.deepEqual(readRecords(null, 't3_hoy'), { best: 0, last: 0, games: 0 });
   assert.equal(readTableBest(null, 'templo'), 0);
   assert.equal(readChosenBall(broken), null);
-  saveChosenBall(broken, 'acero');
+  saveChosenBall(broken, 'blanca');
 });
 
 void test('the chosen ball uses the key the game reads', () => {

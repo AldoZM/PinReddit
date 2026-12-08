@@ -36,6 +36,12 @@ export const SHAPES: Record<string, readonly string[]> = {
   pearl: ['.#.', '#o#', '.#.'],
   wisp: ['.#.', '###', '#o#', '#.#'],
   soul: ['.#.', '#o#', '.#.'],
+  // balls made for PinDungeon Daily (herramientas/bolas_nuevas.py)
+  tri: ['#####', '.#o#.', '..#..'],
+  pine: ['..#..', '.###.', '..#..', '.###.', '#####', '..o..'],
+  fish: ['.##..#', '#o####', '.##..#'],
+  blob: ['.##.', '####', '####', '.##.'],
+  bug: ['#...#', '.###.', '#ooo#', '.###.', '#...#'],
 };
 
 // One shape pixel is 1/16 of the radius, as in the 32 px ball of PinDungeon

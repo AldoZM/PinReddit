@@ -5,7 +5,7 @@ import { exitExpandedMode, getWebViewMode } from '@devvit/web/client';
 import { C, acentered, awidth, bricks, button, drawBall, drawWipe, liveBall, liveOpts, loadArcadeFont, loadBallTextures, stepLive, type BallInfo, type Button, type LiveBall } from './menu/draw';
 import { dropPose } from './menu/motion';
 import { WIPE_S } from './menu/nav';
-import { browserStore, readChosenBall } from './menu/records';
+import { DEFAULT_BALL, browserStore, readChosenBall } from './menu/records';
 import type { BallTexture } from './menu/ballShade';
 import type { MusicPlayer } from './audio/musica';
 import type { Sfx } from './pinball/audio';
@@ -31,11 +31,12 @@ let tex: BallTexture | null = null;
 let glowTex: BallTexture | null = null;
 let ballInfo: BallInfo | null = null;
 let ballLive: LiveBall | null = null;
-const chosenId = readChosenBall(browserStore()) ?? 'acero';
+const chosenId = readChosenBall(browserStore()) ?? DEFAULT_BALL;
 void fetch('assets/bolas/bolas.json')
   .then((r) => r.json())
   .then((list: BallInfo[]) => {
-    const info = list.find((b) => b.id === chosenId) ?? list.find((b) => b.id === 'acero');
+    // a ball saved before it left the game falls back to the default, then to the first one
+    const info = list.find((b) => b.id === chosenId) ?? list.find((b) => b.id === DEFAULT_BALL) ?? list[0];
     if (!info) return null;
     ballInfo = info;
     ballLive = liveBall(info);

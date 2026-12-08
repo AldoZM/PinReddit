@@ -660,4 +660,19 @@ Plan aprobado por Aldo: desenredar los alambres de la ciudad nocturna y el templ
 - Juego: `musicaReglas.ts` con `bgm_templo` a 115 BPM y 32 compases (66.78 s). Unitarias 170 de 170, tipos y lint en verde.
 - **Neon City en slowed** (85 BPM, 90.35 s), aprobada: el juego usa `bgm_ciberciudad_slowed.wav` con `make_slowed.py --web-as bgm_ciberciudad`; el máster original queda como fuente.
 - **Main Theme nueva** (112 BPM, Re menor, 32 compases, 68.57 s): ostinato de clavecín que nunca para (patrón de Terraria "Dungeon") con *oom-pah* de tuba y pizzicato y melodías cromáticas de fagot y oboe (estilo de "Gruntilda's Lair"). Aldo la escuchó y la aprobó (2026-12-07), sin slowed. Prueba nueva en `musicaReglas.test.ts`.
-- **Falta:** las dos pistas con Sytrus que quedan: Crypt Table y Space Station. El repositorio pasó a público el 2026-12-07.
+- El repositorio pasó a público el 2026-12-07.
+- **Crypt Table y Space Station con FLEX**, aprobadas en *slowed* (Crypt Table 112 BPM, 68.57 s; Space Station 110 BPM, 69.82 s). Mismas melodías que las de Sytrus, instrumentos nuevos y capas nuevas (guitarras con distorsión y timbales; theremín y voces). Scripts `compose_crypt_table.py` y `compose_space_station.py`, banco `flex_bank_crypt.flp`, `make_slowed.py --soft-limit`. Unitarias 174 de 174, tipos y lint en verde.
+- Ya no queda ninguna pista con Sytrus en el juego. **Falta:** probar toda la música nueva en Reddit (playtest).
+
+## Sesión del 7 de diciembre (noche): bolas propias
+
+- **Las 50 bolas de PinDungeon salen del juego:** Aldo las reserva para PinDungeon. Ahora hay 37 bolas hechas solo para PinDungeon Daily, todas con nombre en inglés (el menú está en inglés):
+  - **Billar completo (16):** bola blanca con seis puntos rojos, lisas del 1 al 8 (la 8 propia) y rayadas del 9 al 15 (franja más ancha que el círculo del número). `herramientas/bolas_billar.py` → `herramientas/bolas_extra/`.
+  - **Deportes (7):** fútbol (icosaedro truncado), baloncesto, béisbol, tenis, voleibol, boliche y golf.
+  - **Espacio (8):** Tierra, Luna, Luna de sangre, Marte, planeta anillado; Sol, Júpiter y agujero negro animados (12 cuadros).
+  - **Con líquido (5) y cápsula de gachapón:** bola adivina (triángulo flotando), bola de nieve (pino), pecera (pez y burbuja), lámpara de lava y ámbar (insecto). Figuras flotantes nuevas `tri`, `pine`, `fish`, `blob` y `bug` en `src/client/menu/liquid.ts`.
+  - Deportes, espacio y líquido: `herramientas/bolas_nuevas.py` → `herramientas/bolas_nuevas/`. Ambos scripts usan el generador de PinDungeon como biblioteca, sin cambiar ese repositorio.
+- **Convertir:** `python herramientas/convertir_bolas.py herramientas/bolas_extra herramientas/bolas_nuevas public/assets/bolas`. Ya no lee PinDungeon; borra los archivos de bolas que no están en el índice.
+- **Bola por defecto:** `DEFAULT_BALL = 'blanca'` en `src/client/menu/records.ts` (antes `'acero'`). Si alguien tenía guardada una bola que ya no existe, el menú, `gameShell.ts` y la mesa usan la blanca (o la primera de la lista).
+- Se quedaron fuera de la lista de ideas los guiños a otros juegos (cápsula de captura, esfera con estrellas, Creeper o TNT, comecocos y portal). Falta una segunda tanda: cibernéticas, discoteca, vinilo, ojo, calabaza, jade, comida y objetos.
+- Unitarias 174 de 174, tipos y lint en verde.

@@ -60,6 +60,9 @@ export function recordGame(store: KeyStore | null, score: number, where: Where):
 }
 
 // the game (juegoGemini.js) loads the ball saved under this same key
+// ball used until the player picks one: the cue ball
+export const DEFAULT_BALL = 'blanca';
+
 export const readChosenBall = (store: KeyStore | null) => read(store, KEYS.ball);
 export const saveChosenBall = (store: KeyStore | null, id: string) => write(store, KEYS.ball, id);
 
