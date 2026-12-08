@@ -1,24 +1,24 @@
 """
-Mapa 05: METROPOLIS NOCTURNA (PinReddit)
-Layout 3D fiel a la referencia fotografica del tablero moderno de pinball urbano neon:
-  - Respaldo skyline 3D en capas con siluetas inclinadas/escalonadas contorneadas en neon verde
-  - Galeria superior izquierda de 3 aros rojos brillantes + chute metalico descendente
-  - Domo metalico plateado brillante (giro 180 grados) + rampa metalica izquierda con emblema rojo
-  - Riel wireform izquierdo pasando sobre el medallon plateado esculpido -> inlane izquierdo
-  - Disco espiral rojo + banco inclinado de 4 blancos cian + callejon carmesi con kickout
-  - Rampa metalica central en U elevada sobre auto deportivo negro 3D (con faros blancos visibles)
-  - Torre hotel iluminada curva (ventanas blancas en cuadricula + azotea cobre/esmeralda + toldo rojo + 6 monedas)
-  - Manifold desviador arriba-derecha -> riel wireform diagonal cruzando todo el tablero al inlane izquierdo
-    + doble banco apilado de wireforms pegados al flanco derecho -> inlane derecho
-  - Caja de madera con 5 listones en flanco derecho + 3 blancos cian + cumulo de monedas doradas + bumper ambar
-  - Abanico radial de 6 tiros con triangulos azul cobalto + barras diagonales neon verde/rosa + gran anillo central cian
-  - Slingshots altos con borde neon verde/cian y domos rojos, flippers blancos con goma oscura, medallon central rojo,
-    delantal esculpido con doble borde neon rosa/cian, espadas cruzadas con empunadura y boton verde en lockdown bar.
+Map 05: NIGHT METROPOLIS (PinReddit)
+3D layout faithful to the photo reference of the modern neon urban pinball table:
+  - 3D skyline backboard in layers with tilted/stepped silhouettes outlined in green neon
+  - Top left gallery of 3 bright red hoops + descending metal chute
+  - Bright silver metal dome (180 degree turn) + left metal ramp with a red emblem
+  - Left wireform rail passing over the sculpted silver medallion -> left inlane
+  - Red spiral disc + tilted bank of 4 cyan targets + crimson alley with a kickout
+  - Central metal U ramp raised over a black 3D sports car (with visible white headlights)
+  - Curved lit hotel tower (white windows in a grid + copper/emerald rooftop + red awning + 6 coins)
+  - Top-right diverter manifold -> diagonal wireform rail crossing the whole table to the left inlane
+    + double stacked bank of wireforms against the right flank -> right inlane
+  - Wooden crate with 5 slats on the right flank + 3 cyan targets + a pile of gold coins + amber bumper
+  - Radial fan of 6 shots with cobalt blue triangles + diagonal green/pink neon bars + a big central cyan ring
+  - Tall slingshots with green/cyan neon edges and red domes, white flippers with dark rubber, red central medallion,
+    sculpted apron with a double pink/cyan neon edge, crossed swords with a hilt and a green button on the lockdown bar.
 
-Escala 1:1 con pinball_base.py / PinReddit_Mapa3D_v3 (400x760 px, S=0.005 m, encaja con fondo_arcade.glb).
-Tolerancias fisicas seguras integradas (embudos tangentes, canales >= 26.5 px, cero bolsas sin salida).
+Scale 1:1 with pinball_base.py / PinReddit_Mapa3D_v3 (400x760 px, S=0.005 m, fits fondo_arcade.glb).
+Safe physics tolerances built in (tangent funnels, channels >= 26.5 px, no dead-end pockets).
 
-Uso:
+Usage:
   "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Blender\\blender.exe" --background --factory-startup --python generar_mapa_05_nocturna.py
 """
 
@@ -38,16 +38,16 @@ from pinball_base import (
     make_mat, create_mesh_obj,
 )
 
-# Centro exacto del area jugable (entre Wall_Left x=23.5 y LaunchLane_Divider x=359.0)
+# Exact center of the playable area (between Wall_Left x=23.5 and LaunchLane_Divider x=359.0)
 CX_PLAY = 191.0
 
 
 def build_materials():
     # Nota EEVEE AgX + Three.js:
-    # - Emission Strength moderado (1.05..1.55) conserva rojos, rosas, verdes y cianes profundos sin blanquearlos en AgX.
-    # - Metales brillantes usan metallic=0.52..0.64 con Base Color claro para lucir plateados tanto en EEVEE como en MeshToonMaterial.
+    # - Moderate Emission Strength (1.05..1.55) keeps deep reds, pinks, greens and cyans without washing them out in AgX.
+    # - Bright metals use metallic=0.52..0.64 with a light Base Color to look silver both in EEVEE and in MeshToonMaterial.
     return {
-        # Tablero y pisos por zona (paleta Endesga 32 fiel a la foto)
+        # Table and floors per zone (Endesga 32 palette faithful to the photo)
         "playfield_blue": make_mat("N_PlayfieldBlue", E32["cobalt"], metallic=0.08, roughness=0.40),
         "playfield_deep": make_mat("N_PlayfieldDeep", "#0d2b57", metallic=0.10, roughness=0.42),
         "playfield_navy": make_mat("N_PlayfieldNavy", E32["navy"], metallic=0.10, roughness=0.42),
@@ -89,13 +89,13 @@ def build_materials():
         "crest_magenta": make_mat("N_CrestMagenta", E32["purple"], metallic=0.10, roughness=0.30, emission_hex=E32["magenta"], emission_strength=0.62),
         "crest_purple": make_mat("N_CrestPurple", E32["purple"], metallic=0.14, roughness=0.32),
 
-        # Flippers blancos con goma negra + plunger
+        # White flippers with black rubber + plunger
         "flipper_body": make_mat("N_FlipperWhite", E32["white"], metallic=0.05, roughness=0.20, emission_hex=E32["white"], emission_strength=0.25),
         "flipper_rubber": make_mat("N_FlipperDarkRubber", E32["void"], metallic=0.04, roughness=0.58),
         "plunger_knob": make_mat("N_PlungerKnob", E32["chrome"], metallic=0.58, roughness=0.20),
 
-        # Neones, inserts y luces emisivas calibradas para Endesga 32 (Three.js PALETTE_SHADER) + EEVEE AgX
-        # Base oscura + emision pura evita que diffuse+emissive sature a beige/marron al cuantizar a Endesga 32!
+        # Neons, inserts and emissive lights tuned for Endesga 32 (Three.js PALETTE_SHADER) + EEVEE AgX
+        # A dark base + pure emission keeps diffuse+emissive from saturating to beige/brown when quantized to Endesga 32!
         "neon_green": make_mat("N_NeonGreen", E32["darkgreen"], metallic=0.05, roughness=0.22, emission_hex=E32["green"], emission_strength=0.92),
         "neon_cyan": make_mat("N_NeonCyan", E32["blue"], metallic=0.05, roughness=0.20, emission_hex=E32["cyan"], emission_strength=0.95),
         "neon_blue": make_mat("N_NeonBlue", E32["cobalt"], metallic=0.05, roughness=0.22, emission_hex=E32["blue"], emission_strength=0.95),
@@ -114,7 +114,7 @@ def build_materials():
 
 
 # ---------------------------------------------------------------------------
-# Primitivas especializadas para geometria autentica de pinball moderno
+# Specialized primitives for authentic modern pinball geometry
 # ---------------------------------------------------------------------------
 def add_ring_flat(name, cx, cy, r_in, r_out, z0, z1, mat, col, segs=36):
     bm = bmesh.new()
@@ -136,7 +136,7 @@ def add_ring_flat(name, cx, cy, r_in, r_out, z0, z1, mat, col, segs=36):
 
 
 def add_tilted_ring(name, cx, cy, cz, r_in, r_out, thickness, tilt_deg, mat, col, segs=22):
-    """Aro inclinado hacia la camara/arriba para que se vea nitido en vista superior y 3/4."""
+    """Hoop tilted toward the camera/up so it reads sharp in the top view and in 3/4."""
     bm = bmesh.new()
     ht = thickness * 0.5
     tilt = math.radians(tilt_deg)
@@ -147,7 +147,7 @@ def add_tilted_ring(name, cx, cy, cz, r_in, r_out, thickness, tilt_deg, mat, col
         ca, sa = math.cos(a), math.sin(a)
         for rad, lst_f, lst_b in [(r_in, in_f, in_b), (r_out, out_f, out_b)]:
             lx, ly, lz = ca * rad, sa * rad * st, sa * rad * ct
-            # Offset a lo largo de la normal (0, ct, -st)
+            # Offset along the normal (0, ct, -st)
             ny, nz = ct * ht, -st * ht
             lst_f.append(bm.verts.new(p2b(cx + lx, cy + ly + ny, cz + lz - nz)))
             lst_b.append(bm.verts.new(p2b(cx + lx, cy + ly - ny, cz + lz + nz)))
@@ -211,7 +211,7 @@ def build_metal_channel_ramp(
     half_width=13.5, wall_h=11.5, samples=9, pillar_indices=None, pillar_mat=None,
     entry_flares=True, record=True
 ):
-    """Rampa metalica moderna estilo Stern: canal de acero cepillado con paredes laterales y borde cromado."""
+    """Modern Stern-style metal ramp: a brushed steel channel with side walls and a chrome edge."""
     if record:
         b.record_curve(name, ctrl_pts)
     pts = b.catmull_rom_3d(ctrl_pts, samples_per_seg=samples)
@@ -309,7 +309,7 @@ def build_sleek_wireform(
 
 
 def build_silver_half_dome(b, cx, cy, cz, radius, mats, col):
-    """Domo plateado brillante de giro 180 grados en la cima de la rampa izquierda."""
+    """Bright silver dome with a 180 degree turn at the top of the left ramp."""
     bm = bmesh.new()
     segs_u = 30
     segs_v = 12
@@ -330,7 +330,7 @@ def build_silver_half_dome(b, cx, cy, cz, radius, mats, col):
     bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=2.6 * S)
     create_mesh_obj("SilverDome_Hood", bm, mats["steel"], col, smooth=True)
 
-    # Costilla estructural cromada y arcos reflectantes sobre el domo
+    # Chrome structural rib and reflective arches over the dome
     rib_pts = []
     for k in range(15):
         t = k / 14.0
@@ -348,14 +348,14 @@ def build_silver_half_dome(b, cx, cy, cz, radius, mats, col):
 
 
 # ---------------------------------------------------------------------------
-# 1. Gabinete exterior (exactas dimensiones del v3) + Delantal esculpido neon
+# 1. Outer cabinet (exact v3 dimensions) + sculpted neon Apron
 # ---------------------------------------------------------------------------
 def build_cabinet_and_apron(b, mats, col_base):
     b.add_box("Playfield_Base", 16, 402, -12, 762, -20, 0, mats["playfield_navy"], col_base, physics=False)
     b.add_box("LaunchLane_Floor", 364, 397, 80, 725, -0.2, 0.5, mats["lane_floor"], col_base, physics=False)
     b.add_box("Drain_Pit", 20, 362, 695, 760, -2.5, 0.3, mats["drain"], col_base, physics=False)
 
-    # Gabinete exterior negro mate (exactas dimensiones del v3 -> encaja 1:1 en fondo_arcade.glb)
+    # Matte black outer cabinet (exact v3 dimensions -> fits 1:1 in fondo_arcade.glb)
     b.add_box("Cabinet_LeftSide", -6, 18, -24, 778, -38, 48, mats["cabinet_black"], col_base, bevel=1.5, physics=False)
     b.add_box("Cabinet_RightSide", 400, 424, -24, 778, -38, 48, mats["cabinet_black"], col_base, bevel=1.5, physics=False)
     b.add_box("Cabinet_BackWall", -6, 424, -36, -8, -38, 66, mats["cabinet_black"], col_base, bevel=1.6, physics=False)
@@ -367,12 +367,12 @@ def build_cabinet_and_apron(b, mats, col_base):
     b.add_box("Cabinet_LockdownBar", -8, 426, 764, 792, 22, 35, mats["lockdown_dark"], col_base, bevel=2.2, physics=False)
     b.add_box("Cabinet_LockdownTrim", 6, 412, 768, 788, 34.5, 36.2, mats["gunmetal"], col_base, bevel=0.4, physics=False)
 
-    # Iconico boton verde esmeralda iluminado centrado en la lockdown bar
+    # Iconic lit emerald green button centered on the lockdown bar
     b.add_cylinder("Lockdown_ActionBezel", 209.0, 778.0, 35.5, 38.5, 11.8, mats["chrome"], col_base, segments=22, physics=False)
     b.add_cylinder("Lockdown_ActionRing", 209.0, 778.0, 37.5, 40.5, 9.4, mats["neon_green"], col_base, segments=22, physics=False)
     b.add_sphere("Lockdown_ActionDome", 209.0, 778.0, 39.2, 7.6, mats["neon_green"], col_base, segments=18, rings=10, physics=False)
 
-    # Botones laterales de flipper
+    # Side flipper buttons
     for tag, bx in [("Left", -10.5), ("Right", 428.5)]:
         bm_b = bmesh.new()
         rot_y = Matrix.Rotation(math.pi * 0.5, 4, "Y")
@@ -406,7 +406,7 @@ def build_cabinet_and_apron(b, mats, col_base):
     sp_r = [(209, -8), (400, -8), (400, 128)] + [p for p in arch_pts[segs // 2 :][::-1] if p[0] >= 209]
     b.add_extruded_polygon("Corner_Spandrel_Right", sp_r, 0, 30, mats["cabinet_black"], col_base, physics=False)
 
-    # --- DELANTAL FRONTAL ESCULPIDO CON DOBLE BORDE NEON ROSA/CIAN ---
+    # --- SCULPTED FRONT APRON WITH A DOUBLE PINK/CYAN NEON EDGE ---
     apron_l = [(20, 646), (146, 718), (146, 758), (20, 758)]
     apron_r = [(362, 646), (362, 758), (236, 758), (236, 718)]
     b.add_extruded_polygon("Apron_Wing_Left", apron_l, 0, 23, mats["playfield_deep"], col_base, bevel=0.8, physics=True)
@@ -426,7 +426,7 @@ def build_cabinet_and_apron(b, mats, col_base):
     apron_inner = [Vector((28, 656, 24.3)), Vector((191, 734, 24.3)), Vector((354, 656, 24.3))]
     b.add_tube_along_points("Apron_NeonWhiteV", apron_inner, 1.0, mats["neon_white"], col_base, sides=6)
 
-    # Panel izquierdo: tarjeta de instrucciones azul con borde rosa/blanco + ventana superior
+    # Left panel: blue instruction card with a pink/white edge + top window
     b.add_box("Apron_LeftCardFrame", 32, 128, 710, 748, 22.8, 24.5, mats["neon_pink"], col_base, physics=False)
     b.add_box("Apron_LeftCardBody", 35, 125, 713, 745, 23.2, 25.0, mats["playfield_blue"], col_base, physics=False)
     for ly in (718, 724, 730, 736, 741):
@@ -435,14 +435,14 @@ def build_cabinet_and_apron(b, mats, col_base):
     b.add_extruded_polygon("Apron_LeftViewport", win_l, 22.8, 24.6, mats["playfield_navy"], col_base, physics=False)
     b.add_box("Apron_ViewportGlow", 42, 82, 686, 696, 24.4, 25.4, mats["neon_cyan"], col_base, physics=False)
 
-    # Centro del delantal: dos katanas cromadas cruzadas con empunaduras + placa amarilla
+    # Center of the apron: two crossed chrome katanas with hilts + a yellow plate
     b.add_tube_along_points("Apron_BladeCross_1", [Vector((136, 722, 25.8)), Vector((246, 746, 25.8))], 1.5, mats["chrome"], col_base, sides=6)
     b.add_tube_along_points("Apron_BladeCross_2", [Vector((246, 722, 25.8)), Vector((136, 746, 25.8))], 1.5, mats["chrome"], col_base, sides=6)
     b.add_box("Apron_BladeHilt_L", 132, 144, 720, 726, 24.8, 27.2, mats["gold_metal"], col_base, physics=False)
     b.add_box("Apron_BladeHilt_R", 238, 250, 720, 726, 24.8, 27.2, mats["gold_metal"], col_base, physics=False)
     b.add_box("Apron_YellowPlate", 142, 240, 742, 751, 23.0, 24.4, mats["neon_yellow"], col_base, physics=False)
 
-    # Panel derecho: medallon metalico relieve + escaner blanco luminoso + emblema de barras naranjas/rojas
+    # Right panel: relief metal medallion + glowing white scanner + emblem of orange/red bars
     b.add_cylinder("Apron_RightCoin", 268.0, 712.0, 22.8, 25.2, 17.5, mats["silver_coin"], col_base, segments=24, physics=False)
     add_ring_flat("Apron_RightCoinRim", 268.0, 712.0, 12.8, 16.8, 24.8, 26.0, mats["neon_cyan"], col_base, segs=24)
     b.add_box("Apron_ScannerFrame", 304, 342, 676, 712, 22.8, 25.2, mats["neon_pink"], col_base, physics=False)
@@ -452,7 +452,7 @@ def build_cabinet_and_apron(b, mats, col_base):
         b.add_box(f"Apron_RightBar_{bx}", bx, bx + 11.5, 722, 746, 23.0, 24.8, mats["neon_orange"], col_base, physics=False)
         b.add_box(f"Apron_RightBarIn_{bx}", bx + 2.5, bx + 9.0, 725, 743, 24.6, 25.5, mats["neon_red"], col_base, physics=False)
 
-    # Placa medidora del lanzador (skill shot gauge)
+    # Launcher gauge plate (skill shot gauge)
     b.add_box("PlungerGauge_Plate", 368, 394, 706, 754, 18.0, 22.5, mats["neon_pink"], col_base, physics=False)
     b.add_box("PlungerGauge_Face", 371, 391, 709, 751, 22.2, 23.4, mats["cabinet_black"], col_base, physics=False)
     for idx, gy in enumerate(range(714, 748, 7)):
@@ -461,10 +461,10 @@ def build_cabinet_and_apron(b, mats, col_base):
 
 
 # ---------------------------------------------------------------------------
-# 2. Skyline 3D Art-Deco en capas con bordes neon verdes + Galeria de 3 aros rojos
+# 2. Layered Art-Deco 3D skyline with green neon edges + Gallery of 3 red hoops
 # ---------------------------------------------------------------------------
 def add_angled_skyline_block(b, name, cx, cy, w, d, z0, z1, angle_deg, body_mat, win_mat, neon_mat, col, spire=False):
-    """Rascacielos Art-Deco rotado/escalonado con franjas de ventanas doradas y contorno verde neon."""
+    """Rotated/stepped Art-Deco skyscraper with stripes of golden windows and a green neon outline."""
     ang = math.radians(angle_deg)
     ca, sa = math.cos(ang), math.sin(ang)
     hw, hd = w * 0.5, d * 0.5
@@ -477,7 +477,7 @@ def add_angled_skyline_block(b, name, cx, cy, w, d, z0, z1, angle_deg, body_mat,
     # Techo inclinado / franja luminosa superior (visible en planta ortografica y 3/4!)
     top_pts = [rpt(-hw + 1.8, -hd + 1.8), rpt(hw - 1.8, -hd + 1.8), rpt(hw - 1.8, hd - 1.8), rpt(-hw + 1.8, hd - 1.8)]
     b.add_extruded_polygon(f"{name}_TopLit", top_pts, z1, z1 + 1.6, win_mat, col, physics=False)
-    # Contorno neon verde en todo el perfil superior y aristas frontales
+    # Green neon outline along the whole top profile and front edges
     fl, fr = rpt(-hw, hd + 0.8), rpt(hw, hd + 0.8)
     bl, br = rpt(-hw, -hd - 0.5), rpt(hw, -hd - 0.5)
     b.add_tube_along_points(
@@ -490,7 +490,7 @@ def add_angled_skyline_block(b, name, cx, cy, w, d, z0, z1, angle_deg, body_mat,
         [Vector((bl[0], bl[1], z1 + 1.2)), Vector((br[0], br[1], z1 + 1.2)), Vector((fr[0], fr[1], z1 + 1.2)), Vector((fl[0], fl[1], z1 + 1.2)), Vector((bl[0], bl[1], z1 + 1.2))],
         1.15, neon_mat, col, sides=5,
     )
-    # Ventanas verticales en la fachada mirando al jugador (ly = +hd)
+    # Vertical windows on the facade facing the player (ly = +hd)
     cols_n = max(2, int(w // 6.5))
     for ic in range(cols_n):
         lx = -hw + 3.0 + ic * ((w - 6.0) / max(1, cols_n - 1)) if cols_n > 1 else 0.0
@@ -503,10 +503,10 @@ def add_angled_skyline_block(b, name, cx, cy, w, d, z0, z1, angle_deg, body_mat,
 
 
 def build_skyline_and_upper_gallery(b, mats, col_sky):
-    # Telon nocturno azul-noche detras del skyline
+    # Night-blue night backdrop behind the skyline
     b.add_box("Skyline_NightBackdrop", 20, 398, -28, -8, 30, 86, mats["playfield_deep"], col_sky, physics=False)
 
-    # 1) Panorama trasero denso de 12 rascacielos estrechos Art-Deco (y=-18..20)
+    # 1) Dense back panorama of 12 narrow Art-Deco skyscrapers (y=-18..20)
     back_towers = [
         # (cx, cy, w, d, z1, angle, bmat, wmat, spire)
         (46, 20, 26, 24, 108, -14, mats["building_mid"], mats["neon_amber"], True),
@@ -525,22 +525,22 @@ def build_skyline_and_upper_gallery(b, mats, col_sky):
     for idx, (cx, cy, w, d, z1, ang, bmat, wmat, sp) in enumerate(back_towers):
         add_angled_skyline_block(b, f"SkyBack_{idx+1}", cx, cy, w, d, 38, z1, ang, bmat, wmat, mats["neon_green"], col_sky, spire=sp)
 
-    # 2) Recortes de edificios en primer plano rellenando esquinas y flancos (EXACTO a la foto!)
-    # Esquina arriba-izquierda (3 torres escalonadas en diagonal sobre el domo plateado!)
+    # 2) Building cutouts in the foreground filling corners and flanks (EXACT to the photo!)
+    # Top-left corner (3 towers stepped diagonally over the silver dome!)
     add_angled_skyline_block(b, "SkyCut_FarLeftA", 36, 94, 18, 16, 36, 82, -26, mats["building_mid"], mats["neon_amber"], mats["neon_green"], col_sky)
     add_angled_skyline_block(b, "SkyCut_FarLeftB", 54, 82, 20, 16, 36, 92, -26, mats["building_dark"], mats["neon_yellow"], mats["neon_green"], col_sky)
     add_angled_skyline_block(b, "SkyCut_FarLeftC", 72, 72, 16, 14, 36, 74, -24, mats["building_purple"], mats["neon_amber"], mats["neon_green"], col_sky)
 
-    # Centro-izquierda (entre galeria 3 aros rojos y rampa central U)
+    # Center-left (between the gallery of 3 red hoops and the central U ramp)
     add_angled_skyline_block(b, "SkyCut_MidLeftA", 132, 66, 20, 16, 36, 76, -12, mats["building_purple"], mats["neon_yellow"], mats["neon_green"], col_sky)
     add_angled_skyline_block(b, "SkyCut_MidLeftB", 154, 56, 22, 16, 36, 94, -10, mats["building_mid"], mats["neon_amber"], mats["neon_green"], col_sky, spire=True)
 
-    # Centro detras del hotel + flanco derecho arriba de la curva verde (100% despejados de la rampa en U!)
+    # Center behind the hotel + right flank above the green curve (100% clear of the U ramp!)
     add_angled_skyline_block(b, "SkyCut_CenterHotelL", 224, 92, 18, 16, 32, 66, -4, mats["building_mid"], mats["neon_amber"], mats["neon_green"], col_sky)
     add_angled_skyline_block(b, "SkyCut_RightCurveA", 302, 38, 22, 16, 36, 90, 14, mats["building_purple"], mats["neon_cyan"], mats["neon_green"], col_sky)
     add_angled_skyline_block(b, "SkyCut_RightCurveB", 332, 56, 20, 16, 36, 82, 20, mats["building_mid"], mats["neon_amber"], mats["neon_green"], col_sky)
 
-    # --- 3) GALERIA SUPERIOR IZQUIERDA DE 3 AROS ROJOS + CHUTE METALICO + PUENTE DIAGONAL AZUL/VERDE ---
+    # --- 3) TOP LEFT GALLERY OF 3 RED HOOPS + METAL CHUTE + BLUE/GREEN DIAGONAL BRIDGE ---
     b.add_box("UpperGallery_Frame", 74, 154, 8, 30, 32, 62, mats["playfield_deep"], col_sky, bevel=0.8, physics=False)
     b.add_box("UpperGallery_InnerBack", 77, 151, 10, 20, 58, 66, mats["playfield_blue"], col_sky, physics=False)
     b.add_tube_along_points(
@@ -557,7 +557,7 @@ def build_skyline_and_upper_gallery(b, mats, col_sky):
         add_tilted_ring(f"UpperGallery_RedRing_{idx+1}", rx, 25.0, 69.0, 4.6, 10.8, 5.0, 34.0, mats["neon_red"], col_sky, segs=24)
         b.add_cylinder(f"UpperGallery_Core_{idx+1}", rx, 25.0, 60.0, 68.0, 4.8, mats["cabinet_black"], col_sky, segments=14, physics=False)
 
-    # Chute metalico oscuro brillante descendiendo desde los 3 aros rojos
+    # Shiny dark metal chute coming down from the 3 red hoops
     chute_pts = [(106.0, 34.0, 46.0), (101.0, 66.0, 36.0), (96.0, 102.0, 24.0)]
     build_metal_channel_ramp(
         b, "UpperLeft_GalleryChute", chute_pts,
@@ -565,36 +565,36 @@ def build_skyline_and_upper_gallery(b, mats, col_sky):
         col=col_sky, half_width=11.0, wall_h=9.0, samples=5, entry_flares=False, record=False,
     )
 
-    # Puente plastico diagonal iluminado (azul cobalto + borde cian/rosa) arriba del disco espiral rojo!
+    # Lit diagonal plastic bridge (cobalt blue + cyan/pink edge) above the red spiral disc!
     diag_upper_wall = [(86.0, 132.0), (156.0, 86.0), (162.0, 95.0), (92.0, 141.0)]
     b.add_extruded_polygon("UpperLeft_DiagBridge", diag_upper_wall, 16.0, 23.0, mats["plastic_blue"], col_sky, bevel=0.4, physics=False)
     b.add_wall_segment("UpperLeft_DiagBridge_NeonC", 87.0, 133.0, 157.0, 87.0, 23.0, 25.5, 2.5, mats["neon_cyan"], col_sky, physics=False)
     b.add_wall_segment("UpperLeft_DiagBridge_NeonP", 91.0, 140.0, 161.0, 94.0, 22.0, 24.5, 2.2, mats["neon_pink"], col_sky, physics=False)
 
-    # Flasher rojo intenso + bastidor metalico detras del apice de la rampa central en U (y=26..56)
+    # Intense red flasher + metal frame behind the apex of the central U ramp (y=26..56)
     b.add_box("UpperCenter_RedFlasherFrame", 192, 228, 22, 54, 38, 68, mats["gunmetal"], col_sky, bevel=0.8, physics=False)
     b.add_box("UpperCenter_RedFlasherBox", 195, 225, 25, 52, 42, 70, mats["neon_red"], col_sky, bevel=0.8, physics=False)
 
 
 # ---------------------------------------------------------------------------
-# 3. Graficos del tablero, Medallon Central Radiante y Abanico de 6 Tiros
+# 3. Table graphics, Radiant Central Medallion and Fan of 6 Shots
 # ---------------------------------------------------------------------------
 def build_playfield_art_and_inserts(b, mats, col_art):
-    # Zonas de color de alto contraste fieles a la foto (azul cobalto profundo abajo, oscuro en medio)
+    # High-contrast color zones faithful to the photo (deep cobalt blue below, dark in the middle)
     b.add_box("FloorZone_LowerDeep", 24, 358, 412, 668, 0.0, 0.50, mats["playfield_deep"], col_art, physics=False)
     b.add_cylinder("FloorZone_LowerCobaltGlow", CX_PLAY, 530.0, 0.2, 0.65, 118.0, mats["playfield_blue"], col_art, segments=40, physics=False)
     b.add_box("FloorZone_MidDark", 24, 358, 255, 415, 0.0, 0.45, mats["playfield_navy"], col_art, physics=False)
     b.add_box("FloorZone_UpperSlate", 24, 358, 40, 258, 0.0, 0.40, mats["playfield_void"], col_art, physics=False)
 
-    # Panel diagonal sutil detras del abanico de tiros (contraste limpio para los 6 triangulos azul cobalto)
+    # Subtle diagonal panel behind the fan of shots (clean contrast for the 6 cobalt blue triangles)
     diag_band = [(106, 422), (288, 338), (274, 294), (92, 378)]
     b.add_extruded_polygon("FloorZone_MidActionBand", diag_band, 0.2, 0.65, mats["playfield_deep"], col_art, physics=False)
 
-    # Callejon carmesi brillante (Blood Oath Alley) llevando hacia el disco espiral rojo
+    # Bright crimson alley (Blood Oath Alley) leading to the red spiral disc
     crimson_alley = [(126, 150), (168, 150), (170, 305), (132, 305)]
     b.add_extruded_polygon("FloorZone_CrimsonAlley", crimson_alley, 0.2, 0.85, mats["alley_red"], col_art, physics=False)
 
-    # --- BARRAS DE LUZ DIAGONALES NEON VERDE Y ROSA (division media iconica!) ---
+    # --- GREEN AND PINK NEON DIAGONAL LIGHT BARS (iconic middle split!) ---
     b.add_wall_segment("DiagBeam_MainPink", 108, 428, 286, 344, 0.4, 1.8, 6.8, mats["neon_pink"], col_art, physics=False)
     b.add_wall_segment("DiagBeam_MainWhite", 110, 426, 284, 342, 0.7, 2.3, 2.6, mats["neon_white"], col_art, physics=False)
     b.add_wall_segment("DiagBeam_UpperGreen", 168, 340, 276, 294, 0.4, 1.8, 5.2, mats["neon_green"], col_art, physics=False)
@@ -606,7 +606,7 @@ def build_playfield_art_and_inserts(b, mats, col_art):
     add_ring_flat("CenterRing_WhiteCore", cx, cy, 67.2, 69.2, 0.9, 2.3, mats["neon_white"], col_art, segs=48)
     b.add_cylinder("CenterRing_InnerDisc", cx, cy, 0.4, 1.0, 65.0, mats["playfield_deep"], col_art, segments=44, physics=False)
 
-    # Emblema geometrico central magenta/cobalto/rojo (misma fuerza cromatica que la foto, arte original)
+    # Central magenta/cobalt/red geometric emblem (same color strength as the photo, original art)
     crest_body = [
         (cx, cy - 46),
         (cx + 24, cy - 18),
@@ -628,11 +628,11 @@ def build_playfield_art_and_inserts(b, mats, col_art):
     ]
     b.add_extruded_polygon("CenterCrest_Core", crest_inner, 0.8, 1.65, mats["crest_purple"], col_art, physics=False)
     b.add_cylinder("CenterCrest_Heart", cx, cy - 4, 0.9, 2.1, 9.5, mats["neon_pink"], col_art, segments=16, physics=False)
-    # 2 placas blancas horizontales arriba-izq y arriba-der dentro del anillo
+    # 2 white horizontal plates top-left and top-right inside the ring
     b.add_wall_segment("CenterPlaque_L", cx - 54, cy - 32, cx - 26, cy - 24, 0.8, 2.0, 4.5, mats["neon_white"], col_art, physics=False)
     b.add_wall_segment("CenterPlaque_R", cx + 54, cy - 32, cx + 26, cy - 24, 0.8, 2.0, 4.5, mats["neon_white"], col_art, physics=False)
 
-    # 12 rayos metalicos dorados/cromados radiando a izquierda y derecha del anillo central
+    # 12 golden/chrome metal rays radiating left and right of the central ring
     for side in (-1.0, 1.0):
         for k, ang_deg in enumerate((-28, -16, -5, 6, 17, 29)):
             a = math.radians(ang_deg)
@@ -641,7 +641,7 @@ def build_playfield_art_and_inserts(b, mats, col_art):
             rmat = mats["gold_metal"] if k % 2 == 0 else mats["chrome"]
             b.add_wall_segment(f"CenterSpoke_{'L' if side < 0 else 'R'}_{k+1}", p1[0], p1[1], p2[0], p2[1], 0.7, 1.6, 2.6, rmat, col_art, physics=False)
 
-    # 7 medallones circulares de facciones/contratos en arco inferior dentro del anillo
+    # 7 round faction/contract medallions in a lower arc inside the ring
     faction_mats = [
         mats["neon_magenta"], mats["neon_green"], mats["neon_red"], mats["neon_white"],
         mats["neon_amber"], mats["neon_cyan"], mats["neon_blue"],
@@ -653,7 +653,7 @@ def build_playfield_art_and_inserts(b, mats, col_art):
         b.add_cylinder(f"FactionBadge_Rim_{idx+1}", mx, my, 0.7, 1.7, 8.6, mats["gold_metal"], col_art, segments=16, physics=False)
         b.add_cylinder(f"FactionBadge_Glow_{idx+1}", mx, my, 0.9, 2.1, 6.4, faction_mats[idx], col_art, segments=16, physics=False)
 
-    # 5 medallones en arco superior + 3 insignias doradas/blancas de mision arriba
+    # 5 medallions in an upper arc + 3 golden/white mission badges on top
     for idx, (ex, ey) in enumerate([(136, 480), (162, 460), (191, 454), (220, 460), (246, 480)]):
         b.add_cylinder(f"UpperArcEmblem_Rim_{idx+1}", ex, ey, 0.6, 1.6, 8.6, mats["chrome"], col_art, segments=16, physics=False)
         b.add_cylinder(f"UpperArcEmblem_Glow_{idx+1}", ex, ey, 0.8, 2.0, 6.2, mats["neon_amber"] if idx % 2 else mats["neon_cyan"], col_art, segments=16, physics=False)
@@ -666,7 +666,7 @@ def build_playfield_art_and_inserts(b, mats, col_art):
         b.add_cylinder(f"{tag}_Bezel", mx, my, 0.6, 1.6, rad + 1.8, mats["dark_iron"], col_art, segments=18, physics=False)
         b.add_cylinder(f"{tag}_Glow", mx, my, 0.8, 2.1, rad, gmat, col_art, segments=18, physics=False)
 
-    # --- ABANICO RADIAL DE 6 TIROS (triangulos azul cobalto altos + insignias invertidas + diamantes) ---
+    # --- RADIAL FAN OF 6 SHOTS (tall cobalt blue triangles + inverted badges + diamonds) ---
     fan_shots = [
         ("LeftOrbit", 90.0, 354.0, math.radians(-118.0), 102.0, 382.0),
         ("LeftRamp", 132.0, 356.0, math.radians(-105.0), 140.0, 392.0),
@@ -690,7 +690,7 @@ def build_playfield_art_and_inserts(b, mats, col_art):
     for idx, (dx, dy, dmat) in enumerate(diamonds):
         add_diamond_insert(f"FanDiamond_{idx+1}", dx, dy, 6.4, 9.0, 0.0, dmat, mats["dark_iron"], col_art)
 
-    # 5 inserts rectangulares rojos "CAR" debajo del auto negro
+    # 5 red rectangular "CAR" inserts below the black car
     for idx, (cx_i, cy_i) in enumerate([(206, 250), (222, 272), (242, 288), (262, 294), (278, 278)]):
         b.add_box(f"CarInsert_Frame_{idx+1}", cx_i - 7.5, cx_i + 7.5, cy_i - 4.8, cy_i + 4.8, 0.5, 1.4, mats["dark_iron"], col_art, physics=False)
         b.add_box(f"CarInsert_Glow_{idx+1}", cx_i - 5.8, cx_i + 5.8, cy_i - 3.2, cy_i + 3.2, 0.7, 1.9, mats["neon_red"], col_art, physics=False)
@@ -700,7 +700,7 @@ def build_playfield_art_and_inserts(b, mats, col_art):
     add_ring_flat("ShootAgain_OuterRed", sx, sy, 15.5, 22.5, 0.5, 2.0, mats["neon_red"], col_art, segs=28)
     b.add_cylinder("ShootAgain_CoreDark", sx, sy, 0.4, 1.2, 15.5, mats["cabinet_black"], col_art, segments=24, physics=False)
     add_ring_flat("ShootAgain_InnerGold", sx, sy, 8.2, 11.2, 0.8, 2.1, mats["neon_amber"], col_art, segs=20)
-    # Casquillo empotrado + poste central retractil (sube en Ball Save, baja a Z=-19 al expirar!)
+    # Recessed socket + retractable center post (rises on Ball Save, drops to Z=-19 when it expires!)
     add_ring_flat("CenterPost_RecessSleeve", sx, sy, 5.8, 8.2, 0.5, 2.4, mats["chrome"], col_art, segs=18)
     b.add_cylinder("CenterPost_PopUp_Shaft", sx, sy, 0.0, 14.0, 4.4, mats["steel"], col_art, segments=16, physics=False)
     b.add_cylinder("CenterPost_PopUp_Rubber", sx, sy, 3.0, 16.5, 5.6, mats["neon_amber"], col_art, segments=18, physics=False)
@@ -709,7 +709,7 @@ def build_playfield_art_and_inserts(b, mats, col_art):
 
 
 # ---------------------------------------------------------------------------
-# 4. Paredes, Carril de Lanzamiento, Inlanes/Outlanes, Slingshots y Flippers
+# 4. Walls, Launch Lane, Inlanes/Outlanes, Slingshots and Flippers
 # ---------------------------------------------------------------------------
 def build_walls_and_lower_playfield(b, mats, col_walls, col_play):
     b.add_wall_segment("Wall_Left_Main", 20, 128, 20, 646, 0, 34, 7.0, mats["cabinet_trim"], col_walls, physics=True)
@@ -721,7 +721,7 @@ def build_walls_and_lower_playfield(b, mats, col_walls, col_play):
     b.add_wall_segment("LaunchLane_BottomWall", 362, 718, 398, 718, 0, 26, 6.0, mats["gunmetal"], col_walls, physics=True)
     b.add_wall_segment("LaunchLane_DividerNeon", 358, 492, 358, 644, 20, 23.0, 2.8, mats["neon_green"], col_walls, physics=False)
 
-    # Compuerta one-way (empieza 3 px adentro del carril -> cero atorones!)
+    # One-way gate (starts 3 px inside the lane -> no getting stuck!)
     gate_pts = [Vector((365.0, 108.0, 22.0)), Vector((396.0, 108.0, 22.0))]
     b.add_tube_along_points("Launch_OneWay_Axle", gate_pts, 1.3, mats["chrome"], col_walls, sides=8, physics=True)
     for gx in (372, 380, 388):
@@ -763,17 +763,17 @@ def build_walls_and_lower_playfield(b, mats, col_walls, col_play):
         b.add_cylinder(f"{tag}_Rim", rx, ry, 0.4, 1.4, rad + 1.5, mats["dark_iron"], col_walls, segments=14, physics=False)
         b.add_cylinder(f"{tag}_Glow", rx, ry, 0.6, 1.9, rad, rmat, col_walls, segments=14, physics=False)
 
-    # Guias visuales del borde del outlane alineadas al delantal (el propio Apron_Wing hace la fisica sin estrechar el canal!)
+    # Visual guides on the outlane edge aligned to the apron (the Apron_Wing itself does the physics without narrowing the channel!)
     b.add_wall_segment("Outlane_Guide_Left", 20.0, 646.0, 59.0, 668.0, 0, 19, 4.5, mats["gunmetal"], col_walls, physics=False)
     b.add_wall_segment("Outlane_Guide_Right", 362.0, 646.0, 323.0, 668.0, 0, 19, 4.5, mats["gunmetal"], col_walls, physics=False)
 
-    # Embudos tangentes exactos a la cara superior de los flippers (pivot 119 y 263, y=666 -> CERO escalon!)
+    # Funnels exactly tangent to the top face of the flippers (pivot 119 and 263, y=666 -> NO step!)
     b.add_wall_segment("Funnel_Left", 59.0, 628.0, 121.75, 661.24, 0, 20, 6.0, mats["chrome"], col_walls, physics=True)
     b.add_wall_segment("Funnel_Right", 323.0, 628.0, 260.25, 661.24, 0, 20, 6.0, mats["chrome"], col_walls, physics=True)
     b.add_wall_segment("FunnelNeon_Left", 59.0, 628.0, 121.0, 660.8, 20.0, 22.8, 3.0, mats["neon_green"], col_walls, physics=False)
     b.add_wall_segment("FunnelNeon_Right", 323.0, 628.0, 261.0, 660.8, 20.0, 22.8, 3.0, mats["neon_green"], col_walls, physics=False)
 
-    # --- SLINGSHOTS ALTOS Y ESTILIZADOS CON DOBLE BORDE NEON VERDE/CIAN Y DOMOS ROJOS ---
+    # --- TALL STYLIZED SLINGSHOTS WITH A DOUBLE GREEN/CYAN NEON EDGE AND RED DOMES ---
     # Holgura garantizada >= 27 px contra divisores y >= 34 px contra embudos!
     sl_l = [(90.0, 524.0), (120.0, 604.0), (88.0, 588.0)]
     sl_r = [(292.0, 524.0), (262.0, 604.0), (294.0, 588.0)]
@@ -785,7 +785,7 @@ def build_walls_and_lower_playfield(b, mats, col_walls, col_play):
         b.add_cylinder(f"Slingshot_{side_tag}_DomeBase", dome_xy[0], dome_xy[1], 17.5, 20.5, 8.2, mats["neon_orange"], col_walls, segments=18, physics=False)
         b.add_sphere(f"Slingshot_{side_tag}_RedDome", dome_xy[0], dome_xy[1], 22.0, 7.4, mats["neon_red"], col_walls, segments=18, rings=10, physics=False)
 
-    # Flippers blancos con goma oscura
+    # White flippers with dark rubber
     def make_flipper(name, px, py, angle_2d, length):
         r_hub, r_tip = 8.5, 4.8
         tx, ty = px + math.cos(angle_2d) * length, py + math.sin(angle_2d) * length
@@ -811,7 +811,7 @@ def build_walls_and_lower_playfield(b, mats, col_walls, col_play):
 
 # ---------------------------------------------------------------------------
 # 5. Mecanismos 3D Iconicos: Disco Espiral Rojo, Auto Deportivo Negro,
-#    Torre Hotel Curva Iluminada, Caja de Madera, Monedas y Medallon Plateado
+#    Curved Lit Hotel Tower, Wooden Crate, Coins and Silver Medallion
 # ---------------------------------------------------------------------------
 def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     # --- A) DISCO ESPIRAL ROJO GIRATORIO (148, 136) + BUMPER SUPERIOR IZQ + BANCO 4 BLANCOS CIAN ---
@@ -829,16 +829,16 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         (1.2, 4.0, mats["neon_red"]),
     ]:
         add_ring_flat(f"RedDisc_Rotor_Spiral_{int(r_out*10)}", dx, dy, r_in, r_out, 18.8, 20.4, rmat, col_mechs, segs=28)
-    # Poste magnetico central + marcas radiales para notar el giro continuo del disco
+    # Central magnetic post + radial marks to notice the continuous spin of the disc
     b.add_cylinder("RedDisc_Rotor_CenterMag", dx, dy, 19.8, 22.2, 2.8, mats["chrome"], col_mechs, segments=14, physics=False)
     b.add_wall_segment("RedDisc_Rotor_SpinBar", dx - 16.0, dy, dx + 16.0, dy, 20.2, 21.2, 1.8, mats["neon_white"], col_mechs, physics=False)
 
     b.build_pop_bumper("Bumper_UpperLeft", 98.0, 96.0, mats["bumper_skirt"], mats["neon_red"], mats["bumper_cap_red"], mats["chrome"], col_mechs, radius=15.5)
 
-    # Plataforma carmesi/magenta + DROP TARGETS RETRACTILES (4 ranuras en piso + atajo oculto detras!)
+    # Crimson/magenta platform + RETRACTABLE DROP TARGETS (4 slots in the floor + a hidden shortcut behind!)
     bank_deck = [(96.0, 152.0), (118.0, 144.0), (142.0, 202.0), (120.0, 212.0)]
     b.add_extruded_polygon("Bank4_CrimsonDeck", bank_deck, 0.4, 2.2, mats["neon_pink"], col_mechs, physics=False)
-    # Atajo luminoso oculto detras de los 4 drop targets (se abre fisicamente al tumbar los 4!)
+    # Hidden glowing shortcut behind the 4 drop targets (it opens physically when all 4 go down!)
     hidden_pass = [(88.0, 166.0), (104.0, 158.0), (124.0, 206.0), (106.0, 214.0)]
     b.add_extruded_polygon("Bank4_HiddenPass_Floor", hidden_pass, 0.3, 1.4, mats["neon_cyan"], col_mechs, physics=False)
     b.add_wall_segment("Bank4_BackWall", 96.0, 168.0, 120.0, 216.0, 0, 22, 6.0, mats["plastic_dark"], col_walls, physics=True)
@@ -849,11 +849,11 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         ("Hazard_L4", 125.0, 204.0, 11.2, 7.0, mats["plastic_blue"], mats["neon_cyan"], 18.5),
     ]
     for tidx, (tname, bx, by, tw, td, bmat, gmat, th) in enumerate(bank_targets):
-        # Ranura metalica empotrada en el piso donde se hunde el drop target
+        # Metal slot set into the floor where the drop target sinks
         b.add_box(f"Bank4_DropSlot_{tidx+1}", bx - 6.2, bx + 6.2, by - 4.8, by + 4.8, 0.6, 2.6, mats["drain"], col_mechs, physics=False)
         b.build_target_box(tname, bx, by, tw, td, math.radians(62.0), bmat, gmat, col_mechs, h=th)
 
-    # Detalles luminosos electrico-azules entre callejon carmesi y rampa central
+    # Electric-blue glowing details between the crimson alley and the central ramp
     b.add_wall_segment("AlleyRight_BlueRail", 164.0, 174.0, 170.0, 272.0, 0.5, 16.0, 3.0, mats["neon_blue"], col_mechs, physics=False)
     add_diamond_insert("AlleyDivider_WhiteDia", 163.0, 176.0, 6.5, 9.0, 0.0, mats["neon_white"], mats["dark_iron"], col_mechs, z_top=2.2)
     for ly in (198.0, 224.0, 250.0):
@@ -861,19 +861,19 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     mid_shield = [(158.0, 200.0), (168.0, 200.0), (168.0, 258.0), (158.0, 258.0)]
     b.add_extruded_polygon("CenterLeft_VioletPlastic", mid_shield, 12.0, 15.5, mats["crest_purple"], col_mechs, bevel=0.3, physics=False)
 
-    # --- ZONA INTERACTIVA 4: SUBWAY VUK CARMESI (traga la bola y la dispara por el aro rojo superior!) ---
+    # --- INTERACTIVE ZONE 4: CRIMSON SUBWAY VUK (swallows the ball and fires it through the top red hoop!) ---
     kx, ky = 148.0, 226.0
     b.add_cone_frustum("Kickout_OuterRing", kx, ky, 0.4, 3.4, 15.5, 13.0, mats["neon_red"], col_mechs, segments=22, physics=True)
     b.add_cylinder("Kickout_Hole", kx, ky, -10.0, 2.2, 11.2, mats["drain"], col_mechs, segments=20, physics=False)
     add_ring_flat("Subway_VUK_NeonRing", kx, ky, 11.4, 14.5, 2.8, 4.2, mats["neon_amber"], col_mechs, segs=22)
-    # Capucha metalica trasera del tunel subterraneo (abierta al sur para recibir tiros desde abajo!)
+    # Back metal hood of the underground tunnel (open to the south to take shots from below!)
     b.add_box("Subway_VUK_HoodTop", kx - 13.5, kx + 13.5, ky - 14.0, ky - 3.0, 14.0, 18.5, mats["gunmetal"], col_mechs, bevel=0.6, physics=False)
     b.add_box("Subway_VUK_HoodTrim", kx - 12.0, kx + 12.0, ky - 5.0, ky - 2.2, 16.5, 19.2, mats["neon_red"], col_mechs, physics=False)
     add_tall_triangle_insert("Subway_VUK_Arrow", kx + 2.0, ky + 24.0, 20.0, 7.5, math.radians(-94.0), mats["neon_amber"], mats["dark_iron"], col_mechs)
 
     # --- B) ZONA INTERACTIVA 3: AUTO DEPORTIVO EN ELEVADOR HIDRAULICO + TUNEL GARAJE (212, 194) ---
     car_x, car_y = 212.0, 194.0
-    # Base fisica separada del lobby del hotel! Deja pasillo abierto de 28 px para ENTRAR AL EDIFICIO en (257, 194)!
+    # Physical base apart from the hotel lobby! Leaves an open 28 px aisle to ENTER THE BUILDING at (257, 194)!
     car_island = [
         (196.0, 174.0),
         (236.0, 148.0),
@@ -884,7 +884,7 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         (179.0, 203.0),
     ]
     b.add_extruded_polygon("Car_IslandPhysics", car_island, 0.0, 12.0, mats["cabinet_black"], col_walls, physics=True)
-    # Bloque trasero del Hotel (solo detras del lobby y=130..172 -> lobby frontal 100% ABIERTO!)
+    # Back block of the Hotel (only behind the lobby y=130..172 -> front lobby 100% OPEN!)
     hotel_back_phys = [
         (240.0, 146.0),
         (257.0, 128.0),
@@ -894,7 +894,7 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     ]
     b.add_extruded_polygon("Hotel_BackPhysics", hotel_back_phys, 0.0, 24.0, mats["tower_body"], col_walls, physics=True)
 
-    # Tunel de Garaje iluminado bajo la pasarela arquitectonica detras del auto!
+    # Lit Garage Tunnel under the architectural walkway behind the car!
     b.add_box("Car_GaragePortal_Deck", 196, 236, 122, 160, 24, 28.5, mats["playfield_navy"], col_mechs, bevel=0.6, physics=False)
     b.add_box("Car_GaragePortal_Glow", 199, 233, 125, 157, 28.0, 30.0, mats["neon_blue"], col_mechs, physics=False)
     b.add_box("Car_GaragePortal_PillarL", 196, 202, 146, 160, 0.5, 25.0, mats["gunmetal"], col_mechs, physics=False)
@@ -904,21 +904,21 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     b.add_box("Car_GaragePortal_TopArch", 204, 228, 128, 148, 30.0, 42.5, mats["gunmetal"], col_mechs, bevel=0.6, physics=False)
     b.add_box("Car_GaragePortal_TopBeacon", 208, 224, 132, 144, 42.0, 44.8, mats["neon_cyan"], col_mechs, physics=False)
 
-    # Plataforma elevadora hidraulica + TUNEL SUBTERRANEO SECRETO DEBAJO DEL AUTO ELEVADO!
-    # Al golpear 3 veces Chest_Center_1/2, las 4 columnas levantan Car_BashBody_* (+16 px en Z) destapando la rampa secreta!
-    car_lift_z = 14.0  # pose semielevada en el FBX para mostrar claramente columnas + rampa secreta debajo!
+    # Hydraulic lift platform + SECRET UNDERGROUND TUNNEL BELOW THE RAISED CAR!
+    # After 3 hits on Chest_Center_1/2, the 4 columns lift Car_BashBody_* (+16 px in Z) uncovering the secret ramp!
+    car_lift_z = 14.0  # half-raised pose in the FBX to clearly show the columns + secret ramp below!
     b.add_box("Car_SecretRamp_Pit", car_x - 14.5, car_x + 14.5, car_y - 44.0, car_y + 28.0, -4.0, 0.6, mats["drain"], col_mechs, physics=False)
-    # Rampa subterranea luminosa bajando debajo del auto hacia el tunel de garaje
+    # Glowing underground ramp going down below the car toward the garage tunnel
     secret_ramp_pts = [Vector((car_x, car_y + 26.0, 1.2)), Vector((car_x, car_y + 4.0, -2.5)), Vector((car_x, car_y - 36.0, -8.5))]
     b.add_ribbon_track("Car_SecretRamp_Deck", secret_ramp_pts, 11.5, 1.8, mats["playfield_blue"], col_mechs)
     b.add_wall_segment("Car_SecretRamp_RailL", car_x - 12.2, car_y + 26.0, car_x - 12.2, car_y - 34.0, 0.5, 4.5, 2.0, mats["neon_cyan"], col_mechs, physics=False)
     b.add_wall_segment("Car_SecretRamp_RailR", car_x + 12.2, car_y + 26.0, car_x + 12.2, car_y - 34.0, 0.5, 4.5, 2.0, mats["neon_cyan"], col_mechs, physics=False)
     add_tall_triangle_insert("Car_SecretRamp_Arrow", car_x, car_y + 34.0, 18.0, 7.5, math.radians(-90.0), mats["neon_cyan"], mats["dark_iron"], col_mechs)
-    # 4 columnas telescopicas hidraulicas levantando el auto por las esquinas (despejando el tunel central!)
+    # 4 hydraulic telescopic columns lifting the car by the corners (clearing the central tunnel!)
     for idx_p, (px_l, py_l) in enumerate([(car_x - 15.5, car_y - 18.0), (car_x + 15.5, car_y - 18.0), (car_x - 15.5, car_y + 18.0), (car_x + 15.5, car_y + 18.0)]):
         b.add_cylinder(f"Car_LiftPillar_Base_{idx_p+1}", px_l, py_l, 0.0, 9.0, 3.0, mats["gold_metal"], col_mechs, segments=10, physics=False)
         b.add_cylinder(f"Car_LiftPillar_Rod_{idx_p+1}", px_l, py_l, 8.0, car_lift_z + 8.0, 1.8, mats["chrome"], col_mechs, segments=10, physics=False)
-    # Bola de muestra entrando por debajo del auto elevado hacia el tunel secreto!
+    # Sample ball entering below the raised car toward the secret tunnel!
     b.add_sphere("Pinball_CarSecretTunnel", car_x, car_y + 12.0, 5.5, 9.0, mats["chrome"], col_mechs, segments=14, rings=8, physics=False)
 
     b.add_box("Car_GarageBumper_L", car_x - 19.5, car_x - 17.5, car_y - 18, car_y + 20, 1.0, 6.0, mats["neon_amber"], col_mechs, physics=False)
@@ -943,40 +943,40 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     b.build_target_box("Chest_Center_1", car_x - 10.5, car_y + 28.0, 10.5, 6.0, 0.14, mats["gunmetal"], mats["neon_cyan"], col_mechs, h=17.0)
     b.build_target_box("Chest_Center_2", car_x + 10.5, car_y + 28.0, 10.5, 6.0, -0.14, mats["gunmetal"], mats["neon_cyan"], col_mechs, h=17.0)
 
-    # --- C) ZONA INTERACTIVA 1: TORRE HOTEL CON LOBBY ABIERTO -> ELEVADOR DE VIDRIO -> SALIDA POR LA AZOTEA! ---
-    # Bloque trasero Art-Deco Mansard (y=68..142) con compuerta de salida en la azotea mirando al riel aereo!
+    # --- C) INTERACTIVE ZONE 1: HOTEL TOWER WITH AN OPEN LOBBY -> GLASS ELEVATOR -> EXIT THROUGH THE ROOFTOP! ---
+    # Art-Deco Mansard back block (y=68..142) with an exit gate on the rooftop facing the aerial rail!
     b.add_box("HotelTower_RearShaft", 240, 274, 72, 142, 16, 62, mats["tower_body"], col_mechs, bevel=0.8, physics=False)
     b.add_box("HotelTower_RoofBase", 237, 277, 68, 142, 60, 70, mats["crate_dark"], col_mechs, bevel=1.0, physics=False)
     b.add_box("HotelTower_RoofMain", 239, 275, 70, 140, 68, 76, mats["copper"], col_mechs, bevel=1.0, physics=False)
     b.add_box("HotelTower_RoofTrim", 238, 276, 69, 141, 74.5, 77.5, mats["gold_metal"], col_mechs, bevel=0.4, physics=False)
     b.add_box("HotelTower_Courtyard", 245, 269, 78, 132, 75.5, 78.2, mats["tower_emerald"], col_mechs, physics=False)
-    # 4 linternas esquineras Art-Deco en la azotea
+    # 4 Art-Deco corner lanterns on the rooftop
     for lx in (241.0, 273.0):
         for ly in (73.0, 136.0):
             b.add_cylinder(f"HotelTower_Turret_{int(lx)}_{int(ly)}", lx, ly, 76.0, 82.5, 3.2, mats["gold_metal"], col_mechs, segments=10, physics=False)
             b.add_sphere(f"HotelTower_Lantern_{int(lx)}_{int(ly)}", lx, ly, 83.5, 2.4, mats["neon_amber"], col_mechs, segments=10, rings=6, physics=False)
 
-    # PENTHOUSE DE SALIDA EN LA AZOTEA (por aqui sale la bola arriba del edificio en Z=79 hacia el riel dorado!)
+    # EXIT PENTHOUSE ON THE ROOFTOP (the ball comes out here on top of the building at Z=79 toward the golden rail!)
     b.add_box("Hotel_RoofExit_Base", 244, 268, 98, 130, 77.5, 80.0, mats["dark_iron"], col_mechs, physics=False)
     b.add_box("Hotel_RoofExit_ArchBack", 244, 250, 100, 128, 79.0, 99.0, mats["copper"], col_mechs, bevel=0.5, physics=False)
     b.add_box("Hotel_RoofExit_ArchRoof", 244, 272, 98, 130, 96.0, 101.0, mats["gold_metal"], col_mechs, bevel=0.6, physics=False)
     b.add_box("Hotel_RoofExit_PostN", 266, 272, 99, 104, 78.0, 97.0, mats["gold_metal"], col_mechs, physics=False)
     b.add_box("Hotel_RoofExit_PostS", 266, 272, 124, 129, 78.0, 97.0, mats["gold_metal"], col_mechs, physics=False)
-    # Compuertas articuladas abiertas en la salida de la azotea + marco neon esmeralda
+    # Open hinged gates at the rooftop exit + emerald neon frame
     b.add_wall_segment("Hotel_RoofHatch_N", 270, 102, 278, 96, 80.0, 95.0, 2.2, mats["neon_green"], col_mechs, physics=False)
     b.add_wall_segment("Hotel_RoofHatch_S", 270, 126, 278, 132, 80.0, 95.0, 2.2, mats["neon_green"], col_mechs, physics=False)
     b.add_box("Hotel_RoofExit_Beacon", 252, 264, 108, 120, 100.5, 104.5, mats["neon_green"], col_mechs, physics=False)
 
-    # FACHADA CILINDRICA BLANCA CON CUBO DE ELEVADOR PANORAMICO DE VIDRIO AL CENTRO (ves subir la bola!)
+    # WHITE CYLINDRICAL FACADE WITH A PANORAMIC GLASS ELEVATOR SHAFT IN THE CENTER (you see the ball go up!)
     tx, ty = 257.0, 156.0
     tiers = [
         (24.0, 38.0, 19.4, 18.6),
         (38.0, 52.0, 18.0, 17.2),
         (52.0, 66.0, 16.4, 15.6),
     ]
-    # Dos alas laterales curvas de ventanas iluminadas dejando el canal central abierto para el elevador!
+    # Two curved side wings of lit windows leaving the central channel open for the elevator!
     for tidx, (tz0, tz1, r_bot, r_top) in enumerate(tiers):
-        # Arco trasero/lateral izquierdo y derecho (deja ventana frontal x=249..265 abierta al elevador!)
+        # Back/side left and right arch (leaves the front window x=249..265 open to the elevator!)
         for wtag, a0, a1 in [("WingL", math.radians(118), math.radians(265)), ("WingR", math.radians(-85), math.radians(62))]:
             bm_w = bmesh.new()
             segs_a = 10
@@ -998,42 +998,42 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
             create_mesh_obj(f"HotelTower_Lit{wtag}_{tidx+1}", bm_w, mats["neon_white"], col_mechs, smooth=True)
         add_ring_flat(f"HotelTower_Cornice_{tidx+1}", tx, ty, r_top - 1.2, r_bot + 1.0, tz1 - 1.5, tz1 + 0.6, mats["tower_body"], col_mechs, segs=26)
 
-    # Corona de remate superior con abertura de salida al penthouse
+    # Top crowning with an exit opening to the penthouse
     add_ring_flat("HotelTower_TopCrownRing", tx, ty, 11.0, 16.8, 66.0, 71.5, mats["copper"], col_mechs, segs=26)
     add_ring_flat("HotelTower_CrownGoldTrim", tx, ty, 11.2, 16.2, 71.2, 73.8, mats["gold_metal"], col_mechs, segs=26)
-    # Mullions laterales en las alas iluminadas
+    # Side mullions on the lit wings
     for ang_deg in (14, 32, 50, 130, 148, 166):
         a = math.radians(ang_deg)
         b.add_cylinder(f"HotelTower_VMull_{ang_deg}", tx + math.cos(a) * 18.6, ty + math.sin(a) * 18.6, 24.0, 66.0, 1.1, mats["tower_body"], col_mechs, segments=8, physics=False)
 
-    # CUBO DE ELEVADOR TRANSPARENTE AL FRENTE: rieles cromados verticales + cabina iluminada + bola subiendo!
+    # TRANSPARENT ELEVATOR SHAFT IN FRONT: vertical chrome rails + lit cab + ball going up!
     b.add_cylinder("Hotel_ElevShaft_BackGlow", tx, ty - 2.0, 14.0, 72.0, 10.2, mats["playfield_deep"], col_mechs, segments=16, physics=False)
     for ex_rail, rtag in [(tx - 8.2, "L"), (tx + 8.2, "R")]:
         b.add_cylinder(f"Hotel_ElevRail_{rtag}", ex_rail, ty + 14.0, 4.0, 76.0, 1.4, mats["chrome"], col_mechs, segments=8, physics=False)
         b.add_cylinder(f"Hotel_ElevNeon_{rtag}", ex_rail, ty + 15.8, 22.0, 72.0, 0.9, mats["neon_amber"], col_mechs, segments=6, physics=False)
-    # Cabina/plataforma movil del elevador (animable en Z=4..78!) + bola de muestra subiendo dentro!
+    # Moving cab/platform of the elevator (animatable at Z=4..78!) + sample ball going up inside!
     b.add_cylinder("Hotel_ElevatorCar_Disk", tx, ty + 6.0, 36.0, 39.0, 9.8, mats["gold_metal"], col_mechs, segments=18, physics=False)
     add_ring_flat("Hotel_ElevatorCar_Glow", tx, ty + 6.0, 7.6, 10.2, 38.5, 40.2, mats["neon_cyan"], col_mechs, segs=18)
     b.add_sphere("Pinball_HotelElevator", tx, ty + 6.0, 48.0, 9.5, mats["chrome"], col_mechs, segments=16, rings=10, physics=False)
 
-    # ENTRADA DEL LOBBY ABIERTA EN PLANTA BAJA (y=180..208, x=242..272) + PUERTAS ARTICULADAS + ALFOMBRA ROJA!
+    # OPEN LOBBY ENTRANCE ON THE GROUND FLOOR (y=180..208, x=242..272) + HINGED DOORS + RED CARPET!
     b.add_box("Hotel_LobbyCarpet", 246, 268, 174, 212, 0.4, 1.6, mats["alley_red"], col_mechs, physics=False)
     add_ring_flat("Hotel_LobbyPortalRing", tx, 192.0, 9.5, 13.5, 0.8, 2.4, mats["neon_amber"], col_mechs, segs=22)
     b.add_cylinder("Hotel_LobbyPortalCore", tx, 192.0, 0.3, 1.4, 9.4, mats["neon_white"], col_mechs, segments=18, physics=False)
-    # Pilares dorados del arco de entrada (a los costados, dejando 24 px libres para entrar!)
+    # Golden pillars of the entrance arch (at the sides, leaving 24 px free to get in!)
     b.add_box("Hotel_ArchPost_L", 238, 244, 180, 196, 0.5, 26.0, mats["gold_metal"], col_mechs, bevel=0.4, physics=False)
     b.add_box("Hotel_ArchPost_R", 270, 276, 180, 196, 0.5, 26.0, mats["gold_metal"], col_mechs, bevel=0.4, physics=False)
     # Puertas dobles articuladas abiertas hacia afuera (Hotel_Door_Left / Hotel_Door_Right -> animables!)
     b.add_wall_segment("Hotel_Door_Left", 243.0, 194.0, 236.0, 205.0, 1.5, 22.0, 2.2, mats["gold_metal"], col_mechs, physics=False)
     b.add_wall_segment("Hotel_Door_Right", 271.0, 194.0, 278.0, 205.0, 1.5, 22.0, 2.2, mats["gold_metal"], col_mechs, physics=False)
-    # Toldo carmesi elevado (z=24..32 -> la bola pasa limpia por debajo hacia el lobby!)
+    # Raised crimson awning (z=24..32 -> the ball passes cleanly below toward the lobby!)
     awning_bot = [(237, 180), (277, 180), (270, 203), (244, 203)]
     b.add_extruded_polygon("HotelTower_RedAwning", awning_bot, 24.0, 30.0, mats["neon_red"], col_mechs, bevel=0.6, physics=False)
     awning_top = [(241, 182), (273, 182), (267, 199), (247, 199)]
     b.add_extruded_polygon("HotelTower_AwningRidge", awning_top, 29.5, 33.5, mats["alley_crimson"], col_mechs, physics=False)
     b.add_wall_segment("HotelTower_AwningGoldEdge", 244, 203, 270, 203, 25.0, 28.0, 2.2, mats["gold_metal"], col_mechs, physics=False)
 
-    # Columna roja ornamentada con borde dorado, 6 monedas y flecha luminosa apuntando a la puerta del hotel!
+    # Ornate red column with a golden edge, 6 coins and a glowing arrow pointing at the hotel door!
     b.add_box("HotelCoins_GoldFrame", 240, 274, 212, 284, 0.4, 1.5, mats["gold_metal"], col_mechs, physics=False)
     b.add_box("HotelCoins_Panel", 242, 272, 214, 282, 0.6, 1.8, mats["alley_crimson"], col_mechs, physics=False)
     for idx, (mx, my) in enumerate([(249, 222), (264, 228), (249, 242), (264, 252), (249, 264), (264, 274)]):
@@ -1042,7 +1042,7 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         b.add_cylinder(f"HotelCoin_Glow_{idx+1}", mx, my, 1.4, 2.6, 3.0, mats["neon_yellow"], col_mechs, segments=16, physics=False)
     add_tall_triangle_insert("ShotTri_HotelLobby", 257.0, 214.0, 18.0, 7.5, math.radians(-90.0), mats["neon_amber"], mats["dark_iron"], col_mechs)
 
-    # --- D) ZONA INTERACTIVA 2: CAJA DE ARMAS CON TAPA ARTICULADA ABIERTA + BOVEDA ILUMINADA! ---
+    # --- D) INTERACTIVE ZONE 2: WEAPON CRATE WITH AN OPEN HINGED LID + LIT VAULT! ---
     crate_phys = [
         (288.0, 412.0),
         (359.0, 396.0),
@@ -1050,24 +1050,24 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         (288.0, 480.0),
     ]
     b.add_extruded_polygon("WeaponsCrate_PhysicsBox", crate_phys, 0.0, 24.0, mats["crate_dark"], col_walls, physics=True)
-    # Cuerpo hueco exterior con cavidad iluminada de armeria en su interior!
+    # Hollow outer body with a lit armory cavity inside!
     b.add_box("Crate_VaultInterior_Base", 289, 349, 410, 478, 1.0, 22.0, mats["crate_trim"], col_mechs, bevel=0.8, physics=False)
     b.add_box("Crate_VaultInterior_WallN", 291, 347, 411, 416, 20.0, 27.5, mats["crate_dark"], col_mechs, physics=False)
     b.add_box("Crate_VaultInterior_WallS", 291, 347, 472, 477, 20.0, 27.5, mats["crate_dark"], col_mechs, physics=False)
     b.add_box("Crate_VaultInterior_WallR", 342, 347, 411, 477, 20.0, 27.5, mats["crate_dark"], col_mechs, physics=False)
     b.add_box("Crate_VaultInterior_GlowFloor", 293, 342, 416, 472, 21.5, 23.5, mats["neon_cyan"], col_mechs, physics=False)
     b.add_box("Crate_VaultInterior_Well", 296, 338, 420, 468, 22.5, 24.2, mats["playfield_deep"], col_mechs, physics=False)
-    # Silueta luminosa de equipamiento / lock magnetico dentro de la caja abierta
+    # Glowing silhouette of gear / magnetic lock inside the open crate
     b.add_box("Crate_VaultInterior_RifleBar", 304, 332, 434, 454, 24.0, 26.8, mats["gunmetal"], col_mechs, bevel=0.4, physics=False)
     b.add_box("Crate_VaultInterior_CoreLED", 308, 328, 439, 449, 26.2, 27.8, mats["neon_amber"], col_mechs, physics=False)
 
-    # Tapa articulada con 5 listones de madera abierta 32 grados sobre bisagras derechas (x=346)!
+    # Hinged lid with 5 wooden slats open 32 degrees on right hinges (x=346)!
     hinge_x, hinge_z = 346.0, 28.0
     open_ang = math.radians(32.0)
     ca_lid, sa_lid = math.cos(open_ang), math.sin(open_ang)
 
     def add_hinged_box(name, lx0, lx1, y0, y1, lz0, lz1, mat):
-        # lx es desplazamiento negativo desde hinge_x hacia la izquierda (lx <= 0)
+        # lx is a negative offset from hinge_x to the left (lx <= 0)
         bm_l = bmesh.new()
         def pt(lx, y, lz):
             rx = hinge_x + lx * ca_lid - lz * sa_lid
@@ -1094,12 +1094,12 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         add_hinged_box(f"Crate_HingedLid_Slat_{idx+1}", sl_x, sl_x + 8.2, 414.0, 474.0, 2.0, 4.8, mats["crate_wood"])
     for by in (424.0, 460.0):
         add_hinged_box(f"Crate_HingedLid_Batten_{int(by)}", -54.0, 0.0, by, by + 5.5, 4.4, 6.4, mats["crate_dark"])
-    # 2 bisagras metalicas + 2 pistones hidraulicos dorados sosteniendo la tapa abierta!
+    # 2 metal hinges + 2 golden hydraulic pistons holding the lid open!
     for hy_p in (422.0, 466.0):
         b.add_cylinder(f"Crate_Hinge_{int(hy_p)}", hinge_x, hy_p, 26.0, 30.5, 2.2, mats["chrome"], col_mechs, segments=10, physics=False)
         b.add_tube_along_points(f"Crate_HydraulicPiston_{int(hy_p)}", [Vector((304.0, hy_p, 24.0)), Vector((310.0, hy_p, 48.0))], 1.3, mats["gold_metal"], col_mechs, sides=6)
 
-    # 3 DROP TARGETS RETRACTILES con ranuras empotradas + Cuna Magnetica de Multiball Lock dentro de la caja!
+    # 3 RETRACTABLE DROP TARGETS with recessed slots + Magnetic Multiball Lock Cradle inside the crate!
     add_ring_flat("Crate_VaultLockCradle_Ring", 314.0, 444.0, 10.0, 14.0, 24.0, 26.2, mats["neon_cyan"], col_mechs, segs=22)
     b.add_sphere("Pinball_CrateLocked", 314.0, 444.0, 32.0, 9.2, mats["chrome"], col_mechs, segments=14, rings=8, physics=False)
     for idx, (hy, th) in enumerate([(420.0, 18.5), (444.0, 9.5), (468.0, 18.5)]):  # Hazard_R2 semihundido mostrando ranura!
@@ -1110,7 +1110,7 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     b.add_wall_segment("Crate_HammerHandle", 274, 416, 282, 442, 1.0, 3.0, 2.4, mats["gold_metal"], col_mechs, physics=False)
     b.add_box("Crate_HammerHead", 268, 280, 411, 417, 1.0, 3.6, mats["steel"], col_mechs, physics=False)
 
-    # --- E) BUMPER DORADO/AMBAR + CUMULO DE MONEDAS DORADAS arriba de la caja ---
+    # --- E) GOLD/AMBER BUMPER + PILE OF GOLD COINS above the crate ---
     b.build_pop_bumper("Bumper_AmberGold", 300.0, 354.0, mats["gold_metal"], mats["neon_amber"], mats["bumper_cap_gold"], mats["chrome"], col_mechs, radius=16.0)
     right_pocket_deflector = [
         (359.0, 272.0),
@@ -1126,9 +1126,9 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     for idx, (cx_c, cy_c, cz_c) in enumerate(coin_cluster):
         b.add_sphere(f"GoldPile_Coin_{idx+1}", cx_c, cy_c, cz_c, 6.2, mats["gold_metal"] if idx % 2 == 0 else mats["neon_amber"], col_mechs, segments=12, rings=8, physics=False)
 
-    # --- F) ZONA INTERACTIVA: MEDALLON PLATEADO CONVERTIDO EN CANON GIRATORIO CON MIRA LASER! ---
+    # --- F) INTERACTIVE ZONE: SILVER MEDALLION TURNED INTO A ROTATING CANNON WITH A LASER SIGHT! ---
     mx, my, mz = 48.0, 434.0, 25.0
-    # Aro de rodamiento azimutal luminoso cian + base giratoria del medallon plateado
+    # Glowing cyan azimuth bearing ring + rotating base of the silver medallion
     add_ring_flat("LeftMedallion_Cannon_Bearing", mx, my, 23.0, 26.8, mz - 1.5, mz + 1.8, mats["neon_cyan"], col_mechs, segs=32)
     b.add_cylinder("LeftMedallion_Cannon_TurretBase", mx, my, mz, mz + 3.4, 24.5, mats["silver_coin"], col_mechs, segments=30, physics=False)
     add_ring_flat("LeftMedallion_Cannon_OuterRim", mx, my, 19.5, 24.8, mz + 3.0, mz + 5.6, mats["chrome"], col_mechs, segs=30)
@@ -1137,21 +1137,21 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
         a = k * math.pi / 5.0
         b.add_cylinder(f"LeftMedallion_Cannon_Stud_{k}", mx + math.cos(a) * 16.8, my + math.sin(a) * 16.8, mz + 3.2, mz + 5.2, 1.8, mats["chrome"], col_mechs, segments=8, physics=False)
 
-    # Canon articulado montado sobre el medallon apuntando diagonalmente arriba-derecha (-34 deg -> Hotel / Rampa U!)
+    # Hinged cannon mounted on the medallion aiming diagonally top-right (-34 deg -> Hotel / U Ramp!)
     c_ang = math.radians(-34.0)
     cca, csa = math.cos(c_ang), math.sin(c_ang)
-    cnx, cny = -csa, cca  # normal lateral del canon
+    cnx, cny = -csa, cca  # side normal of the cannon
     def cpt(along, side, z):
         return Vector((mx + cca * along + cnx * side, my + csa * along + cny * side, z))
 
-    # Cuna trasera + 2 rieles paralelos de lanzamiento + boquilla luminosa + bola cargada + rayo laser de punteria!
+    # Back cradle + 2 parallel launch rails + glowing muzzle + loaded ball + aiming laser beam!
     b.add_tube_along_points("LeftMedallion_Cannon_RailL", [cpt(-12, 9.5, mz + 9.0), cpt(30, 9.5, mz + 9.0)], 1.6, mats["chrome"], col_mechs, sides=6)
     b.add_tube_along_points("LeftMedallion_Cannon_RailR", [cpt(-12, -9.5, mz + 9.0), cpt(30, -9.5, mz + 9.0)], 1.6, mats["chrome"], col_mechs, sides=6)
     b.add_tube_along_points("LeftMedallion_Cannon_BotL", [cpt(-12, 5.5, mz + 4.5), cpt(30, 5.5, mz + 4.5)], 1.4, mats["gunmetal"], col_mechs, sides=6)
     b.add_tube_along_points("LeftMedallion_Cannon_BotR", [cpt(-12, -5.5, mz + 4.5), cpt(30, -5.5, mz + 4.5)], 1.4, mats["gunmetal"], col_mechs, sides=6)
-    # Embolo trasero del lanzador solenoide del canon
+    # Back plunger of the cannon's solenoid launcher
     b.add_tube_along_points("LeftMedallion_Cannon_Plunger", [cpt(-19, 0, mz + 9.5), cpt(-8, 0, mz + 9.5)], 3.2, mats["gold_metal"], col_mechs, sides=8)
-    # Arco de boquilla neon cian + rayo laser guia apuntando al tablero
+    # Cyan neon muzzle arch + guide laser beam aiming at the table
     b.add_tube_along_points(
         "LeftMedallion_Cannon_Muzzle",
         [cpt(28, -10.5, mz + 5.0), cpt(28, -10.5, mz + 15.0), cpt(28, 10.5, mz + 15.0), cpt(28, 10.5, mz + 5.0)],
@@ -1159,7 +1159,7 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     )
     b.add_tube_along_points("LeftMedallion_Cannon_AimBeam", [cpt(30, 0, mz + 9.5), cpt(115, 0, mz + 4.0)], 0.9, mats["neon_cyan"], col_mechs, sides=5)
     b.add_sphere("Pinball_CannonLoaded", mx + cca * 4.0, my + csa * 4.0, mz + 11.5, 9.2, mats["chrome"], col_mechs, segments=16, rings=10, physics=False)
-    # Canal alimentador desde el wireform del domo hacia la recamara del canon
+    # Feed channel from the dome wireform to the cannon's chamber
     b.add_tube_along_points("LeftDome_ToCannon_FeedL", [Vector((44.0, 400.0, 32.0)), Vector((43.0, 426.0, 31.0))], 1.2, mats["gold_metal"], col_mechs, sides=6)
     b.add_tube_along_points("LeftDome_ToCannon_FeedR", [Vector((53.0, 400.0, 32.0)), Vector((53.0, 426.0, 31.0))], 1.2, mats["gold_metal"], col_mechs, sides=6)
 
@@ -1169,24 +1169,24 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
     b.add_extruded_polygon("LeftMedallion_WallGuard", left_pocket_guard, 0.0, 22.0, mats["plastic_dark"], col_walls, physics=True)
     b.add_wall_segment("LeftMedallion_NeonEdge", 21.5, 384.0, 59.0, 512.0, 20.0, 23.2, 2.8, mats["neon_green"], col_walls, physics=False)
 
-    # ZONA INTERACTIVA 5B: KICKBACK RETRACTIL EN OUTLANE IZQUIERDO (salva bolas con laser!)
+    # INTERACTIVE ZONE 5B: RETRACTABLE KICKBACK IN THE LEFT OUTLANE (saves balls with a laser!)
     b.add_cylinder("LeftOutlane_KickbackBase", 41.0, 600.0, 1.0, 12.0, 6.0, mats["gunmetal"], col_mechs, segments=12, physics=False)
     b.add_tube_along_points("LeftOutlane_KickbackPlunger", [Vector((41.0, 608.0, 9.0)), Vector((41.0, 580.0, 9.0))], 2.6, mats["chrome"], col_mechs, sides=8)
     add_tall_triangle_insert("LeftOutlane_KickbackArrow", 41.0, 562.0, 18.0, 6.8, math.radians(-90.0), mats["neon_red"], mats["neon_cyan"], col_mechs)
 
-    # Flasher domo rojo en el pasillo izquierdo medio + spinner de orbita izquierda
+    # Red dome flasher in the middle left aisle + left orbit spinner
     b.add_cylinder("LeftOrbit_FlasherBase", 42.0, 326.0, 18.0, 22.0, 8.6, mats["neon_orange"], col_mechs, segments=14, physics=False)
     b.add_sphere("LeftOrbit_FlasherDome", 42.0, 326.0, 23.5, 7.6, mats["neon_red"], col_mechs, segments=14, rings=8, physics=False)
     b.add_mechanical_spinner("Spinner_LeftOrbit", 44.0, 250.0, 20.0, 22.0, 0.0, mats["chrome"], mats["neon_cyan"], col_mechs)
 
-    # Guias y plasticos divisorios con bordes neon rosa/verde (cerrando huecos < 20 px contra rampas!)
+    # Guides and divider plastics with pink/green neon edges (closing gaps < 20 px against the ramps!)
     # the top peaks over the V cap the game puts on the dome ramp's walls (apex about (97, 233)) and slopes down to
     # the orbit lane: a ball falling there rolls into the lane instead of resting between the island and the cap
     left_orbit_island = [(58.0, 250.0), (96.0, 231.0), (94.0, 306.0), (62.0, 336.0)]
     b.add_extruded_polygon("Guide_LeftOrbit_Island", left_orbit_island, 0.0, 22.0, mats["plastic_dark"], col_walls, physics=True)
     b.add_wall_segment("Guide_LeftOrbit_Neon", 58.0, 250.0, 62.0, 336.0, 22, 24.8, 2.8, mats["neon_green"], col_walls, physics=False)
 
-    # Molduras visuales neon rosa flanqueando la rampa derecha (la propia pared de la rampa hace la fisica sin crear doble pared!)
+    # Pink neon visual moldings flanking the right ramp (the ramp's own wall does the physics without making a double wall!)
     b.add_wall_segment("Guide_RightRamp_Outer", 316.0, 222.0, 330.0, 294.0, 0, 22, 5.5, mats["plastic_dark"], col_walls, physics=False)
     b.add_wall_segment("Guide_RightRamp_NeonPink", 316.0, 222.0, 330.0, 294.0, 22, 24.8, 3.0, mats["neon_pink"], col_walls, physics=False)
     b.add_wall_segment("Guide_RightRamp_Inner", 282.0, 212.0, 272.0, 292.0, 0, 22, 5.5, mats["plastic_dark"], col_walls, physics=False)
@@ -1199,10 +1199,10 @@ def build_iconic_mechs_and_targets(b, mats, col_walls, col_mechs):
 
 
 # ---------------------------------------------------------------------------
-# 6. Rampas Metalicas Elevadas, Domo Plateado, Manifold y Sistema de 4 Wireforms
+# 6. Raised Metal Ramps, Silver Dome, Manifold and System of 4 Wireforms
 # ---------------------------------------------------------------------------
 def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
-    # === 1) RAMPA IZQUIERDA METALICA -> DOMO PLATEADO -> WIREFORM PERIMETRAL IZQUIERDO ===
+    # === 1) LEFT METAL RAMP -> SILVER DOME -> LEFT PERIMETER WIREFORM ===
     ramp_left_ctrl = [
         (108.0, 304.0, 2.0),
         (100.0, 252.0, 24.0),
@@ -1214,7 +1214,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         deck_mat=mats["dark_iron"], wall_mat=mats["steel"], rim_mat=mats["chrome"],
         col=col_ramps, half_width=13.5, wall_h=11.5, pillar_indices=[14, 22], pillar_mat=mats["chrome"],
     )
-    # Emblema rojo circular con radios blancos sobre la placa superior de la rampa izquierda + puente oscuro en la boca
+    # Round red emblem with white spokes on the top plate of the left ramp + dark bridge at the mouth
     b.add_cylinder("LeftRamp_RedCrestBase", 94.0, 212.0, 38.0, 41.5, 9.8, mats["neon_red"], col_ramps, segments=20, physics=False)
     add_ring_flat("LeftRamp_RedCrestRing", 94.0, 212.0, 6.2, 9.4, 41.2, 42.6, mats["neon_white"], col_ramps, segs=20)
     for k in range(3):
@@ -1223,13 +1223,13 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
     b.add_box("LeftRamp_MidBridge", 94, 122, 276, 290, 16.0, 22.0, mats["cabinet_black"], col_ramps, bevel=0.6, physics=False)
     b.add_box("LeftRamp_MidBridgeTrim", 95, 121, 277, 289, 21.8, 23.0, mats["gunmetal"], col_ramps, physics=False)
 
-    # Iconico Domo Metalico Plateado 180 grados con visor superior luminoso (ves girar la bola!)
+    # Iconic 180 degree Silver Metal Dome with a glowing top visor (you see the ball spin!)
     build_silver_half_dome(b, 68.0, 162.0, 52.0, 32.0, mats, col_ramps)
     add_ring_flat("SilverDome_ViewSlotRing", 68.0, 162.0, 11.0, 14.5, 73.0, 75.2, mats["neon_cyan"], col_ramps, segs=24)
     b.add_cylinder("SilverDome_ViewSlotGlass", 68.0, 162.0, 71.5, 73.5, 11.0, mats["car_glass"], col_ramps, segments=20, physics=False)
     b.add_sphere("Pinball_SilverDomeOrbit", 56.0, 164.0, 62.0, 9.0, mats["chrome"], col_ramps, segments=14, rings=8, physics=False)
 
-    # Wireform izquierdo saliendo del domo -> pasa sobre el medallon plateado -> INLANE IZQUIERDO (x=72, y=536)
+    # Left wireform coming out of the dome -> passes over the silver medallion -> LEFT INLANE (x=72, y=536)
     wf_left_dome = [
         (54.0, 174.0, 54.0),
         (44.0, 232.0, 46.0),
@@ -1245,8 +1245,8 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         col=col_rails, stanchion_indices=[10, 24, 38],
     )
 
-    # === 2) RAMPA CENTRAL METALICA CON CURVA ASIMETRICA ALREDEDOR DE LA TORRE HOTEL -> MANIFOLD DERECHO ===
-    # Sube por el centro-izquierdo, gira pegada al flasher rojo arriba y envuelve la torre hotel hacia la curva derecha!
+    # === 2) CENTRAL METAL RAMP WITH AN ASYMMETRIC CURVE AROUND THE HOTEL TOWER -> RIGHT MANIFOLD ===
+    # Goes up the center-left, turns close to the red flasher on top and wraps the hotel tower toward the right curve!
     ramp_center_u = [
         (178.0, 296.0, 2.0),
         (180.0, 218.0, 26.0),
@@ -1263,7 +1263,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         col=col_ramps, half_width=13.8, wall_h=12.0, pillar_indices=[18, 34, 48], pillar_mat=mats["chrome"],
     )
 
-    # === PISTA CURVA NEON VERDE MULTICARRIL ARRIBA-DERECHA (3 arcos cromados + 2 tiras neon verde + pista esmeralda!) ===
+    # === MULTI-LANE GREEN NEON CURVED TRACK TOP-RIGHT (3 chrome arches + 2 green neon strips + emerald track!) ===
     for r_off, z_off, rad, mat_r, tag in [
         (72.0, 28.0, 2.0, mats["neon_green"], "NeonOuter"),
         (65.0, 26.0, 1.5, mats["chrome"], "ChromeOuter"),
@@ -1276,29 +1276,29 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
             a = math.radians(-82.0 + k * 7.2)
             arc_pts.append(Vector((286.0 + math.cos(a) * r_off, 132.0 + math.sin(a) * (r_off - 4.0), z_off)))
         b.add_tube_along_points(f"UpperRight_Orbit_{tag}", arc_pts, rad, mat_r, col_ramps, sides=6)
-    # Pista translucida esmeralda bajo la curva superior derecha
+    # Translucent emerald track under the top right curve
     track_pts = [Vector((286.0 + math.cos(math.radians(-82 + k * 7.2)) * 58.0, 132.0 + math.sin(math.radians(-82 + k * 7.2)) * 54.0, 18.0)) for k in range(17)]
     b.add_ribbon_track("UpperRight_EmeraldDeck", track_pts, 14.0, 2.2, mats["tower_emerald"], col_ramps)
 
-    # === MANIFOLD / DESVIADOR ARTICULADO ARRIBA-DERECHA (brazo desviador + LEDs de ruta + 5 dedos cromados!) ===
+    # === HINGED MANIFOLD / DIVERTER TOP-RIGHT (diverter arm + route LEDs + 5 chrome fingers!) ===
     b.add_box("RightManifold_Housing", 310, 344, 144, 184, 52, 68, mats["dark_iron"], col_ramps, bevel=1.0, physics=False)
     b.add_box("RightManifold_TopPlate", 312, 342, 146, 182, 67, 70.5, mats["steel"], col_ramps, bevel=0.5, physics=False)
     b.add_box("RightManifold_FlangeL", 306, 314, 152, 178, 56, 66, mats["chrome"], col_ramps, physics=False)
     b.add_box("RightManifold_FlangeR", 340, 348, 152, 178, 56, 66, mats["chrome"], col_ramps, physics=False)
-    # Brazo desviador dorado articulado (Manifold_DiverterArm -> rota para elegir wireform cruzado o derecho!)
+    # Hinged golden diverter arm (Manifold_DiverterArm -> rotates to pick the crossed or the right wireform!)
     b.add_cylinder("Manifold_DiverterPivot", 327.0, 166.0, 68.0, 75.5, 3.2, mats["gold_metal"], col_ramps, segments=12, physics=False)
     b.add_wall_segment("Manifold_DiverterArm", 327.0, 166.0, 316.0, 184.0, 68.5, 74.0, 2.8, mats["gold_metal"], col_ramps, physics=False)
-    # Indicadores LED de ruta activa sobre la tapa del manifold (verde=derecha, ambar=cruzada)
+    # LED indicators of the active route on the manifold lid (green=right, amber=crossed)
     b.add_cylinder("Manifold_RouteLED_Left", 318.0, 174.0, 70.2, 72.5, 2.6, mats["neon_amber"], col_ramps, segments=10, physics=False)
     b.add_cylinder("Manifold_RouteLED_Right", 336.0, 174.0, 70.2, 72.5, 2.6, mats["neon_green"], col_ramps, segments=10, physics=False)
     for bx in (316, 327, 338):
         b.add_cylinder(f"RightManifold_Bolt_{bx}", bx, 154.0, 70.0, 73.0, 2.0, mats["chrome"], col_ramps, segments=10, physics=False)
-    # 5 dedos paralelos cromados saliendo del manifold hacia los wireforms
+    # 5 parallel chrome fingers coming out of the manifold toward the wireforms
     for fx in (315.0, 321.0, 327.0, 333.0, 339.0):
         b.add_tube_along_points(f"RightManifold_Finger_{int(fx)}", [Vector((fx, 176.0, 62.0)), Vector((fx + 2.0, 206.0, 56.0))], 1.1, mats["chrome"], col_ramps, sides=6)
 
-    # === 5) ZONA INTERACTIVA 1: RIEL AEREO DORADO SALIENDO DE LA AZOTEA DEL HOTEL -> MANIFOLD DERECHO! ===
-    # La bola entra por el lobby en (257, 194, Z=4), sube por el elevador de vidrio (Z=4..79), sale por el techo del edificio!
+    # === 5) INTERACTIVE ZONE 1: GOLDEN AERIAL RAIL COMING OUT OF THE HOTEL ROOFTOP -> RIGHT MANIFOLD! ===
+    # The ball enters through the lobby at (257, 194, Z=4), goes up the glass elevator (Z=4..79), comes out of the building's roof!
     hotel_elevator_full_curve = [
         (257.0, 194.0, 4.0),
         (257.0, 166.0, 22.0),
@@ -1310,7 +1310,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         (328.0, 168.0, 60.0),
     ]
     b.record_curve("R5_HotelElevator_ToRoofExit", hotel_elevator_full_curve)
-    # Tramo aereo visible saliendo desde la puerta del penthouse de la azotea hasta el manifold derecho (pasa LIMPIO arriba de la rampa U!)
+    # Visible aerial stretch from the rooftop penthouse door to the right manifold (passes CLEANLY above the U ramp!)
     hotel_roof_rail_vis = [
         (257.0, 114.0, 81.0),
         (286.0, 118.0, 79.0),
@@ -1322,10 +1322,10 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         rail_mat=mats["gold_metal"], guard_mat=mats["neon_amber"], hoop_mat=mats["chrome"],
         col=col_rails, samples=8, hoop_step=6, stanchion_indices=None, record=False,
     )
-    # Bola de muestra saliendo justo por la azotea del hotel hacia el riel aereo dorado!
+    # Sample ball coming out right at the hotel rooftop toward the golden aerial rail!
     b.add_sphere("Pinball_HotelRoofExit", 294.0, 124.0, 81.0, 9.5, mats["chrome"], col_ramps, segments=16, rings=10, physics=False)
 
-    # === 6) ZONA INTERACTIVA 4: CURVA SUBTERRANEA VUK -> SALIDA POR ARO ROJO SUPERIOR + CHUTE! ===
+    # === 6) INTERACTIVE ZONE 4: UNDERGROUND VUK CURVE -> EXIT THROUGH THE TOP RED HOOP + CHUTE! ===
     subway_vuk_curve = [
         (148.0, 226.0, 2.0),
         (142.0, 160.0, -14.0),
@@ -1338,7 +1338,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
     b.record_curve("R6_SubwayVUK_ToRedChute", subway_vuk_curve)
     b.add_sphere("Pinball_RedGalleryChute", 105.0, 42.0, 50.0, 9.5, mats["chrome"], col_ramps, segments=16, rings=10, physics=False)
 
-    # === 7) CURVA SECRETA DEBAJO DEL AUTO ELEVADO -> TUNEL GARAJE -> ARO ROJO SUPERIOR! ===
+    # === 7) SECRET CURVE BELOW THE RAISED CAR -> GARAGE TUNNEL -> TOP RED HOOP! ===
     b.record_curve("R7_CarUnderground_ToGarage", [
         (212.0, 222.0, 2.0),
         (212.0, 192.0, -4.0),
@@ -1350,7 +1350,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         (94.0, 108.0, 12.0),
     ])
 
-    # === 8) CURVA LOCK BOVEDA CAJA DE ARMAS -> EXPULSION DIAGONAL AL CENTRO! ===
+    # === 8) WEAPON CRATE VAULT LOCK CURVE -> DIAGONAL EJECT TO THE CENTER! ===
     b.record_curve("R8_CrateVault_LockKickout", [
         (280.0, 444.0, 2.0),
         (314.0, 444.0, 16.0),
@@ -1358,7 +1358,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         (244.0, 398.0, 2.0),
     ])
 
-    # === 9) CURVA DE CARGA Y DISPARO DEL CANON GIRATORIO IZQUIERDO! ===
+    # === 9) LOAD AND FIRE CURVE OF THE LEFT ROTATING CANNON! ===
     b.record_curve("R9_LeftMedallion_CannonFeed", [
         (48.0, 400.0, 32.0),
         (48.0, 434.0, 31.0),
@@ -1369,7 +1369,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
     # (the diagonal wireform that crossed the whole table to the left inlane is gone: every return from the
     # right manifold goes down the right stack, so nothing crosses the center and the bumpers stay in view)
 
-    # === 4) RAMPA DERECHA -> MANIFOLD -> DOBLE BANCO APILADO DE WIREFORMS DERECHOS -> INLANE DERECHO ===
+    # === 4) RIGHT RAMP -> MANIFOLD -> DOUBLE STACKED BANK OF RIGHT WIREFORMS -> RIGHT INLANE ===
     ramp_right_ctrl = [
         (288.0, 308.0, 2.0),
         (300.0, 256.0, 22.0),
@@ -1381,7 +1381,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         deck_mat=mats["dark_iron"], wall_mat=mats["steel"], rim_mat=mats["chrome"],
         col=col_ramps, half_width=12.5, wall_h=10.5, pillar_indices=[14], pillar_mat=mats["chrome"],
     )
-    # Placa puente oscura sobre la rampa derecha (como en la foto) + chevron rosa/azul en plasticos laterales
+    # Dark bridge plate over the right ramp (as in the photo) + pink/blue chevron on the side plastics
     b.add_box("RightRamp_MidBridge", 286, 314, 254, 274, 20.0, 26.0, mats["cabinet_black"], col_ramps, bevel=0.5, physics=False)
     b.add_box("RightRamp_MidBridgeRim", 287, 313, 255, 273, 25.8, 27.0, mats["gunmetal"], col_ramps, physics=False)
     b.add_tube_along_points(
@@ -1395,7 +1395,7 @@ def build_ramps_and_wireforms(b, mats, col_ramps, col_rails):
         1.2, mats["neon_cyan"], col_ramps, sides=6,
     )
 
-    # Wireform superior derecho (banco apilado pegado al flanco -> barrido curvo al INLANE DERECHO x=308, y=534)
+    # Top right wireform (stacked bank against the flank -> curved sweep to the RIGHT INLANE x=308, y=534)
     wf_right_top = [
         (332.0, 178.0, 56.0),
         (352.0, 228.0, 49.0),
@@ -1441,7 +1441,7 @@ def main():
 
     bundle = b.export_map_bundle(SCRIPT_DIR, "mapa_05_nocturna")
 
-    # Agregar contrato de zonas interactivas al _fisica.json (retrocompatible con exportar_fisica.py!)
+    # Add the interactive zones contract to _fisica.json (backward compatible with exportar_fisica.py!)
     import json
     with open(bundle["json"], "r", encoding="utf-8") as f:
         datos = json.load(f)
@@ -1454,7 +1454,7 @@ def main():
             "curva": "R5_HotelElevator_ToRoofExit",
             "encadena_con": ["R3_RightStackTop_ToInlane"],
             "mallas_animables": ["Hotel_Door_Left", "Hotel_Door_Right", "Hotel_ElevatorCar_Disk", "Hotel_ElevatorCar_Glow", "Hotel_RoofHatch_N", "Hotel_RoofHatch_S"],
-            "descripcion": "Bola entra por las puertas del lobby, sube visiblemente por el elevador panoramico de cristal y sale por la azotea del edificio al riel dorado hacia el manifold derecho.",
+            "descripcion": "The ball enters through the lobby doors, visibly goes up the panoramic glass elevator and comes out of the building's rooftop onto the golden rail toward the right manifold.",
         },
         {
             "id": "subway_vuk_galeria_roja",
@@ -1463,7 +1463,7 @@ def main():
             "salida": {"x": 94.0, "y": 108.0, "z": 12.0},
             "curva": "R6_SubwayVUK_ToRedChute",
             "mallas_animables": ["Subway_VUK_NeonRing", "UpperGallery_RedRing_2"],
-            "descripcion": "Tunel subterraneo en el callejon carmesi: traga la bola y la lanza arriba saliendo por el aro rojo central de la galeria hacia el chute metalico y disco espiral.",
+            "descripcion": "Underground tunnel in the crimson alley: it swallows the ball and launches it up through the central red hoop of the gallery toward the metal chute and the spiral disc.",
         },
         {
             "id": "armory_crate_vault",
@@ -1473,7 +1473,7 @@ def main():
             "entrada_lock": {"x": 280.0, "y": 444.0, "z": 0.0, "r": 14.0},
             "curva_lock": "R8_CrateVault_LockKickout",
             "mallas_animables": ["Hazard_R1_Body", "Hazard_R2_Body", "Hazard_R3_Body", "Crate_HingedLid_Panel", "Crate_HingedLid_Slat_1", "Crate_HingedLid_Slat_2", "Crate_HingedLid_Slat_3", "Crate_HingedLid_Slat_4", "Crate_HingedLid_Slat_5", "Crate_VaultLockLED_1", "Crate_VaultLockLED_2", "Crate_VaultLockLED_3"],
-            "descripcion": "Los 3 blancos cian son drop targets retractiles: al tumbar los 3 se hunden en el piso (Z=-18), abren la tapa articulada con pistones hidraulicos y habilitan el lock de Multiball dentro de la boveda.",
+            "descripcion": "The 3 cyan targets are retractable drop targets: when all 3 go down they sink into the floor (Z=-18), open the hinged lid with hydraulic pistons and enable the Multiball lock inside the vault.",
         },
         {
             "id": "bank4_retractable_shortcut",
@@ -1482,7 +1482,7 @@ def main():
             "desplazamiento_drop_z": -18.0,
             "pasaje_oculto": {"x": 106.0, "y": 186.0, "r": 16.0},
             "mallas_animables": ["Hazard_L1_Body", "Hazard_L2_Body", "Hazard_L3_Body", "Hazard_L4_Body", "Bank4_HiddenPass_Floor"],
-            "descripcion": "Banco de 4 drop targets inclinados junto al disco espiral: al tumbar los 4 se retraen al piso y desbloquean el atajo iluminado y multiplicador x2.",
+            "descripcion": "Bank of 4 tilted drop targets next to the spiral disc: when all 4 go down they retract into the floor and unlock the lit shortcut and the x2 multiplier.",
         },
         {
             "id": "car_hydraulic_lift_tunnel",
@@ -1493,7 +1493,7 @@ def main():
             "entrada_tunel": {"x": 212.0, "y": 222.0, "z": 0.0, "r": 14.0},
             "curva_tunel": "R7_CarUnderground_ToGarage",
             "mallas_animables": ["Car_BashBody_LiftFrame", "Car_BashBody_Chassis", "Car_BashBody_Hood", "Car_BashBody_Roof", "Car_BashBody_HeadlightL", "Car_BashBody_HeadlightR", "Car_LiftPillar_Rod_1", "Car_LiftPillar_Rod_2", "Car_LiftPillar_Rod_3", "Car_LiftPillar_Rod_4"],
-            "descripcion": "Auto deportivo sobre 4 columnas hidraulicas: 3 impactos levantan el chasis (+16 px en Z) destapando la rampa subterranea secreta hacia el tunel de garaje y erupcion por la galeria roja.",
+            "descripcion": "Sports car on 4 hydraulic columns: 3 hits lift the chassis (+16 px in Z), uncovering the secret underground ramp toward the garage tunnel and an eruption through the red gallery.",
         },
         {
             "id": "left_medallion_cannon",
@@ -1505,7 +1505,7 @@ def main():
             "angulo_max_deg": -12.0,
             "velocidad_disparo": 1350.0,
             "mallas_animables": ["LeftMedallion_Cannon_TurretBase", "LeftMedallion_Cannon_OuterRim", "LeftMedallion_Cannon_RailL", "LeftMedallion_Cannon_RailR", "LeftMedallion_Cannon_Muzzle", "LeftMedallion_Cannon_AimBeam", "LeftMedallion_Cannon_Plunger"],
-            "descripcion": "El medallon plateado izquierdo rota como torreta de canon: al activar modo canon, la bola del domo cae a la recamara, el canon barre el tablero con mira laser y el jugador dispara con Espacio hacia el Hotel o blancos.",
+            "descripcion": "The left silver medallion rotates like a cannon turret: when cannon mode is on, the ball from the dome drops into the chamber, the cannon sweeps the table with a laser sight and the player fires with Space toward the Hotel or the targets.",
         },
         {
             "id": "center_popup_save_post",
@@ -1515,14 +1515,14 @@ def main():
             "altura_retraido_z": -19.0,
             "duracion_ball_save_s": 10.0,
             "mallas_animables": ["CenterPost_PopUp_Shaft", "CenterPost_PopUp_Rubber", "CenterPost_PopUp_GlowCap", "CenterPost_PopUp_Pin"],
-            "descripcion": "Poste salvador retractil centrado en el medallon SHOOT AGAIN entre los flippers: emerge fisicamente durante Ball Save (10 s) impidiendo drenaje central y se hunde bajo el tablero al terminar.",
+            "descripcion": "Retractable save post centered on the SHOOT AGAIN medallion between the flippers: it rises physically during Ball Save (10 s), blocking the center drain, and sinks under the table when it ends.",
         },
         {
             "id": "red_disc_turntable",
             "tipo": "spinning_disc",
             "centro": {"x": 148.0, "y": 136.0, "r": 22.0},
             "mallas_animables": ["RedDisc_Rotor_CapBase", "RedDisc_Rotor_SpinBar", "RedDisc_Rotor_CenterMag"],
-            "descripcion": "Disco espiral magnetico giratorio que acelera y desvia la bola lateralmente hacia el banco de 4 blancos o hacia la galeria superior.",
+            "descripcion": "Rotating magnetic spiral disc that speeds the ball up and deflects it sideways toward the bank of 4 targets or toward the top gallery.",
         },
         {
             "id": "manifold_diverter_gate",
@@ -1530,14 +1530,14 @@ def main():
             "centro": {"x": 327.0, "y": 166.0, "z": 60.0},
             "rutas": ["R3_RightStackTop_ToInlane"],
             "mallas_animables": ["Manifold_DiverterArm", "Manifold_RouteLED_Left", "Manifold_RouteLED_Right"],
-            "descripcion": "Brazo desviador articulado en el manifold derecho: manda todos los retornos por la pila derecha (inlane der).",
+            "descripcion": "Hinged diverter arm on the right manifold: it sends every return through the right stack (right inlane).",
         },
         {
             "id": "left_outlane_kickback",
             "tipo": "kickback",
             "entrada": {"x": 41.0, "y": 588.0, "z": 0.0, "r": 12.0},
             "mallas_animables": ["LeftOutlane_KickbackPlunger", "LeftOutlane_KickbackArrow"],
-            "descripcion": "Kickback laser en el outlane izquierdo que devuelve la bola hacia arriba cuando esta encendido.",
+            "descripcion": "Laser kickback in the left outlane that sends the ball back up when it is lit.",
         },
     ]
     with open(bundle["json"], "w", encoding="utf-8", newline="\n") as f:

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Prueba tecnica (se tira): mesa 3D en pixel art con three.js y planck.js",
+  "description": "Tech test (to be thrown away): 3D pixel art table with three.js and planck.js",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build"

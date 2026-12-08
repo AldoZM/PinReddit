@@ -1,17 +1,17 @@
 """
-Nucleo compartido para generadores de mapas 3D de PinReddit (Mapa3D/mapas/).
+Shared core for the PinReddit 3D map generators (Mapa3D/mapas/).
 
-Caracteristicas:
-  - Exacta misma escala y cabina externa que PinReddit_Mapa3D_v3 (400x760 px,
-    S=0.005 m, CX=200, CY=380) -> encaja 1:1 con fondo_arcade.glb y PinReddit_EscenaArcade.blend.
-  - Tolerancias fisicas seguras ("Para Gemini" de mesaGemini.js) integradas de fabrica:
-      * Embudos tangentes a la cara superior de los flippers (sin escalon en el eje).
-      * Slingshots limpios sin postes esquineros apretados (>=26 px de holgura).
-      * Compuerta one-way del carril iniciando 3 px dentro del carril.
-      * Rieles y rampas con entradas despejadas (>=28 px de muros laterales).
-  - Paleta alineada a Endesga 32 + compatibilidad Blender 4.5 LTS y Blender 5.x.
-  - Grabador de fisica integrado: exporta <slug>_fisica.json con el mismo esquema
-    de exportar_fisica.py (mesa_gemini.json), ademas de .blend, .glb y .fbx.
+Features:
+  - The exact same scale and outer cabinet as PinReddit_Mapa3D_v3 (400x760 px,
+    S=0.005 m, CX=200, CY=380) -> fits 1:1 with fondo_arcade.glb and PinReddit_EscenaArcade.blend.
+  - Safe physics tolerances ("For Gemini" from mesaGemini.js) built in from the start:
+      * Funnels tangent to the top face of the flippers (no step at the axle).
+      * Clean slingshots without tight corner posts (>=26 px of clearance).
+      * The lane's one-way gate starting 3 px inside the lane.
+      * Rails and ramps with clear entrances (>=28 px from the side walls).
+  - Palette aligned to Endesga 32 + compatible with Blender 4.5 LTS and Blender 5.x.
+  - Built-in physics recorder: exports <slug>_fisica.json with the same schema
+    as exportar_fisica.py (mesa_gemini.json), besides .blend, .glb and .fbx.
 """
 
 import json
@@ -21,7 +21,7 @@ import bpy
 import bmesh
 from mathutils import Vector, Matrix
 
-# Escala compartida: 1 px del tablero (400x760) = 0.005 m -> mesa de 2.00 x 3.80 m
+# Shared scale: 1 px of the table (400x760) = 0.005 m -> a 2.00 x 3.80 m table
 S = 0.005
 CX_OFFSET = 200.0
 CY_OFFSET = 380.0
@@ -64,7 +64,7 @@ E32 = {
 
 
 def p2b(x, y, z=0.0):
-    """Canvas 2D (x derecha, y hacia el jugador) -> Blender 3D (X derecha, Y norte, Z arriba)."""
+    """2D canvas (x right, y toward the player) -> 3D Blender (X right, Y north, Z up)."""
     return Vector(((x - CX_OFFSET) * S, (CY_OFFSET - y) * S, z * S))
 
 
@@ -135,7 +135,7 @@ def create_mesh_obj(name, bm, mat, col, smooth=False):
 
 
 # ---------------------------------------------------------------------------
-# Grabador de Fisica (esquema 100% compatible con exportar_fisica.py / mesaGemini.js)
+# Physics Recorder (schema 100% compatible with exportar_fisica.py / mesaGemini.js)
 # ---------------------------------------------------------------------------
 class MapBuilder:
     def __init__(self, source_name, niveles=None):
@@ -160,7 +160,7 @@ class MapBuilder:
     def record_curve(self, nombre, pts_3d):
         self.curvas[nombre] = self._pts3(pts_3d)
 
-    # --- Primitivas 3D + registro de fisica ---
+    # --- 3D primitives + physics record ---
     def add_box(self, name, x0, x1, y0, y1, z0, z1, mat, col, bevel=0.0, physics=True):
         if physics:
             self.record("caja", name, x0=self._r(x0), x1=self._r(x1), y0=self._r(y0), y1=self._r(y1), z0=self._r(z0), z1=self._r(z1))
@@ -401,7 +401,7 @@ class MapBuilder:
         self, name, ctrl_pts, deck_mat, wall_mat, trim_mat, glow_mat, col,
         half_width=13.5, wall_h=12.5, samples=8, pillar_indices=None, pillar_mat=None
     ):
-        """Rampa elevada de metal/pista con barandales laterales y arco luminoso de entrada."""
+        """Raised metal/track ramp with side handrails and a glowing entrance arch."""
         self.record_curve(name, ctrl_pts)
         pts = self.catmull_rom_3d(ctrl_pts, samples_per_seg=samples)
         n = len(pts)
@@ -419,7 +419,7 @@ class MapBuilder:
             self.add_ribbon_track(f"{name}_{tag}", w_pts, 1.5, wall_h, wall_mat, col)
             self.add_tube_along_points(f"{name}_{tag}Trim", t_pts, 1.3, trim_mat, col, sides=6)
 
-        # Arco de entrada luminoso (los postes de entrada van en el borde de la rampa)
+        # Glowing entrance arch (the entrance posts go on the edge of the ramp)
         p0, p1 = pts[0], pts[min(2, n - 1)]
         dx, dy = p1.x - p0.x, p1.y - p0.y
         ln = math.hypot(dx, dy) or 1.0
@@ -442,7 +442,7 @@ class MapBuilder:
         self, name, ctrl_pts, rail_mat, guard_mat, hoop_mat, col,
         samples=7, hoop_step=6, stanchion_indices=None, stanchion_mat=None
     ):
-        """Riel wireform de 4 alambres + aros en U + puntales (sin bloquear piso de fisica)."""
+        """4-wire wireform rail + U hoops + struts (it does not block the physics floor)."""
         self.record_curve(name, ctrl_pts)
         pts = self.catmull_rom_3d(ctrl_pts, samples_per_seg=samples)
         nw = len(pts)
@@ -526,7 +526,7 @@ class MapBuilder:
         create_mesh_obj(f"{name}_Blade", bm, pad_mat, col, smooth=False)
 
     def build_pop_bumper(self, name, cx, cy, skirt_mat, glow_mat, cap_mat, chrome_mat, col, radius=18.5):
-        """Pop bumper nombrado compatible con mesaGemini.js (Bumper_*_Skirt) y juegoGemini.js (destellos)."""
+        """Named pop bumper compatible with mesaGemini.js (Bumper_*_Skirt) and juegoGemini.js (flashes)."""
         self.add_cone_frustum(f"{name}_Skirt", cx, cy, 0.5, 11.5, radius, radius * 0.82, skirt_mat, col, segments=22, physics=True)
         self.add_cylinder(f"{name}_GlowRing", cx, cy, 11.5, 17.0, radius * 0.92, glow_mat, col, segments=22, physics=False)
         self.add_cone_frustum(f"{name}_CapBase", cx, cy, 17.0, 24.5, radius * 1.04, radius * 0.80, cap_mat, col, segments=22, physics=False)
@@ -551,7 +551,7 @@ class MapBuilder:
         self.add_extruded_polygon(name, pts, 0.0, h, mat, col, bevel=0.4, physics=True)
 
     def build_target_box(self, name, cx, cy, w, d, angle_rad, body_mat, glow_mat, col, h=20.0):
-        """Standup / drop target orientado que destella al golpe (Hazard_* o Chest_Center_* o Medal_*)."""
+        """Oriented standup / drop target that flashes when hit (Hazard_* or Chest_Center_* or Medal_*)."""
         if abs(angle_rad) < 1e-3:
             self.add_box(f"{name}_Body", cx - w * 0.5, cx + w * 0.5, cy - d * 0.5, cy + d * 0.5, 0.5, h, body_mat, col, bevel=0.6, physics=True)
             self.add_box(f"{name}_TopGem", cx - w * 0.36, cx + w * 0.36, cy - d * 0.32, cy + d * 0.32, h, h + 3.0, glow_mat, col, physics=False)
@@ -573,7 +573,7 @@ class MapBuilder:
             ]
             self.add_extruded_polygon(f"{name}_TopGem", pts_g, h, h + 3.0, glow_mat, col, physics=False)
 
-    # --- Base Compartida: Gabinete + Playfield Inferior + Carril + Flippers (100% libre de atorones) ---
+    # --- Shared Base: Cabinet + Lower Playfield + Lane + Flippers (100% free of stuck spots) ---
     def build_standard_cabinet_shell(self, theme_mats, col_base):
         """
         Gabinete exterior identico en medidas a PinReddit_Mapa3D_v3 (encaja 1:1 en fondo_arcade.glb).
@@ -586,7 +586,7 @@ class MapBuilder:
         for gx in range(135, 270, 14):
             self.add_box(f"Drain_Grate_{gx}", gx - 1.5, gx + 1.5, 728, 756, 0.2, 1.5, theme_mats["dark_iron"], col_base, physics=False)
 
-        # Mosaico sutil del playfield (en un solo mesh liviano)
+        # Subtle playfield mosaic (in a single light mesh)
         bm_tiles = bmesh.new()
         for ty in range(22, 700, 36):
             for tx in range(28, 355, 36):
@@ -613,7 +613,7 @@ class MapBuilder:
                     bm_tiles.faces.new((v010, v000, v001, v011))
         create_mesh_obj("Playfield_FloorTiles", bm_tiles, theme_mats["tile"], col_base)
 
-        # Gabinete exterior (exactas dimensiones del v3)
+        # Outer cabinet (exact v3 dimensions)
         self.add_box("Cabinet_LeftSide", -6, 18, -24, 778, -38, 46, theme_mats["cabinet_wood"], col_base, bevel=1.6, physics=False)
         self.add_box("Cabinet_RightSide", 400, 424, -24, 778, -38, 46, theme_mats["cabinet_wood"], col_base, bevel=1.6, physics=False)
         self.add_box("Cabinet_BackWall", -6, 424, -36, -8, -38, 62, theme_mats["cabinet_wood"], col_base, bevel=1.8, physics=False)
@@ -625,7 +625,7 @@ class MapBuilder:
         self.add_box("Cabinet_LockdownBar", -8, 426, 766, 790, 22, 34, theme_mats["steel"], col_base, bevel=2.0, physics=False)
         self.add_box("Cabinet_LockdownTrim", 6, 412, 770, 786, 33.5, 35.5, theme_mats["side_rail"], col_base, bevel=0.4, physics=False)
 
-        # Botones laterales de flipper
+        # Side flipper buttons
         for tag, bx in [("Left", -10.5), ("Right", 428.5)]:
             bm_b = bmesh.new()
             rot_y = Matrix.Rotation(math.pi * 0.5, 4, "Y")
@@ -641,7 +641,7 @@ class MapBuilder:
             )
             create_mesh_obj(f"Cabinet_FlipperButton_{tag}", bm_k, theme_mats["flipper_rubber"], col_base, smooth=True)
 
-        # Arco superior continuo + riel de acero interior
+        # Continuous top arch + inner steel rail
         arch_pts = []
         inner_steel_pts = []
         segs = 36
@@ -654,7 +654,7 @@ class MapBuilder:
         self.add_polyline_wall("UpperArch_TopRail", arch_pts, 38, 41.5, 5.0, theme_mats["rail_top"], col_base, physics=False)
         self.add_tube_along_points("UpperArch_SteelBallGuide", inner_steel_pts, 1.7, theme_mats["chrome"], col_base, sides=8)
 
-        # Enjutas de esquina superior
+        # Top corner spandrels
         sp_l = [(18, -8), (209, -8), (209, 6)] + [p for p in arch_pts[: segs // 2 + 1][::-1] if p[0] <= 209] + [(18, 130)]
         self.add_extruded_polygon("Corner_Spandrel_Left", sp_l, 0, 32, theme_mats["cabinet_trim"], col_base, physics=False)
         sp_r = [(209, -8), (400, -8), (400, 130)] + [p for p in arch_pts[segs // 2 :][::-1] if p[0] >= 209]
@@ -670,20 +670,20 @@ class MapBuilder:
 
     def build_standard_walls_and_lower_playfield(self, theme_mats, col_walls, col_play):
         """
-        Paredes perimetrales, carril de lanzamiento con plunger + compuerta one-way,
-        inlanes/outlanes, embudos tangentes, slingshots sin atorones, flippers y poste central.
+        Perimeter walls, launch lane with plunger + one-way gate,
+        inlanes/outlanes, tangent funnels, slingshots without stuck spots, flippers and center post.
         """
-        # Paredes exteriores del tablero (izquierda y derecha del carril)
+        # Outer walls of the table (left and right of the lane)
         self.add_wall_segment("Wall_Left_Main", 20, 130, 20, 700, 0, 34, 7.0, theme_mats["wall_outer"], col_walls, physics=True)
         self.add_wall_segment("Wall_Left_TopRail", 20, 130, 20, 700, 34, 37.5, 4.5, theme_mats["rail_top"], col_walls, physics=False)
         self.add_wall_segment("Wall_Right_Outer", 398, 130, 398, 725, 0, 34, 7.0, theme_mats["wall_outer"], col_walls, physics=True)
         self.add_wall_segment("Wall_Right_TopRail", 398, 130, 398, 725, 34, 37.5, 4.5, theme_mats["rail_top"], col_walls, physics=False)
 
-        # Divisor del carril de lanzamiento (x=362) + pared inferior del carril
+        # Launch lane divider (x=362) + lower lane wall
         self.add_wall_segment("LaunchLane_Divider", 362, 118, 362, 718, 0, 28, 6.0, theme_mats["wall_outer"], col_walls, cap_posts=True, cap_mat=theme_mats["rail_top"], physics=True)
         self.add_wall_segment("LaunchLane_BottomWall", 362, 718, 398, 718, 0, 26, 6.0, theme_mats["wall_outer"], col_walls, physics=True)
 
-        # Compuerta one-way arriba del carril (empieza 3 px adentro para evitar atorones!)
+        # One-way gate above the lane (starts 3 px inside to avoid getting stuck!)
         gate_pts = [Vector((365.0, 108.0, 22.0)), Vector((396.0, 108.0, 22.0))]
         self.add_tube_along_points("Launch_OneWay_Axle", gate_pts, 1.3, theme_mats["chrome"], col_walls, sides=8, physics=True)
         for gx in (372, 380, 388):
@@ -693,15 +693,15 @@ class MapBuilder:
                 0.7, theme_mats["chrome"], col_walls, sides=5, physics=False,
             )
 
-        # 6 LEDs de skill shot en el carril
+        # 6 skill shot LEDs in the lane
         for idx, ly in enumerate(range(138, 258, 22)):
             self.add_cylinder(f"SkillShot_LED_{idx+1}", 380, ly, 0.3, 1.6, 4.4, theme_mats["led_glow"], col_walls, segments=12, physics=False)
 
-        # Plunger de resorte mecanico (sobresale por el frente derecho x=378)
+        # Mechanical spring plunger (sticks out at the front right x=378)
         self.add_cylinder("Plunger_Plate", 378, 706, 1.5, 19.5, 9.0, theme_mats["dark_iron"], col_walls, segments=16, physics=False)
         self.add_tube_along_points("Plunger_Rod", [Vector((378, 706, 10.2)), Vector((378, 825, 10.2))], 2.6, theme_mats["chrome"], col_walls, sides=10)
         self.add_sphere("Plunger_HandleKnob", 378, 828, 10.2, 9.5, theme_mats["plunger_knob"], col_walls, segments=16, rings=10, physics=False)
-        # Espiral del resorte
+        # Spring spiral
         spring_pts = []
         for k in range(36):
             t = k / 35.0
@@ -712,15 +712,15 @@ class MapBuilder:
         # Divisores Inlane / Outlane (x=62 y x=338, espacio amplio >=34 px!)
         self.add_wall_segment("Divider_Inlane_Left", 62, 548, 62, 655, 0, 22, 5.5, theme_mats["wall_outer"], col_walls, cap_posts=True, cap_mat=theme_mats["rail_top"], physics=True)
         self.add_wall_segment("Divider_Inlane_Right", 338, 548, 338, 655, 0, 22, 5.5, theme_mats["wall_outer"], col_walls, cap_posts=True, cap_mat=theme_mats["rail_top"], physics=True)
-        # Guias de outlane abajo -> drenaje limpio
+        # Outlane guides below -> clean drain
         self.add_wall_segment("Outlane_Guide_Left", 20, 658, 62, 686, 0, 20, 5.5, theme_mats["wall_outer"], col_walls, physics=True)
         self.add_wall_segment("Outlane_Guide_Right", 362, 658, 338, 686, 0, 20, 5.5, theme_mats["wall_outer"], col_walls, physics=True)
 
-        # Embudos tangentes exactos a la cara superior de los flippers (FIX mesaGemini.js!)
+        # Funnels exactly tangent to the top face of the flippers (FIX mesaGemini.js!)
         self.add_wall_segment("Funnel_Left", 62, 655, 131.0, 680.3, 0, 20, 6.0, theme_mats["chrome"], col_walls, physics=True)
         self.add_wall_segment("Funnel_Right", 338, 655, 269.0, 680.3, 0, 20, 6.0, theme_mats["chrome"], col_walls, physics=True)
 
-        # Slingshots con holgura segura >=26 px respecto a divisores y embudos (FIX mesaGemini.js!)
+        # Slingshots with a safe clearance >=26 px from dividers and funnels (FIX mesaGemini.js!)
         sl_l = [(88, 594), (124, 624), (92, 636)]
         sl_r = [(312, 594), (276, 624), (308, 636)]
         self.add_extruded_polygon("Slingshot_Left_Rubber", sl_l, 1.5, 17.5, theme_mats["slingshot_body"], col_walls, bevel=0.8, physics=True)
@@ -728,13 +728,13 @@ class MapBuilder:
         self.add_cylinder("Slingshot_Left_Cap", 101, 618, 17.5, 21.5, 6.0, theme_mats["led_glow"], col_walls, segments=14, physics=False)
         self.add_cylinder("Slingshot_Right_Cap", 299, 618, 17.5, 21.5, 6.0, theme_mats["led_glow"], col_walls, segments=14, physics=False)
 
-        # Flechas luminosas de inlane (dentro de los divisores x=78 y x=322) y outlane (afuera x=41 y x=350)
+        # Glowing inlane arrows (inside the dividers x=78 and x=322) and outlane ones (outside x=41 and x=350)
         self.add_arrow_insert("Arrow_Inlane_L", 78, 616, math.pi * 0.5, 8.5, theme_mats["inlane_glow"], theme_mats["dark_iron"], col_walls)
         self.add_arrow_insert("Arrow_Inlane_R", 322, 616, math.pi * 0.5, 8.5, theme_mats["inlane_glow"], theme_mats["dark_iron"], col_walls)
         self.add_arrow_insert("Arrow_Outlane_L", 41, 616, math.pi * 0.5, 8.0, theme_mats["outlane_glow"], theme_mats["dark_iron"], col_walls)
         self.add_arrow_insert("Arrow_Outlane_R", 350, 616, math.pi * 0.5, 8.0, theme_mats["outlane_glow"], theme_mats["dark_iron"], col_walls)
 
-        # Flippers conicos exactos compatibles con paleta() de mesaGemini.js y juegoGemini.js
+        # Exact conical flippers compatible with paleta() of mesaGemini.js and juegoGemini.js
         def make_flipper(name, px, py, angle_2d, length):
             r_hub, r_tip = 8.5, 4.8
             tx, ty = px + math.cos(angle_2d) * length, py + math.sin(angle_2d) * length
@@ -760,7 +760,7 @@ class MapBuilder:
         self.add_cylinder("CenterPost_Rubber", 200, 705, 1.2, 17.5, 6.2, theme_mats["flipper_body"], col_play, segments=16, physics=True)
         self.add_cylinder("CenterPost_Pin", 200, 705, 0, 21.0, 3.4, theme_mats["chrome"], col_play, segments=12, physics=False)
 
-        # Bola principal en carril de lanzamiento (requerida por mesaGemini.js)
+        # Main ball in the launch lane (required by mesaGemini.js)
         self.add_sphere("Pinball_LaunchLane", 378.0, 690.0, 10.2, 10.0, theme_mats["chrome"], col_play, segments=22, rings=12, physics=True)
 
     def setup_studio_and_cameras(self, col_studio, key_hex="#fff2d6", fill_hex="#c8b2ff", rim_hex="#bfe8ff"):
@@ -796,7 +796,7 @@ class MapBuilder:
         link_obj(cobj, col_studio)
         bpy.context.scene.camera = cobj
 
-        # Camara ortografica superior para inspeccion de layout/fisica
+        # Top orthographic camera to inspect the layout/physics
         tdata = bpy.data.cameras.new("Camera_TopDown")
         tdata.type = "ORTHO"
         tdata.ortho_scale = 4.65
@@ -806,7 +806,7 @@ class MapBuilder:
         link_obj(tobj, col_studio)
 
     def export_map_bundle(self, out_dir, slug):
-        """Guarda .blend, .glb (mallas sin luces/camaras), .fbx y _fisica.json."""
+        """Saves .blend, .glb (meshes without lights/cameras), .fbx and _fisica.json."""
         os.makedirs(out_dir, exist_ok=True)
         blend_path = os.path.join(out_dir, f"{slug}.blend")
         glb_path = os.path.join(out_dir, f"{slug}.glb")
@@ -821,7 +821,7 @@ class MapBuilder:
 
         bpy.ops.wm.save_as_mainfile(filepath=blend_path, compress=True)
 
-        # GLB: solo mallas (compatible directo con GLTFLoader + scale.setScalar(200) de juegoGemini.js)
+        # GLB: meshes only (works straight with GLTFLoader + scale.setScalar(200) of juegoGemini.js)
         bpy.ops.object.select_all(action="DESELECT")
         mesh_count = 0
         for obj in bpy.context.scene.objects:
@@ -863,5 +863,5 @@ class MapBuilder:
             json.dump(datos, f, ensure_ascii=False, indent=1)
 
         glb_kb = os.path.getsize(glb_path) / 1024.0
-        print(f"SUCCESS [{slug}]: {mesh_count} mallas | GLB {glb_kb:.1f} KB | {len(self.piezas)} piezas fisica | {len(self.curvas)} curvas")
+        print(f"SUCCESS [{slug}]: {mesh_count} mallas | GLB {glb_kb:.1f} KB | {len(self.piezas)} piezas fisica | {len(self.curvas)} curves")
         return {"blend": blend_path, "glb": glb_path, "fbx": fbx_path, "json": json_path}

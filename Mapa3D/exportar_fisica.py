@@ -1,12 +1,12 @@
-# Exporta la fisica de la mesa de Gemini a JSON, desde el mismo generador que hace el modelo 3D.
-# No construye geometria: corre las funciones build_* de generar_mapa_pinball.py con las primitivas
-# (add_box, add_wall_segment, ...) cambiadas por unas que solo anotan su nombre y sus medidas. Asi la fisica
-# y el dibujo salen de la misma fuente: si cambia el generador, se vuelve a exportar.
+# Exports the physics of the Gemini table to JSON, from the same generator that builds the 3D model.
+# It builds no geometry: it runs the build_* functions of generar_mapa_pinball.py with the primitives
+# (add_box, add_wall_segment, ...) swapped for ones that only record their name and size. So the physics
+# and the drawing come from the same source: if the generator changes, export again.
 #
-# Coordenadas: px del prototipo de 400 x 760 (x a la derecha, y hacia el jugador, z hacia arriba).
+# Coordinates: px of the 400 x 760 prototype (x to the right, y toward the player, z up).
 #
-# Uso (Blender 4.5 o 5.x, sin ventana, no abre ni guarda ningun .blend):
-#   blender (Windows: el de Steam, C:/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe) --background --factory-startup --python exportar_fisica.py -- SALIDA.json
+# Usage (Blender 4.5 or 5.x, no window, opens or saves no .blend):
+#   blender (Windows: the Steam one, C:/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe) --background --factory-startup --python exportar_fisica.py -- OUTPUT.json
 
 import collections
 import inspect
@@ -84,8 +84,8 @@ catmull_original = gen["catmull_rom_3d"]
 
 
 def catmull_rom_3d(pts, samples_per_seg=10):
-    # anota los puntos de control de cada curva con el nombre de la variable que los guarda en el generador
-    # (ramp1_ctrl, crypt_ramp_ctrl...) o, dentro de un riel de alambre, con el nombre del riel
+    # records the control points of each curve with the name of the variable that holds them in the generator
+    # (ramp1_ctrl, crypt_ramp_ctrl...) or, inside a wire rail, with the rail's name
     quien = inspect.currentframe().f_back
     nombre = None
     if quien.f_code.co_name == "build_wireform_habitrail":
@@ -105,7 +105,7 @@ def catmull_rom_3d(pts, samples_per_seg=10):
 for k, v in list(globals().items()):
     if k.startswith("add_") or k == "catmull_rom_3d":
         gen[k] = v
-# piezas decorativas que el generador arma directo con bmesh (losas, botones del gabinete...): no son fisica
+# decorative pieces the generator builds straight with bmesh (slabs, cabinet buttons...): not physics
 gen["create_mesh_obj"] = lambda name, bm, *a, **kw: bm.free()
 gen["add_arrow_insert"] = lambda *a, **kw: None
 gen["add_torch_brazier"] = lambda *a, **kw: None
@@ -113,7 +113,7 @@ gen["add_mechanical_spinner"] = lambda name, cx, cy, z_axle, width, angle_2d, ma
     "spinner", name, x=r(cx), y=r(cy), z=r(z_axle), ancho=r(width), angulo=r(angle_2d, 4)
 )
 
-# los materiales no importan para la fisica (y build_materials depende de la version de Blender)
+# materials do not matter for physics (and build_materials depends on the Blender version)
 mats = collections.defaultdict(lambda: None)
 gen["build_cabinet_and_architecture"](mats, None)
 gen["build_walls_and_lanes"](mats, None)
@@ -122,7 +122,7 @@ gen["build_multi_level_and_rails"](mats, None, None)
 gen["build_flippers_and_balls"](mats, None)
 
 datos = {
-    "fuente": "Mapa3D/generar_mapa_pinball.py (exportado por Mapa3D/exportar_fisica.py)",
+    "fuente": "Mapa3D/generar_mapa_pinball.py (exported by Mapa3D/exportar_fisica.py)",
     "mesa": {"ancho": 400, "alto": 760},
     "niveles": {"balcon": gen["Z_BALC"], "cripta": gen["Z_CRYPT"]},
     "curvas": curvas,
@@ -130,4 +130,4 @@ datos = {
 }
 with open(salida, "w", encoding="utf-8", newline="\n") as f:
     json.dump(datos, f, ensure_ascii=False, indent=1)
-print(f"FISICA: {len(piezas)} piezas, {len(curvas)} curvas -> {salida}")
+print(f"FISICA: {len(piezas)} piezas, {len(curvas)} curves -> {salida}")

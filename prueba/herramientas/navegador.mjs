@@ -1,5 +1,5 @@
-// Opciones para abrir el Chromium de Playwright sin ventana, en la Mac o en Windows.
-// Usa el Chromium que ya esta descargado (no descarga nada). En la Mac dibuja con Metal; en Windows con D3D11.
+// Options to open Playwright's Chromium without a window, on the Mac or on Windows.
+// Uses the Chromium already downloaded (downloads nothing). On the Mac it draws with Metal; on Windows with D3D11.
 import { existsSync } from "fs";
 import { join } from "path";
 
@@ -10,7 +10,7 @@ const WIN = [join(WIN_DIR, "chromium-1223/chrome-win64/chrome.exe"), join(WIN_DI
 export function opcionesNavegador() {
   const mac = process.platform === "darwin";
   const executablePath = mac ? MAC : WIN.find((p) => existsSync(p));
-  if (!executablePath || !existsSync(executablePath)) throw new Error("No se encontro el Chromium de Playwright");
+  if (!executablePath || !existsSync(executablePath)) throw new Error("Playwright's Chromium was not found");
   return {
     executablePath,
     args: [mac ? "--use-angle=metal" : "--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"],

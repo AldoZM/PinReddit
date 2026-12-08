@@ -59,7 +59,7 @@ export function recordGame(store: KeyStore | null, score: number, where: Where):
   return { best, last, games, newBest };
 }
 
-// the game (juegoGemini.js) loads the ball saved under this same key
+// the game (game.js) loads the ball saved under this same key
 // ball used until the player picks one: the cue ball
 export const DEFAULT_BALL = 'blanca';
 

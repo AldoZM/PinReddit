@@ -16,7 +16,7 @@ const broken = {
   },
 };
 const ALL = TABLES;
-const SIN_GEMINI = TABLES.filter((t) => t !== 'gemini');
+const NO_GEMINI = TABLES.filter((t) => t !== 'gemini');
 
 void test('every table has its display name', () => {
   assert.deepEqual(TABLE_NAMES, {
@@ -45,7 +45,7 @@ void test('nothing saved, garbage, unknown or unavailable table, or blocked stor
   s.setItem('pdd_jugar', 'free:luna');
   assert.deepEqual(readPlayChoice(s, ALL), { mode: 'daily' });
   s.setItem('pdd_jugar', 'free:gemini');
-  assert.deepEqual(readPlayChoice(s, SIN_GEMINI), { mode: 'daily' });
+  assert.deepEqual(readPlayChoice(s, NO_GEMINI), { mode: 'daily' });
   assert.deepEqual(readPlayChoice(broken, ALL), { mode: 'daily' });
   assert.deepEqual(readPlayChoice(null, ALL), { mode: 'daily' });
   savePlayChoice(broken, { mode: 'daily' }); // does not throw
@@ -67,7 +67,7 @@ void test('pickTable: daily uses the post table, then the table of the day', () 
 });
 
 void test('pickTable skips tables this build does not have', () => {
-  const sin = { ...base, available: SIN_GEMINI };
+  const sin = { ...base, available: NO_GEMINI };
   assert.deepEqual(pickTable({ ...sin, query: 'gemini' }), { table: 'espacio', mode: 'daily' });
   assert.deepEqual(pickTable({ ...sin, dayTable: 'gemini' }), { table: 'ciberciudad', mode: 'daily' });
   assert.deepEqual(pickTable({ ...sin, query: 'xyz', postTable: 'xyz' }), { table: 'espacio', mode: 'daily' });

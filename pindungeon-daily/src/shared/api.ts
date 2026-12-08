@@ -1,4 +1,4 @@
-// Medicion de rendimiento que manda el cliente (src/client/telemetry.js) durante la prueba tecnica.
+// Performance measurement the client sends (src/client/telemetry.js) during the tech test.
 export type TelemetryReport = {
   label: string;
   page: string;
@@ -12,7 +12,7 @@ export type TelemetryReport = {
   dpr: number;
   gpu: string;
   visible: string;
-  oculta: number;
+  hidden: number;
   ua: string;
 };
 

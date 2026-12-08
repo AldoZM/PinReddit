@@ -1,10 +1,10 @@
 """
-Mapa 02: CIBER-CIUDAD NEON (PinReddit)
-Inspiracion de layout: abanico radial limpio de 5 tiros + rampa metalica en U central +
-rieles wireform apilados por el flanco derecho + skyline neon (arquitectura tipo John Wick,
-tematica 100% original Endesga 32).
+Map 02: NEON CYBER-CITY (PinReddit)
+Layout inspiration: a clean radial fan of 5 shots + a central metal U ramp +
+stacked wireform rails along the right flank + a neon skyline (John Wick style architecture,
+100% original theme, Endesga 32).
 
-Uso:
+Usage:
   blender --background --factory-startup --python generar_mapa_02_ciberciudad.py
 """
 
@@ -60,7 +60,7 @@ def build_materials():
 
 
 def build_skyline_backboard(b, mats, col):
-    """Skyline 3D de rascacielos ciberpunk con ventanas neon en el respaldo trasero."""
+    """3D skyline of cyberpunk skyscrapers with neon windows on the backboard."""
     b.add_box("Backboard_BaseWall", 12, 406, -30, -10, 42, 64, mats["building_dark"], col, physics=False)
     towers = [
         (22, 56, 94, mats["building_mid"], mats["cyan_glow"]),
@@ -74,25 +74,25 @@ def build_skyline_backboard(b, mats, col):
     ]
     for idx, (x0, x1, h, tmat, wmat) in enumerate(towers):
         b.add_box(f"Skyline_Tower_{idx+1}", x0, x1, -28, -11, 56, h, tmat, col, bevel=0.6, physics=False)
-        # Borde neon en la azotea
+        # Neon edge on the rooftop
         b.add_box(f"Skyline_RoofNeon_{idx+1}", x0 + 2, x1 - 2, -26, -10, h, h + 2.8, wmat, col, physics=False)
-        # Franjas de ventanas iluminadas mirando al jugador
+        # Stripes of lit windows facing the player
         for wz in range(64, h - 6, 12):
             b.add_box(f"Skyline_Win_{idx+1}_{wz}", x0 + 6, x1 - 6, -11.5, -9.0, wz, wz + 4.5, wmat, col, physics=False)
-    # Antenas en las torres mas altas
+    # Antennas on the tallest towers
     for ax, az in [(128, 108), (226, 114), (326, 104)]:
         b.add_cylinder(f"Skyline_Antenna_{ax}", ax, -19, az, az + 18, 1.4, mats["chrome"], col, segments=8, physics=False)
         b.add_sphere(f"Skyline_Beacon_{ax}", ax, -19, az + 19, 2.8, mats["pink_glow"], col, segments=10, rings=6, physics=False)
 
 
 def build_cyber_inserts(b, mats, col):
-    """Medallon holo-neon central + abanico limpio de 5 tiros radiales."""
+    """Central holo-neon medallion + a clean fan of 5 radial shots."""
     cx, cy = 200.0, 486.0
     b.add_cylinder("HoloRing_Outer", cx, cy, 0.2, 1.3, 52.0, mats["cyan_glow"], col, segments=32, physics=False)
     b.add_cylinder("HoloRing_Bed", cx, cy, 0.3, 1.6, 47.0, mats["playfield"], col, segments=32, physics=False)
     b.add_cylinder("HoloRing_Mid", cx, cy, 0.4, 1.9, 28.0, mats["pink_glow"], col, segments=28, physics=False)
     b.add_cylinder("HoloRing_Core", cx, cy, 0.5, 2.2, 23.0, mats["building_dark"], col, segments=28, physics=False)
-    # 8 nodos de contratos alrededor del anillo
+    # 8 contract nodes around the ring
     for k in range(8):
         ang = k * math.pi / 4.0
         nx, ny = cx + math.cos(ang) * 37.5, cy + math.sin(ang) * 37.5
@@ -100,7 +100,7 @@ def build_cyber_inserts(b, mats, col):
         b.add_cylinder(f"HoloNode_Bezel_{k+1}", nx, ny, 0.8, 2.0, 5.2, mats["chrome"], col, segments=12, physics=False)
         b.add_cylinder(f"HoloNode_Glow_{k+1}", nx, ny, 1.0, 2.6, 3.6, gmat, col, segments=12, physics=False)
 
-    # 5 tiros en abanico radial (tipo John Wick: leibles de un vistazo desde los flippers!)
+    # 5 shots in a radial fan (John Wick style: readable at a glance from the flippers!)
     fan_shots = [
         # (nombre, origen_x, origen_y, angulo_rad, color)
         ("LeftOrbit", 56, 430, -math.pi * 0.54, mats["green_glow"]),
@@ -118,38 +118,38 @@ def build_cyber_inserts(b, mats, col):
 
 
 def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, col_rails):
-    # --- 1) Guia de orbita izquierda + Spinner mecanico ---
-    # Deja canal amplio >=34 px entre Wall_Left (x=20) y este muro guia (x=64)
+    # --- 1) Left orbit guide + mechanical Spinner ---
+    # Leaves a wide channel >=34 px between Wall_Left (x=20) and this guide wall (x=64)
     b.add_wall_segment("Guide_LeftOrbit_Inner", 64, 240, 64, 340, 0, 24, 6.0, mats["wall_outer"], col_walls, cap_posts=True, cap_mat=mats["cyan_glow"])
     b.add_mechanical_spinner("Spinner_LeftOrbit", 42, 295, 21.0, 24.0, 0.0, mats["chrome"], mats["cyan_glow"], col_targets)
     # wedge from the guide to the top of R1's side walls (the game caps them in a V at about (84, 268)):
     # the ball rolls off toward the playfield instead of resting between the guide and the cap
     b.add_extruded_polygon("Guide_LeftOrbit_Wedge", [(66.0, 248.0), (88.0, 266.0), (74.0, 282.0), (66.0, 282.0)], 0.0, 22.0, mats["wall_outer"], col_walls, bevel=0.4, physics=True)
 
-    # --- 2) Bolsillo de 3 Pop Bumpers Cyber arriba-izquierda (separacion >=68 px entre centros!) ---
+    # --- 2) Pocket of 3 Cyber Pop Bumpers top-left (>=68 px between centers!) ---
     b.build_pop_bumper("Bumper_Cyber1", 108, 126, mats["bumper_skirt"], mats["cyan_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=18.0)
     b.build_pop_bumper("Bumper_Cyber2", 178, 114, mats["bumper_skirt"], mats["pink_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=18.0)
     b.build_pop_bumper("Bumper_Cyber3", 142, 184, mats["bumper_skirt"], mats["amber_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=18.0)
 
-    # --- 3) Boveda / Banco central-izquierdo de 3 blancos (estilo caja de armas / contrato) ---
+    # --- 3) Vault / center-left Bank of 3 targets (weapon box / contract style) ---
     # 8 px left of where it was: leaves a 22 px channel along R2's left wall (a 14 px slit held the ball)
     b.add_wall_segment("Vault_BackWall", 114, 250, 166, 236, 0, 26, 8.0, mats["vault_body"], col_walls, cap_posts=True, cap_mat=mats["amber_glow"])
     for idx, (tx, ty) in enumerate([(124, 262), (141, 257), (158, 252)]):
         b.build_target_box(f"Chest_Center_{idx+1}", tx, ty, 13.0, 8.0, -0.26, mats["vault_body"], mats["amber_glow"], col_targets, h=19.0)
 
-    # --- 4) Torre Rascacielos / Jaula Multiball Lock arriba-derecha (x=276..314, y=165..220) ---
-    # Bloque solido con inclinacion frontal y torre luminosa encima
+    # --- 4) Skyscraper Tower / Multiball Lock cage top-right (x=276..314, y=165..220) ---
+    # Solid block with a tilted front and a glowing tower on top
     b.add_box("TowerLock_Base", 276, 314, 165, 220, 0, 44, mats["building_dark"], col_targets, bevel=1.2, physics=True)
     b.add_roof("TowerLock_BaseRoof", 276, 314, 165, mats["building_dark"], col_targets, h=44.0)  # its flat top held the ball
     b.add_box("TowerLock_Upper", 280, 310, 170, 215, 44, 86, mats["building_mid"], col_targets, bevel=1.0, physics=False)
     for tz in (52, 64, 76):
         b.add_box(f"TowerLock_Win_{tz}", 278, 312, 168, 217, tz, tz + 5.0, mats["amber_glow"], col_targets, physics=False)
     b.add_box("TowerLock_Crown", 284, 306, 174, 211, 86, 94, mats["pink_glow"], col_targets, physics=False)
-    # 3 Blancos laterales a la izquierda del edificio (Hazard_R1..3)
+    # 3 side targets to the left of the building (Hazard_R1..3)
     for idx, hy in enumerate((250, 276, 302)):
         b.build_target_box(f"Hazard_R{idx+1}", 334, hy, 9.0, 16.0, 0.0, mats["vault_body"], mats["pink_glow"], col_targets, h=18.0)
 
-    # 3 Blancos en pared izquierda baja (Hazard_L1..3) + Medallas centrales
+    # 3 targets on the low left wall (Hazard_L1..3) + central Medals
     for idx, hy in enumerate((455, 482, 509)):
         b.build_target_box(f"Hazard_L{idx+1}", 30, hy, 9.0, 16.0, 0.0, mats["vault_body"], mats["cyan_glow"], col_targets, h=18.0)
     # wedges over both banks: a ball falling on them slides back into play (was resting on the top target)
@@ -161,8 +161,8 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
     b.add_cone_frustum("Kickout_OuterRing", kx, ky, 0.4, 3.0, 16.0, 13.5, mats["cyan_glow"], col_targets, segments=20, physics=True)
     b.add_cylinder("Kickout_Hole", kx, ky, 0.2, 2.2, 11.0, mats["drain"], col_targets, segments=18, physics=False)
 
-    # --- 5) RAMPA #1 (Izquierda -> Domo Ciber -> Wireform perimetral izquierdo -> Inlane Izq) ---
-    # Entrada en x=94, y=348 (>=70 px desde pared izquierda -> cero callejon estrecho!)
+    # --- 5) RAMP #1 (Left -> Cyber Dome -> left perimeter Wireform -> Left Inlane) ---
+    # Entrance at x=94, y=348 (>=70 px from the left wall -> no narrow alley!)
     ramp1_ctrl = [
         (96.0, 355.0, 2.0),
         (86.0, 280.0, 26.0),
@@ -174,11 +174,11 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
         deck_mat=mats["ramp_deck"], wall_mat=mats["ramp_wall"], trim_mat=mats["cyan_glow"], glow_mat=mats["cyan_glow"],
         col=col_levels, half_width=13.0, wall_h=11.0, pillar_indices=[14, 22], pillar_mat=mats["chrome"],
     )
-    # Domo Ciber en el giro superior izquierdo (estetica del domo cromado de John Wick!)
+    # Cyber Dome at the top-left turn (the look of the John Wick chrome dome!)
     b.add_sphere("CyberDome_Shell", 58.0, 146.0, 60.0, 18.0, mats["steel"], col_levels, segments=20, rings=12, physics=False)
     b.add_cylinder("CyberDome_NeonRing", 58.0, 146.0, 58.0, 63.0, 19.5, mats["pink_glow"], col_levels, segments=20, physics=False)
 
-    # Wireform de regreso pegado al muro izquierdo -> entra limpio al INLANE izquierdo (x=78, dentro de x=62!)
+    # Return wireform hugging the left wall -> enters the left INLANE cleanly (x=78, inside x=62!)
     wf_left = [
         (68.0, 162.0, 55.0),
         (46.0, 215.0, 48.0),
@@ -193,8 +193,8 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
         col=col_rails, stanchion_indices=[10, 24], stanchion_mat=mats["chrome"],
     )
 
-    # --- 6) RAMPA #2 (ICÓNICA RAMPA METÁLICA EN U CENTRAL -> WIREFORM APILADO DERECHO!) ---
-    # Sube recto por el centro y gira en U limpia arriba-centro hacia la pila de rieles derecha!
+    # --- 6) RAMP #2 (ICONIC CENTRAL METAL U RAMP -> RIGHT STACKED WIREFORM!) ---
+    # Goes straight up the center and makes a clean U turn top-center toward the right stack of rails!
     ramp_u_ctrl = [
         (200.0, 336.0, 2.0),
         (202.0, 248.0, 30.0),
@@ -210,7 +210,7 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
         col=col_levels, half_width=13.5, wall_h=12.0, pillar_indices=[16, 30, 42], pillar_mat=mats["chrome"],
     )
 
-    # Wireform superior derecho (apilado pegado al divisor x=346 -> centro 100% despejado!)
+    # Top right wireform (stacked against the divider x=346 -> center 100% clear!)
     wf_right_top = [
         (342.0, 175.0, 55.0),
         (346.0, 285.0, 46.0),
@@ -224,7 +224,7 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
         col=col_rails, stanchion_indices=[8, 18], stanchion_mat=mats["chrome"],
     )
 
-    # --- 7) RAMPA #3 (Derecha corta -> sube a la Torre -> Wireform inferior derecho) ---
+    # --- 7) RAMP #3 (Short right -> up to the Tower -> lower right Wireform) ---
     ramp_r_ctrl = [
         (256.0, 352.0, 2.0),
         (274.0, 290.0, 24.0),
@@ -248,7 +248,7 @@ def build_cyber_playfield_features(b, mats, col_walls, col_targets, col_levels, 
         col=col_rails, stanchion_indices=[10], stanchion_mat=mats["chrome"],
     )
 
-    # Bolas de muestra en niveles elevados (se ocultan automaticamente en juegoGemini.js por prefijo Pinball_)
+    # Sample balls on raised levels (hidden automatically in juegoGemini.js by the Pinball_ prefix)
     b.add_sphere("Pinball_UTurnApex", 258.0, 68.0, 77.0, 10.0, mats["chrome"], col_levels, segments=18, rings=10, physics=False)
 
 

@@ -1,9 +1,9 @@
-// PRUEBA TECNICA (se tira): la mesa en 3D dibujada como pixel art.
-// 1) Se dibuja la escena a resolucion baja (LW x LH) en una imagen intermedia con profundidad.
-// 2) Un efecto final pasa cada pixel al color mas cercano de Endesga 32 (con tramado ordenado) y pone un
-//    contorno de 1 pixel donde una pieza queda delante de otra.
-// 3) El canvas se amplia con CSS sin suavizar (image-rendering: pixelated).
-// Coordenadas: la mesa usa px (x, y hacia el jugador, z arriba); en three: X = x - 256, Y = z, Z = y - 448.
+// TECH TEST (to be thrown away): the 3D table drawn as pixel art.
+// 1) The scene is drawn at low resolution (LW x LH) into an intermediate image with depth.
+// 2) A final pass maps each pixel to the closest Endesga 32 color (with ordered dithering) and adds a
+//    1 pixel outline where one piece is in front of another.
+// 3) The canvas is scaled up with CSS without smoothing (image-rendering: pixelated).
+// Coordinates: the table uses px (x, y toward the player, z up); in three: X = x - 256, Y = z, Z = y - 448.
 import * as THREE from "three";
 import { TABLE_W, TABLE_H, WALLS, WALL_HEIGHTS, BUMPERS, FLIPPERS, RAIL } from "./table.js";
 import { TUNING } from "./physics.js";
@@ -18,7 +18,7 @@ const E32 = [
   "262b44", "181425", "ff0044", "68386c", "b55088", "f6757a", "e8b796", "c28569",
 ];
 
-// toon: la luz en 3 escalones planos (sombra, medio, luz), sin degradado
+// toon: the light in 3 flat steps (shadow, mid, light), no gradient
 const GRADIENT = (() => {
   const t = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
   t.minFilter = t.magFilter = THREE.NearestFilter;
@@ -50,7 +50,7 @@ function pixelTexture(canvas, repeatX = 1, repeatY = 1) {
   return t;
 }
 
-// un cuadro de 32x32 del atlas de la cripta (16 columnas)
+// a 32x32 tile of the crypt atlas (16 columns)
 function tileCanvas(atlas, index) {
   const c = document.createElement("canvas");
   c.width = c.height = 32;
@@ -59,7 +59,7 @@ function tileCanvas(atlas, index) {
 }
 
 function shrinkable(t) {
-  // el piso se ve a ~la mitad de su tamano: promediar al encoger (mipmaps), nitido al ampliar
+  // the floor is seen at ~half its size: average when shrinking (mipmaps), sharp when enlarging
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.anisotropy = 4;
@@ -77,7 +77,7 @@ function floorTexture(atlas) {
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let r = 0; r < TABLE_H / 32; r++) {
     for (let col = 0; col < TABLE_W / 32; col++) {
-      // pisos 0..5 sin sombra de muro (indices 2, 10, 18, 26, 34, 42) y a veces un adorno (50..55)
+      // floors 0..5 without wall shadow (indices 2, 10, 18, 26, 34, 42) and sometimes an ornament (50..55)
       let idx = 2 + 8 * Math.floor(rnd() * 6);
       if (rnd() < 0.06) idx = 50 + Math.floor(rnd() * 6);
       g.drawImage(atlas, (idx % 16) * 32, Math.floor(idx / 16) * 32, 32, 32, col * 32, r * 32, 32, 32);
@@ -97,8 +97,8 @@ export const PALETTE_SHADER = {
     far: { value: 4000 },
     flash: { value: 0 },
     flashColor: { value: new THREE.Color("#ffffff") },
-    drainPulso: { value: 0 },
-    feverPulso: { value: 0 },
+    drainPulse: { value: 0 },
+    feverPulse: { value: 0 },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `
@@ -129,15 +129,15 @@ export const PALETTE_SHADER = {
       vec2 px = 1.0 / res;
       vec3 c = toSRGB(texture2D(tColor, vUv).rgb);
       float dith = (bayer(gl_FragCoord.xy) - 0.5) * 0.03;
-      // 1) silueta: este pixel es la orilla de algo que esta delante de lo que lo rodea
+      // 1) silhouette: this pixel is the edge of something in front of what surrounds it
       float d0 = lin(texture2D(tDepth, vUv).r);
       float dn = max(max(lin(texture2D(tDepth, vUv + vec2(px.x, 0.0)).r), lin(texture2D(tDepth, vUv - vec2(px.x, 0.0)).r)),
                      max(lin(texture2D(tDepth, vUv + vec2(0.0, px.y)).r), lin(texture2D(tDepth, vUv - vec2(0.0, px.y)).r)));
-      // contorno de color (guia de pixel art de PinDungeon): un tono muy oscuro del color de la pieza, no negro;
-      // asi lo delgado (el alambre del riel) sigue leyendose como metal
+      // color outline (PinDungeon pixel art guide): a very dark tone of the piece's color, not black;
+      // so thin things (the rail wire) still read as metal
       if (dn - d0 > 14.0) { gl_FragColor = vec4(nearestColor(c * 0.58), 1.0); return; }
-      // 2) orilla interna: la cara cambia de direccion (por ejemplo, tapa y frente de un muro) -> un tono
-      //    mas oscuro del mismo color, no negro, como en el pixel art hecho a mano
+      // 2) inner edge: the face changes direction (for example, top and front of a wall) -> a darker
+      //    tone of the same color, not black, as in hand-made pixel art
       vec3 n0 = nrm(vUv);
       float edge = 0.0;
       vec2 nb[2]; nb[0] = vec2(-px.x, 0.0); nb[1] = vec2(0.0, px.y);
@@ -175,7 +175,7 @@ export class Renderer {
       magFilter: THREE.NearestFilter,
       depthTexture: new THREE.DepthTexture(LW, LH),
     });
-    // pasada de normales (la direccion de cada cara) para las orillas internas del toon
+    // normals pass (the direction of each face) for the inner edges of the toon
     this.rtN = new THREE.WebGLRenderTarget(LW, LH, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.normalMat = new THREE.MeshNormalMaterial();
     this.post = new THREE.Scene();
@@ -200,10 +200,10 @@ export class Renderer {
   }
 
   async build(table) {
-    const atlas = await loadImage("assets/cripta_atlas.png");
+    const atlas = await loadImage("assets/crypt_atlas.png");
     const bumperImg = await loadImage("assets/bumper.png");
 
-    // piso
+    // floor
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(TABLE_W, TABLE_H),
       toon({ map: floorTexture(atlas) })
@@ -212,9 +212,9 @@ export class Renderer {
     floor.receiveShadow = true;
     this.scene.add(floor);
 
-    // muros: cada tramo es una caja; arriba la tapa del muro, a los lados el frente de la cripta
-    const tapa = tileCanvas(atlas, 63);
-    const frente = tileCanvas(atlas, 57);
+    // walls: each stretch is a box; the wall top on top, the crypt front on the sides
+    const lid = tileCanvas(atlas, 63);
+    const front = tileCanvas(atlas, 57);
     WALLS.forEach((line, wi) => {
       const h = WALL_HEIGHTS[wi];
       const thick = wi === 0 ? 30 : 8;
@@ -225,13 +225,13 @@ export class Renderer {
         if (len < 0.5) continue;
         const dx = (x1 - x0) / len;
         const dy = (y1 - y0) / len;
-        // el contorno crece hacia afuera (a la izquierda de su sentido); los demas, centrados
+        // the outline grows outward (to the left of its direction); the others, centered
         const off = wi === 0 ? thick / 2 : 0;
         const cx = (x0 + x1) / 2 + dy * off;
         const cy = (y0 + y1) / 2 - dx * off;
-        const top = toon({ map: shrinkable(pixelTexture(tapa, (len + 2) / 32, thick / 32)) });
-        const side = toon({ map: shrinkable(pixelTexture(frente, (len + 2) / 32, h / 32)) });
-        const end = toon({ map: shrinkable(pixelTexture(frente, thick / 32, h / 32)) });
+        const top = toon({ map: shrinkable(pixelTexture(lid, (len + 2) / 32, thick / 32)) });
+        const side = toon({ map: shrinkable(pixelTexture(front, (len + 2) / 32, h / 32)) });
+        const end = toon({ map: shrinkable(pixelTexture(front, thick / 32, h / 32)) });
         const box = new THREE.Mesh(new THREE.BoxGeometry(len + 2, h, thick), [end, end, top, top, side, side]);
         box.position.copy(toV(cx, cy, h / 2));
         box.rotation.y = -Math.atan2(dy, dx);
@@ -240,7 +240,7 @@ export class Renderer {
       }
     });
 
-    // bumpers: cilindro de metal con la cara del bumper de la cripta encima (cuadro 0 normal, 1 golpe)
+    // bumpers: metal cylinder with the face of the crypt bumper on top (tile 0 normal, 1 hit)
     this.bumperMeshes = BUMPERS.map((b) => {
       const frames = [0, 1].map((k) => {
         const c = document.createElement("canvas");
@@ -267,20 +267,20 @@ export class Renderer {
       return { def: b, group: g, topMat, frames };
     });
 
-    // paletas: cuerpo de metal claro con puntas redondas, liga de goma verde alrededor y tornillo dorado
+    // flippers: light metal body with round tips, a green rubber band around and a golden screw
     const flipperOutline = (dir, grow) => {
-      // contorno de la paleta de PinDungeon (base r 11 en el eje, punta r 6 a 76 px), crecido "grow" px
+      // outline of the PinDungeon flipper (base r 11 at the axle, tip r 6 at 76 px), grown "grow" px
       const rb = 11 + grow;
       const rt = 6 + grow;
       const L = 76;
-      const a = Math.asin((rb - rt) / L); // angulo de las rectas tangentes a los dos circulos
+      const a = Math.asin((rb - rt) / L); // angle of the lines tangent to both circles
       const pts = [];
       for (let i = 0; i <= 10; i++) {
-        const t = -Math.PI / 2 - a + ((Math.PI + 2 * a) * i) / 10; // punta: de abajo a arriba por la derecha
+        const t = -Math.PI / 2 - a + ((Math.PI + 2 * a) * i) / 10; // tip: from bottom to top on the right
         pts.push([L + Math.cos(t + Math.PI) * -rt, Math.sin(t + Math.PI) * -rt]);
       }
       for (let i = 0; i <= 16; i++) {
-        const t = Math.PI / 2 + a + ((Math.PI - 2 * a) * i) / 16; // base: de arriba a abajo por la izquierda
+        const t = Math.PI / 2 + a + ((Math.PI - 2 * a) * i) / 16; // base: from top to bottom on the left
         pts.push([Math.cos(t) * rb, Math.sin(t) * rb]);
       }
       const shape = new THREE.Shape();
@@ -293,7 +293,7 @@ export class Renderer {
     };
     const slab = (shape, z0, h) => {
       const g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 8 });
-      g.rotateX(Math.PI / 2); // forma en el plano de la mesa, grosor hacia arriba
+      g.rotateX(Math.PI / 2); // shape on the table plane, thickness upward
       g.translate(0, z0 + h, 0);
       return g;
     };
@@ -311,7 +311,7 @@ export class Renderer {
       return { fl, mesh: g };
     });
 
-    // riel: dos alambres, travesanos y postes al piso
+    // rail: two wires, crossbars and posts to the floor
     const path = table.rail;
     const steel = toon({ color: "#ffffff" });
     const dark = toon({ color: "#8b9bb4" });
@@ -342,11 +342,11 @@ export class Renderer {
       }
     }
 
-    // bola
+    // ball
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(TUNING.ballRadius, 16, 12), toon({ color: "#c0cbdc" }));
     this.ball.castShadow = true;
     const glint = new THREE.Mesh(new THREE.SphereGeometry(3, 8, 6), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
-    glint.position.set(-4.5, 8, 4); // del lado de la luz y de la camara
+    glint.position.set(-4.5, 8, 4); // on the side of the light and the camera
     this.ball.add(glint);
     this.scene.add(this.ball);
   }

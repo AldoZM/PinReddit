@@ -1545,7 +1545,7 @@
     "GrandPiano_Lid_Panel",
     "GrandPiano_Lid_GoldTrim"
    ],
-   "descripcion": "Rampa del Arpa bajo la tapa del Gran Piano: pulsa la tapa y sigue por el alambre bajo el puente del organo hasta el palco lateral."
+   "descripcion": "Harp Ramp under the Grand Piano lid: it presses the lid and goes on along the wire under the organ bridge to the side box."
   },
   {
    "id": "palco_lateral",
@@ -1568,7 +1568,7 @@
     "Palco_Lamp_2_Dome",
     "Palco_Lamp_3_Dome"
    ],
-   "descripcion": "Palco de teatro en el muro izquierdo (segundo piso): R1 y R2 terminan en su lock; cada llegada prende una de 3 lamparas, la tercera da SYMPHONY; la bola baja al carril izquierdo."
+   "descripcion": "Theater box on the left wall (second floor): R1 and R2 end in its lock; each arrival lights one of 3 lamps, the third gives SYMPHONY; the ball drops to the left lane."
   },
   {
    "id": "organ_loft_skybridge",
@@ -1580,7 +1580,7 @@
     "OrganLoft_Lamp_215_Dome",
     "OrganLoft_Lamp_254_Dome"
    ],
-   "descripcion": "Puente aereo frente al organo de 21 tubos: enciende luces del coro y baja por la derecha compartiendo el alambre de R4."
+   "descripcion": "Sky bridge in front of the 21-pipe organ: it lights the choir lights and goes down the right sharing the R4 wire."
   },
   {
    "id": "keyboard_ramp_glissando",
@@ -1602,7 +1602,7 @@
     "R4_KeyboardFlankRamp_WhiteKey_11",
     "R4_KeyboardFlankRamp_WhiteKey_12"
    ],
-   "descripcion": "Rampa-teclado de 2 octavas: dispara glissando ascendente iluminando teclas."
+   "descripcion": "2-octave keyboard ramp: it fires a rising glissando that lights the keys."
   },
   {
    "id": "conservatory_balcony_loop",
@@ -1612,7 +1612,7 @@
    "mallas_animables": [
     "TrebleDome_BaseRing"
    ],
-   "descripcion": "Balcon superior izquierdo del conservatorio: activa modo Soloist."
+   "descripcion": "Top left balcony of the conservatory: turns on Soloist mode."
   },
   {
    "id": "resonance_scoop_vuk",
@@ -1627,7 +1627,7 @@
    "mallas_animables": [
     "ResonanceScoop_GlowRing"
    ],
-   "descripcion": "Scoop acustico central -> Gran Piano -> retorno por 3er riel derecho."
+   "descripcion": "Central acoustic scoop -> Grand Piano -> return through the 3rd right rail."
   }
  ]
 }

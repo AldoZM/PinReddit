@@ -25,7 +25,7 @@ const broken = {
     throw new Error('blocked');
   },
 };
-const HOY: Where = { mode: 'daily', key: 't3_hoy' };
+const TODAY: Where = { mode: 'daily', key: 't3_hoy' };
 
 void test('dailyKey is the post, or the UTC date outside Reddit', () => {
   assert.equal(dailyKey('t3_abc', 0), 't3_abc');
@@ -38,8 +38,8 @@ void test('records start at zero', () => {
 
 void test('a daily game keeps the best of that post, the last and counts games', () => {
   const s = memory();
-  assert.deepEqual(recordGame(s, 1200, HOY), { best: 1200, last: 1200, games: 1, newBest: true });
-  assert.deepEqual(recordGame(s, 800, HOY), { best: 1200, last: 800, games: 2, newBest: false });
+  assert.deepEqual(recordGame(s, 1200, TODAY), { best: 1200, last: 1200, games: 1, newBest: true });
+  assert.deepEqual(recordGame(s, 800, TODAY), { best: 1200, last: 800, games: 2, newBest: false });
   assert.deepEqual(readRecords(s, 't3_hoy'), { best: 1200, last: 800, games: 2 });
 });
 
@@ -68,7 +68,7 @@ void test('the old global best is ignored', () => {
 });
 
 void test('a zero score is not a new best', () => {
-  assert.equal(recordGame(memory(), 0, HOY).newBest, false);
+  assert.equal(recordGame(memory(), 0, TODAY).newBest, false);
 });
 
 void test('garbage in storage reads as zero', () => {
@@ -82,7 +82,7 @@ void test('garbage in storage reads as zero', () => {
 
 void test('blocked or missing storage never throws', () => {
   assert.deepEqual(readRecords(broken, 't3_hoy'), { best: 0, last: 0, games: 0 });
-  assert.equal(recordGame(broken, 500, HOY).best, 500);
+  assert.equal(recordGame(broken, 500, TODAY).best, 500);
   assert.equal(recordGame(broken, 500, { mode: 'free', table: 'templo' }).best, 500);
   assert.deepEqual(readRecords(null, 't3_hoy'), { best: 0, last: 0, games: 0 });
   assert.equal(readTableBest(null, 'templo'), 0);

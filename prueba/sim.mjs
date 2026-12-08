@@ -1,5 +1,5 @@
-// PRUEBA TECNICA: sonda sin ventana. Un bot lanza y mueve las paletas cuando la bola baja cerca de ellas.
-// Mide: si el lanzamiento llega a la mesa, atorones, toques de bumper y cuantas veces sube el riel.
+// TECH TEST: windowless probe. A bot launches and moves the flippers when the ball comes down near them.
+// Measures: whether the launch reaches the table, stuck spots, bumper hits and how many times it climbs the rail.
 import { Table, PX } from "./src/physics.js";
 import { FLIPPERS } from "./src/table.js";
 
@@ -46,7 +46,7 @@ while (launches < LAUNCHES && time < LAUNCHES * 60) {
   });
   t.step(DT);
   time += DT;
-  // atoron: la bola casi no se mueve 3 s fuera del carril
+  // stuck: the ball barely moves for 3 s outside the lane
   if (lastP && !t.inLane && Math.hypot(p.x - lastP.x, p.y - lastP.y) < 0.05) {
     still += DT;
     if (still > 3) {
@@ -58,7 +58,7 @@ while (launches < LAUNCHES && time < LAUNCHES * 60) {
   lastP = p;
 }
 const s = t.stats;
-console.log(`lanzamientos: ${launches}, llegaron a la mesa: ${launchedReach}`);
-console.log(`tiempo simulado: ${time.toFixed(0)} s, atorones: ${stuck}, bolas perdidas: ${s.drains}`);
+console.log(`lanzamientos: ${launches}, reached the table: ${launchedReach}`);
+console.log(`tiempo simulado: ${time.toFixed(0)} s, atorones: ${stuck}, balls lost: ${s.drains}`);
 console.log(`bumpers: ${s.bumperHits}`);
-console.log(`riel: entradas ${s.railTries}, subidas completas ${s.railRides}, se regreso ${s.railBacks}, altura max ${maxRailZ.toFixed(0)} px`);
+console.log(`rail: entries ${s.railTries}, subidas completas ${s.railRides}, came back ${s.railBacks}, altura max ${maxRailZ.toFixed(0)} px`);

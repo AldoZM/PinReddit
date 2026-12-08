@@ -1,12 +1,12 @@
 """
-Kit compartido de hardware de pinball profesional (nivel Stern Pro) para Mapa3D/mapas/:
-  - Escudos de plastico multicapa flotando sobre postes hexagonales cromados + domos flasher
-  - Arcos marquesina luminosos con focos en entradas de rampas y orbitas
-  - Rampas curvas amplias (acero, terciopelo, teclado 3D de 2 octavas, puente con traviesas)
-  - Wireforms apilados y espirales helicoidales 3D (corkscrew)
-  - Manifold desviador de acero con 5 dedos cromados
-  - Teclados 3D orientables a cualquier angulo, notas musicales 3D, pistas de inserts luminosos
-  - Base inferior estandarizada 100% libre de atorones (compatible con mesaAGY.js, plunger3d.js, ledsRiel.js)
+Shared kit of professional pinball hardware (Stern Pro level) for Mapa3D/mapas/:
+  - Multilayer plastic shields floating on chrome hex posts + flasher domes
+  - Glowing marquee arches with bulbs at the entrances of ramps and orbits
+  - Wide curved ramps (steel, velvet, 2-octave 3D keyboard, bridge with ties)
+  - Stacked wireforms and 3D helical spirals (corkscrew)
+  - Steel diverter manifold with 5 chrome fingers
+  - 3D keyboards that can face any angle, 3D music notes, lanes of glowing inserts
+  - Standardized lower base 100% free of stuck spots (compatible with mesaAGY.js, plunger3d.js, ledsRiel.js)
 """
 
 import math
@@ -88,7 +88,7 @@ def add_circle_insert(b, name, cx, cy, radius, glow_mat, bezel_mat, col):
 
 
 def add_shot_insert_trail(b, prefix, pts_2d, size, mats_seq, bezel_mat, col, style="circle"):
-    """Cadena de inserts luminosos guiando visualmente cada tiro de rampa u orbita."""
+    """Chain of glowing inserts that visually guide each ramp or orbit shot."""
     for idx, (x, y) in enumerate(pts_2d):
         gmat = mats_seq[idx % len(mats_seq)]
         if style == "diamond":
@@ -125,7 +125,7 @@ def add_music_note_3d(b, name, cx, cy, cz, scale, angle_rad, mat, col, double_be
 
 
 def add_flasher_dome(b, name, cx, cy, cz, radius, base_mat, dome_mat, col):
-    """Domo flasher estilo maquina moderna Stern sobre collarin cromado."""
+    """Modern Stern-style flasher dome on a chrome collar."""
     b.add_cylinder(f"{name}_Collar", cx, cy, cz, cz + 2.4, radius * 1.15, base_mat, col, segments=16, physics=False)
     b.add_sphere(f"{name}_Dome", cx, cy, cz + 2.6, radius, dome_mat, col, segments=16, rings=10, physics=False)
 
@@ -135,8 +135,8 @@ def add_plastic_shield(
     accent_mat=None, post_indices=None, dome_xy=None, dome_mat=None
 ):
     """
-    Escudo de plastico ilustrado de pinball montado sobre postes cromados a Z=z_plate (100% visual,
-    sin interferir con la fisica del piso -> agrega enorme densidad visual profesional!).
+    Illustrated pinball plastic shield mounted on chrome posts at Z=z_plate (100% visual,
+    it does not touch the floor physics -> adds a lot of professional visual density!).
     """
     b.add_extruded_polygon(f"{name}_Plate", pts_2d, z_plate, z_plate + 2.6, body_mat, col, bevel=0.35, physics=False)
     rim = [Vector((x, y, z_plate + 2.9)) for (x, y) in pts_2d] + [Vector((pts_2d[0][0], pts_2d[0][1], z_plate + 2.9))]
@@ -157,7 +157,7 @@ def add_plastic_shield(
 
 
 def add_manifold_hub(b, name, cx, cy, cz, body_mat, chrome_mat, glow_l, glow_r, col, angle_deg=0.0):
-    """Manifold desviador metalico de 5 dedos cromados y 2 LEDs de ruta donde convergen rampas."""
+    """Metal diverter manifold with 5 chrome fingers and 2 route LEDs where ramps meet."""
     ang = math.radians(angle_deg)
     add_oriented_box(b, f"{name}_Deck", cx, cy, 34.0, 26.0, cz - 2.0, cz + 6.0, ang, body_mat, col, bevel=0.8)
     add_oriented_box(b, f"{name}_Cap", cx, cy, 32.0, 24.0, cz + 5.8, cz + 8.5, ang, chrome_mat, col, bevel=0.5)
@@ -193,8 +193,8 @@ def build_pro_ramp(
     marquee_bulbs=3, record=True
 ):
     """
-    Rampa Pro de pinball con arco marquesina de focos, aleta de entrada cromada, costillas laterales
-    y 4 acabados: 'plain', 'keyboard' (teclas 3D 2-3 reales), 'strings' (cuerdas doradas), 'slats' (puente).
+    Pro pinball ramp with a marquee arch of bulbs, a chrome entrance flap, side ribs
+    and 4 finishes: 'plain', 'keyboard' (real 2-3 3D keys), 'strings' (golden strings), 'slats' (bridge).
     """
     if record:
         b.record_curve(name, ctrl_pts)
@@ -215,7 +215,7 @@ def build_pro_ramp(
         b.add_ribbon_track(f"{name}_{tag}", w_pts, 1.35, wall_h, wall_mat, col)
         b.add_tube_along_points(f"{name}_{tag}Rim", t_pts, 1.3, rim_mat, col, sides=6)
 
-    # Aleta de entrada + arco marquesina con focos luminosos!
+    # Entrance flap + marquee arch with glowing bulbs!
     p0, p1 = pts[0], pts[min(2, n - 1)]
     dx, dy = p1.x - p0.x, p1.y - p0.y
     ln = math.hypot(dx, dy) or 1.0
@@ -241,7 +241,7 @@ def build_pro_ramp(
         by = ep_l[1] + (ep_r[1] - ep_l[1]) * bt
         b.add_sphere(f"{name}_GateBulb_{bi}", bx, by, 29.5, 2.2, glow_mat, col, segments=10, rings=6, physics=False)
 
-    # Aros estructurales sobre la rampa (estilo tunel/costilla de rampa Stern!)
+    # Structural hoops over the ramp (Stern ramp tunnel/rib style!)
     for idx in range(7, n - 4, 8):
         p = pts[idx]
         p_n = pts[min(idx + 1, n - 1)]
@@ -346,7 +346,7 @@ def build_pro_wireform(
 
 
 def make_helix_points(cx, cy, radius, z_top, z_bot, start_deg, turns, steps=14):
-    """Genera puntos de control para una espiral helicoidal 3D (corkscrew)."""
+    """Makes the control points of a 3D helical spiral (corkscrew)."""
     pts = []
     for i in range(steps + 1):
         t = i / steps
@@ -357,10 +357,10 @@ def make_helix_points(cx, cy, radius, z_top, z_bot, start_deg, turns, steps=14):
 
 def build_standard_lower_playfield(b, theme, col_walls, col_play):
     """
-    Base inferior 100% validada (0 atorones, 98-100% lanzador, compatible mesaAGY.js + plunger3d.js):
-      - Paredes exteriores, LaunchLane, compuerta one-way, plunger abierto, LEDs skill shot
-      - Inlanes/Outlanes amplios (y=556..628), embudos tangentes, slingshots con escudos plasticos + domos
-      - Flippers en (119,666)/(263,666), poste central activo en (191,686) y Pinball_LaunchLane
+    Lower base 100% validated (0 stuck spots, 98-100% launcher, compatible with mesaAGY.js + plunger3d.js):
+      - Outer walls, LaunchLane, one-way gate, open plunger, skill shot LEDs
+      - Wide Inlanes/Outlanes (y=556..628), tangent funnels, slingshots with plastic shields + domes
+      - Flippers at (119,666)/(263,666), active center post at (191,686) and Pinball_LaunchLane
     """
     b.add_wall_segment("Wall_Left_Main", 20, 128, 20, 700, 0, 34, 7.0, theme["wall"], col_walls, physics=True)
     b.add_wall_segment("Wall_Left_TopRail", 20, 128, 20, 700, 34, 37.5, 4.5, theme["rail_l"], col_walls, physics=False)
@@ -385,7 +385,7 @@ def build_standard_lower_playfield(b, theme, col_walls, col_play):
     spring_pts = [Vector((380 + math.cos(k / 35.0 * 12 * math.pi) * 5.2, 712 + (k / 35.0) * 50.0, 10.2 + math.sin(k / 35.0 * 12 * math.pi) * 5.2)) for k in range(36)]
     b.add_tube_along_points("Plunger_Spring", spring_pts, 1.0, theme["spring"], col_walls, sides=5)
 
-    # Inlanes / Outlanes amplios con escudos luminosos arriba de los divisores!
+    # Wide Inlanes / Outlanes with glowing shields above the dividers!
     b.add_wall_segment("Divider_Inlane_Left", 59.0, 556.0, 59.0, 628.0, 0, 21, 5.5, theme["divider"], col_walls, cap_posts=False, physics=True)
     b.add_wall_segment("Divider_Inlane_Right", 323.0, 556.0, 323.0, 628.0, 0, 21, 5.5, theme["divider"], col_walls, cap_posts=False, physics=True)
     b.add_cylinder("Divider_Inlane_Left_TopCap", 59.0, 556.0, 0, 24.5, 3.6, theme["rail_l"], col_walls, segments=14, physics=True)
@@ -393,7 +393,7 @@ def build_standard_lower_playfield(b, theme, col_walls, col_play):
     b.add_wall_segment("InlaneTrim_Left", 59.0, 558.0, 59.0, 628.0, 21, 23.8, 3.0, theme["rail_l"], col_walls, physics=False)
     b.add_wall_segment("InlaneTrim_Right", 323.0, 558.0, 323.0, 628.0, 21, 23.8, 3.0, theme["rail_r"], col_walls, physics=False)
 
-    # Doble fila de rollovers de inlane/outlane (8 luces!)
+    # Double row of inlane/outlane rollovers (8 lights!)
     for ry, rad in [(566.0, 6.0), (596.0, 6.8)]:
         for tag, rx, rmat in [
             ("OutL", 41.0, theme["out_led"]), ("InL", 74.0, theme["in_led"]),
@@ -409,7 +409,7 @@ def build_standard_lower_playfield(b, theme, col_walls, col_play):
     b.add_wall_segment("FunnelTrim_Left", 59.0, 628.0, 121.0, 660.8, 20.0, 23.0, 3.2, theme["rail_l"], col_walls, physics=False)
     b.add_wall_segment("FunnelTrim_Right", 323.0, 628.0, 261.0, 660.8, 20.0, 23.0, 3.2, theme["rail_r"], col_walls, physics=False)
 
-    # Slingshots con escudos plasticos detallados + doble domo flasher
+    # Slingshots with detailed plastic shields + double flasher dome
     sl_l = [(90.0, 532.0), (120.0, 604.0), (88.0, 588.0)]
     sl_r = [(292.0, 532.0), (262.0, 604.0), (294.0, 588.0)]
     b.add_extruded_polygon("Slingshot_Left_Rubber", sl_l, 1.5, 17.5, theme["sling_body"], col_walls, bevel=0.8, physics=True)
@@ -422,7 +422,7 @@ def build_standard_lower_playfield(b, theme, col_walls, col_play):
         b, "Slingshot_Right_Plastic", sl_r, 18.0, theme["sling_plate"], theme["rail_r"], theme["chrome"], col_walls,
         accent_mat=theme["sling_accent"], post_indices=[], dome_xy=(283.0, 574.0), dome_mat=theme["sling_dome"],
     )
-    # 3 tornillos cromados en cada slingshot
+    # 3 chrome screws on each slingshot
     for side_tag, poly in [("Left", sl_l), ("Right", sl_r)]:
         for vi, (vx, vy) in enumerate(poly):
             b.add_cylinder(f"Slingshot_{side_tag}_Nut_{vi}", vx, vy, 20.4, 22.8, 2.4, theme["chrome"], col_walls, segments=10, physics=False)

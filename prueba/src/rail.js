@@ -1,8 +1,8 @@
-// PRUEBA TECNICA (se tira): la bola sobre un riel 3D. Fuera del riel la bola usa la fisica plana (planck);
-// en el riel sigue una curva con altura y su velocidad sale de la gravedad a lo largo de la curva: frena al
-// subir y acelera al bajar. Es la idea del riel del lanzador y del riel de borde de PinDungeon, con altura.
+// TECH TEST (to be thrown away): the ball on a 3D rail. Off the rail the ball uses the flat physics (planck);
+// on the rail it follows a curve with height and its speed comes from gravity along the curve: it slows down
+// going up and speeds up going down. It is the idea of PinDungeon's launcher rail and edge rail, with height.
 
-// Catmull-Rom centripeta muestreada; tabla de largo de arco para moverse a velocidad real.
+// Sampled centripetal Catmull-Rom; arc length table to move at real speed.
 function catmull(p0, p1, p2, p3, t) {
   const t2 = t * t;
   const t3 = t2 * t;
@@ -38,7 +38,7 @@ export class RailPath {
     this.length = this.lengths[this.lengths.length - 1];
   }
 
-  // punto y tangente (unitaria) a una distancia s (px) desde la boca
+  // point and (unit) tangent at a distance s (px) from the mouth
   at(s) {
     s = Math.max(0, Math.min(this.length, s));
     let lo = 0;
@@ -58,19 +58,19 @@ export class RailPath {
   }
 }
 
-// Gravedad en el marco de la mesa (px/s^2): la componente sobre el plano es la de PinDungeon (720) y la
-// normal sale de una inclinacion de 6.5 grados, como una mesa real. Subir 100 px de riel cuesta lo mismo
-// que subir ~ 870 px de mesa.
+// Gravity in the table's frame (px/s^2): the component on the plane is PinDungeon's (720) and the
+// normal comes from a 6.5 degree tilt, like a real table. Climbing 100 px of rail costs the same
+// as climbing ~ 870 px of table.
 export const G_PLANE = 720;
 export const TILT = (6.5 * Math.PI) / 180;
 export const G_NORMAL = G_PLANE / Math.tan(TILT);
-const ROLL_DAMP = 0.12; // 1/s, rozamiento del alambre
+const ROLL_DAMP = 0.12; // 1/s, friction of the wire
 
 export class RailRide {
   constructor(path) {
     this.path = path;
     this.s = 0;
-    this.v = 0; // px/s a lo largo del riel (+ = hacia la salida)
+    this.v = 0; // px/s along the rail (+ = toward the exit)
   }
 
   start(speedAlong) {
@@ -78,7 +78,7 @@ export class RailRide {
     this.v = speedAlong;
   }
 
-  // avanza; devuelve null mientras sigue en el riel, o { where: "end" | "mouth", x, y, vx, vy } al salir
+  // steps; returns null while still on the rail, or { where: "end" | "mouth", x, y, vx, vy } when leaving
   step(dt) {
     const { t } = this.path.at(this.s);
     const a = 0 * t[0] + G_PLANE * t[1] - G_NORMAL * t[2];

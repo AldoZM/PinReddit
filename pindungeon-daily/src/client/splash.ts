@@ -2,7 +2,7 @@
 // logo whose "O" is a random game ball that drops in and rolls, plus the BALLS and RECORD screens.
 // Every screen change goes through a diamond wipe; PLAY covers the card and opens the game.
 import { context, requestExpandedMode } from '@devvit/web/client';
-import { conComas } from './pinball/marcador.js';
+import { withCommas } from './pinball/scoreboard.js';
 import { C, aadvance, acentered, aheight, atext, awidth, bricks, button, drawBall, drawWipe, glow, glyph, inside, liveBall, liveOpts, loadArcadeFont, loadBallTextures, stepLive, torch, type BallInfo, type Button, type LiveBall } from './menu/draw';
 import { dropPose, logicalSize, pickBall, wrapIndex } from './menu/motion';
 import { closeAll, coverage, createNav, navigate, reveal, stepNav, type Nav, type Screen } from './menu/nav';
@@ -11,7 +11,7 @@ import { savePlayChoice } from './menu/play';
 import { TABLES, TABLE_NAMES, isTable, tableOfDay, type TableId } from '../shared/tables';
 import { canShare, readResponse, scoreComment, shareMessage, stateFrom, type ShareState } from './menu/share';
 import type { BallTexture } from './menu/ballShade';
-import { createMusicPlayer } from './audio/musica';
+import { createMusicPlayer } from './audio/music';
 import { createSfx } from './pinball/audio';
 import { UI_GAIN, isUiSound, uiSound, type UiState } from './menu/uiSound';
 
@@ -114,7 +114,7 @@ function newLogoBall(): void {
   logoLive = null;
 }
 
-fetch('assets/bolas/bolas.json')
+fetch('assets/balls/balls.json')
   .then((r) => r.json())
   .then((list: BallInfo[]) => {
     balls = list;
@@ -127,30 +127,30 @@ fetch('assets/bolas/bolas.json')
     ballsFailed = true;
   });
 
-// table thumbnails (36 x 64, herramientas/miniaturas.py); a missing one draws as a dark box
+// table thumbnails (36 x 64, tools/thumbnails.py); a missing one draws as a dark box
 const thumbs = new Map<TableId, HTMLImageElement>();
 for (const t of TABLES) {
   const img = new Image();
   img.onload = () => thumbs.set(t, img);
-  img.src = `assets/mesas/${t}.png`;
+  img.src = `assets/tables/${t}.png`;
 }
 function drawThumb(t: TableId, x: number, y: number, k: number): void {
   const w = 36 * k;
   const h = 64 * k;
-  g.fillStyle = C.contorno;
+  g.fillStyle = C.outline;
   g.fillRect(x - 2, y - 2, w + 4, h + 4);
   const img = thumbs.get(t);
   if (img) {
     g.imageSmoothingEnabled = false;
     g.drawImage(img, x, y, w, h);
   } else {
-    g.fillStyle = C.junta;
+    g.fillStyle = C.seam;
     g.fillRect(x, y, w, h);
   }
 }
 
 // --- layout -----------------------------------------------------------------------------------------
-const SLATE = { color: C.pizarra, light: C.pizarraLuz, dark: C.pizarraOsc };
+const SLATE = { color: C.board, light: C.boardLight, dark: C.boardDark };
 const carousel = () => {
   const r = Math.round(Math.min(44, (H - 150) * 0.32));
   return { r, cy: Math.round((H - 60) * 0.42) };
@@ -168,12 +168,12 @@ function buttonsFor(s: Screen): Button[] {
         y: 22,
         w: 56,
         h: 22,
-        ...(muted ? SLATE : { color: C.verde, light: C.verdeLuz, dark: C.verdeOsc }),
+        ...(muted ? SLATE : { color: C.green, light: C.greenLight, dark: C.greenDark }),
         tk: 1,
       },
-      { id: 'play', label: 'PLAY', x: W / 2 - 60, y: by, w: 120, h: 44, color: C.rojo, light: C.rojoLuz, dark: C.rojoOsc, tk: 2 },
-      { id: 'balls', label: 'BALLS', x: W / 2 - 178, y: by + 8, w: 98, h: 32, color: C.azul, light: C.azulLuz, dark: C.azulOsc, tk: 1 },
-      { id: 'record', label: 'RECORD', x: W / 2 + 80, y: by + 8, w: 98, h: 32, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
+      { id: 'play', label: 'PLAY', x: W / 2 - 60, y: by, w: 120, h: 44, color: C.red, light: C.redLight, dark: C.redDark, tk: 2 },
+      { id: 'balls', label: 'BALLS', x: W / 2 - 178, y: by + 8, w: 98, h: 32, color: C.blue, light: C.blueLight, dark: C.blueDark, tk: 1 },
+      { id: 'record', label: 'RECORD', x: W / 2 + 80, y: by + 8, w: 98, h: 32, color: C.green, light: C.greenLight, dark: C.greenDark, tk: 1 },
     ];
   }
   const by = H - 52;
@@ -181,11 +181,11 @@ function buttonsFor(s: Screen): Button[] {
   if (s === 'play') {
     const cy = 118 + 64; // middle of the free-play thumbnail
     return [
-      { id: 'daily', label: '', x: 16, y: 22, w: W - 32, h: 76, color: C.rojo, light: C.rojoLuz, dark: C.rojoOsc, tk: 2 },
+      { id: 'daily', label: '', x: 16, y: 22, w: W - 32, h: 76, color: C.red, light: C.redLight, dark: C.redDark, tk: 2 },
       { id: 'tprev', label: '', icon: 'left', x: W / 2 - 170, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
       { id: 'tnext', label: '', icon: 'right', x: W / 2 + 126, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
       { ...back, x: W / 2 - 130, w: 96 },
-      { id: 'go', label: 'GO', x: W / 2 + 34, y: by, w: 96, h: 34, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
+      { id: 'go', label: 'GO', x: W / 2 + 34, y: by, w: 96, h: 34, color: C.green, light: C.greenLight, dark: C.greenDark, tk: 1 },
     ];
   }
   if (s === 'record') {
@@ -193,14 +193,14 @@ function buttonsFor(s: Screen): Button[] {
     const done = records.best <= shared;
     return [
       { ...back, x: W / 2 - 130, w: 96 },
-      { id: 'share', label: done ? 'SHARED' : 'SHARE MY BEST', x: W / 2 - 26, y: by, w: 156, h: 34, ...(done ? SLATE : { color: C.azul, light: C.azulLuz, dark: C.azulOsc }), tk: 1 },
+      { id: 'share', label: done ? 'SHARED' : 'SHARE MY BEST', x: W / 2 - 26, y: by, w: 156, h: 34, ...(done ? SLATE : { color: C.blue, light: C.blueLight, dark: C.blueDark }), tk: 1 },
     ];
   }
   if (s === 'share') {
     if (shareState === 'confirm')
       return [
         { id: 'cancel', label: 'CANCEL', x: W / 2 - 130, y: by, w: 96, h: 34, ...SLATE, tk: 1 },
-        { id: 'post', label: 'POST AS ME', x: W / 2 - 26, y: by, w: 156, h: 34, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
+        { id: 'post', label: 'POST AS ME', x: W / 2 - 26, y: by, w: 156, h: 34, color: C.green, light: C.greenLight, dark: C.greenDark, tk: 1 },
       ];
     // while posting and right after, no buttons; on a failure only BACK
     return shareState === 'sending' || shareState === 'done' ? [] : [back];
@@ -211,8 +211,8 @@ function buttonsFor(s: Screen): Button[] {
     { id: 'prev', label: '', icon: 'left', x: W / 2 - r - 64, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
     { id: 'next', label: '', icon: 'right', x: W / 2 + r + 20, y: cy - 22, w: 44, h: 44, ...SLATE, tk: 2 },
     { ...back, x: W / 2 - 154, w: 96 },
-    { id: 'random', label: 'RANDOM', x: W / 2 - 48, y: by, w: 96, h: 34, color: C.azul, light: C.azulLuz, dark: C.azulOsc, tk: 1 },
-    { id: 'select', label: current === chosen ? 'CHOSEN' : 'SELECT', x: W / 2 + 58, y: by, w: 96, h: 34, color: C.verde, light: C.verdeLuz, dark: C.verdeOsc, tk: 1 },
+    { id: 'random', label: 'RANDOM', x: W / 2 - 48, y: by, w: 96, h: 34, color: C.blue, light: C.blueLight, dark: C.blueDark, tk: 1 },
+    { id: 'select', label: current === chosen ? 'CHOSEN' : 'SELECT', x: W / 2 + 58, y: by, w: 96, h: 34, color: C.green, light: C.greenLight, dark: C.greenDark, tk: 1 },
   ];
 }
 
@@ -502,24 +502,24 @@ function drawTitle(t: number): void {
     } else glyph(g, ch, x, yLogo + dy + dip, k);
     x += aadvance(ch, k);
   });
-  acentered(g, 'DAILY', W / 2, yLogo + aheight(k) + 4, 2, 'arcade', C.crema);
+  acentered(g, 'DAILY', W / 2, yLogo + aheight(k) + 4, 2, 'arcade', C.cream);
   const ball = balls.find((b) => b.id === chosen);
-  if (ball) acentered(g, `YOUR BALL: ${ball.nombre.toUpperCase()}`, W / 2, yLogo + aheight(k) + 40, 1, 'arcade', C.gris);
+  if (ball) acentered(g, `YOUR BALL: ${ball.nombre.toUpperCase()}`, W / 2, yLogo + aheight(k) + 40, 1, 'arcade', C.gray);
   // "press start" blink above the buttons, like an arcade attract screen
-  if (Math.floor(t * 1.6) % 2) acentered(g, 'TAP PLAY', W / 2, H - 92, 1, 'arcade', C.oro1);
+  if (Math.floor(t * 1.6) % 2) acentered(g, 'TAP PLAY', W / 2, H - 92, 1, 'arcade', C.gold1);
   const who = (context?.username ?? '').toUpperCase().slice(0, 20);
-  if (who) atext(g, `HEY ${who}`, 6, 4, 1, 'arcade', C.crema);
+  if (who) atext(g, `HEY ${who}`, 6, 4, 1, 'arcade', C.cream);
   if (records.best > 0) {
-    const best = `TODAY'S BEST ${conComas(records.best)}`;
-    atext(g, best, W - 6 - awidth(best, 1), 4, 1, 'arcade', C.crema);
+    const best = `TODAY'S BEST ${withCommas(records.best)}`;
+    atext(g, best, W - 6 - awidth(best, 1), 4, 1, 'arcade', C.cream);
   }
 }
 
 function drawBalls(t: number): void {
-  acentered(g, 'CHOOSE YOUR BALL', W / 2, 8, 2, 'titulo');
+  acentered(g, 'CHOOSE YOUR BALL', W / 2, 8, 2, 'title');
   const cur = balls[idx];
   if (!cur) {
-    acentered(g, ballsFailed ? 'BALLS UNAVAILABLE' : 'LOADING...', W / 2, H / 2 - 8, 1, 'arcade', C.gris);
+    acentered(g, ballsFailed ? 'BALLS UNAVAILABLE' : 'LOADING...', W / 2, H / 2 - 8, 1, 'arcade', C.gray);
     return;
   }
   const { r, cy } = carousel();
@@ -537,61 +537,61 @@ function drawBalls(t: number): void {
     if (carouselLive) stepLive(carouselLive, by, r, pose.impact, frameDt);
     drawBall(g, tex.tex, W / 2, by, r, pose.spin, pose.sx, pose.sy, liveOpts(cur, carouselLive, tex.glow, t));
   }
-  acentered(g, cur.nombre.toUpperCase(), W / 2, cy + r + 10, 1, 'arcade', cur.id === chosen ? C.oro1 : C.crema);
-  acentered(g, `${idx + 1}/${balls.length}`, W / 2, cy + r + 28, 1, 'arcade', C.gris);
+  acentered(g, cur.nombre.toUpperCase(), W / 2, cy + r + 10, 1, 'arcade', cur.id === chosen ? C.gold1 : C.cream);
+  acentered(g, `${idx + 1}/${balls.length}`, W / 2, cy + r + 28, 1, 'arcade', C.gray);
 }
 
 function drawRecord(): void {
-  acentered(g, 'YOUR RECORD', W / 2, 8, 2, 'titulo');
+  acentered(g, 'YOUR RECORD', W / 2, 8, 2, 'title');
   if (records.games === 0) {
-    acentered(g, 'NO GAMES YET', W / 2, Math.round(H * 0.36), 1, 'arcade', C.crema);
-    acentered(g, 'PLAY ONE TO SET YOUR BEST', W / 2, Math.round(H * 0.36) + 22, 1, 'arcade', C.gris);
+    acentered(g, 'NO GAMES YET', W / 2, Math.round(H * 0.36), 1, 'arcade', C.cream);
+    acentered(g, 'PLAY ONE TO SET YOUR BEST', W / 2, Math.round(H * 0.36) + 22, 1, 'arcade', C.gray);
     return;
   }
   const top = Math.round(H * 0.2);
-  acentered(g, `TODAY'S BEST · ${TABLE_NAMES[DAILY_TABLE]}`, W / 2, top, 1, 'arcade', C.gris);
-  const best = conComas(records.best);
+  acentered(g, `TODAY'S BEST · ${TABLE_NAMES[DAILY_TABLE]}`, W / 2, top, 1, 'arcade', C.gray);
+  const best = withCommas(records.best);
   const k = Math.max(1, Math.min(4, Math.floor((W - 40) / Math.max(1, awidth(best, 1)))));
-  acentered(g, best, W / 2, top + 20, k, 'titulo');
-  acentered(g, `LAST GAME ${conComas(records.last)}`, W / 2, H - 118, 1, 'arcade', C.crema);
-  acentered(g, `GAMES PLAYED ${records.games}`, W / 2, H - 96, 1, 'arcade', C.crema);
+  acentered(g, best, W / 2, top + 20, k, 'title');
+  acentered(g, `LAST GAME ${withCommas(records.last)}`, W / 2, H - 118, 1, 'arcade', C.cream);
+  acentered(g, `GAMES PLAYED ${records.games}`, W / 2, H - 96, 1, 'arcade', C.cream);
 }
 
 // PLAY: the daily table (drawn over its button, see drawPlayOver) and the free-play carousel
 function drawPlay(): void {
-  if (USER) atext(g, `u/${USER}`, 6, 4, 1, 'arcade', C.gris);
-  atext(g, 'FREE PLAY', 18, 102, 1, 'arcade', C.oro1);
+  if (USER) atext(g, `u/${USER}`, 6, 4, 1, 'arcade', C.gray);
+  atext(g, 'FREE PLAY', 18, 102, 1, 'arcade', C.gold1);
   const t = TABLES[tableIdx] ?? DAILY_TABLE;
   drawThumb(t, W / 2 - 110, 118, 2);
-  atext(g, TABLE_NAMES[t], W / 2 - 24, 150, 1, 'arcade', C.blanco);
+  atext(g, TABLE_NAMES[t], W / 2 - 24, 150, 1, 'arcade', C.white);
   const best = readTableBest(store, t);
-  atext(g, best > 0 ? `BEST ${conComas(best)}` : 'NO SCORE YET', W / 2 - 24, 176, 1, 'arcade', C.crema);
+  atext(g, best > 0 ? `BEST ${withCommas(best)}` : 'NO SCORE YET', W / 2 - 24, 176, 1, 'arcade', C.cream);
 }
 
 // on top of the red DAILY button, after the buttons are drawn
 function drawPlayOver(): void {
   drawThumb(DAILY_TABLE, 28, 28, 1);
-  atext(g, `TODAY: ${TABLE_NAMES[DAILY_TABLE]}`, 76, 38, 1, 'arcade', C.blanco);
-  const today = records.best > 0 ? `TODAY'S BEST ${conComas(records.best)}` : "PLAY TO SET TODAY'S BEST";
-  atext(g, today, 76, 64, 1, 'arcade', C.crema);
+  atext(g, `TODAY: ${TABLE_NAMES[DAILY_TABLE]}`, 76, 38, 1, 'arcade', C.white);
+  const today = records.best > 0 ? `TODAY'S BEST ${withCommas(records.best)}` : "PLAY TO SET TODAY'S BEST";
+  atext(g, today, 76, 64, 1, 'arcade', C.cream);
 }
 
 function drawShare(): void {
-  acentered(g, 'SHARE YOUR BEST', W / 2, 8, 2, 'titulo');
-  acentered(g, `u/${USER ?? ''} WILL REPLY:`, W / 2, 54, 1, 'arcade', C.gris);
+  acentered(g, 'SHARE YOUR BEST', W / 2, 8, 2, 'title');
+  acentered(g, `u/${USER ?? ''} WILL REPLY:`, W / 2, 54, 1, 'arcade', C.gray);
   // the exact comment, in a box like a Reddit reply
   const line = scoreComment(records.best);
   const bw = Math.min(W - 24, awidth(line, 1) + 24);
   const bx = Math.round(W / 2 - bw / 2);
-  g.fillStyle = C.contorno;
+  g.fillStyle = C.outline;
   g.fillRect(bx - 2, 74, bw + 4, 38);
-  g.fillStyle = C.junta;
+  g.fillStyle = C.seam;
   g.fillRect(bx, 76, bw, 34);
-  acentered(g, line, W / 2, 85, 1, 'arcade', C.blanco);
-  acentered(g, 'UNDER THE PINNED COMMENT OF THIS POST.', W / 2, 126, 1, 'arcade', C.crema);
-  acentered(g, 'EVERYONE WILL SEE YOUR USERNAME.', W / 2, 146, 1, 'arcade', C.crema);
+  acentered(g, line, W / 2, 85, 1, 'arcade', C.white);
+  acentered(g, 'UNDER THE PINNED COMMENT OF THIS POST.', W / 2, 126, 1, 'arcade', C.cream);
+  acentered(g, 'EVERYONE WILL SEE YOUR USERNAME.', W / 2, 146, 1, 'arcade', C.cream);
   const msg = shareMessage(shareState);
-  if (msg) acentered(g, msg, W / 2, Math.min(H - 84, 186), 1, 'arcade', shareState === 'done' || shareState === 'sending' ? C.oro1 : C.rojoLuz);
+  if (msg) acentered(g, msg, W / 2, Math.min(H - 84, 186), 1, 'arcade', shareState === 'done' || shareState === 'sending' ? C.gold1 : C.redLight);
 }
 
 // --- loop -------------------------------------------------------------------------------------------

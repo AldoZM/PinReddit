@@ -1,10 +1,10 @@
 """
-Mapa 04: TEMPLO JUNGLA (PinReddit)
-Inspiracion de layout: monumento/golem gigante en esquina arriba-derecha + puente de templo arriba-izq +
-corkscrew izquierdo + riel diagonal largo cruzando al inlane derecho + arco solar central
-(arquitectura tipo King Kong: Myth of Skull Island, tematica 100% original Endesga 32).
+Map 04: JUNGLE TEMPLE (PinReddit)
+Layout inspiration: giant monument/golem in the top-right corner + temple bridge top-left +
+left corkscrew + long diagonal rail crossing to the right inlane + central sun arch
+(King Kong: Myth of Skull Island style architecture, 100% original theme, Endesga 32).
 
-Uso:
+Usage:
   blender --background --factory-startup --python generar_mapa_04_templo.py
 """
 
@@ -62,19 +62,19 @@ def build_materials():
 
 
 def build_temple_backboard(b, mats, col):
-    """Piramide escalonada de jungla + enredaderas esmeralda + braseros de fuego."""
+    """Stepped jungle pyramid + emerald vines + fire braziers."""
     b.add_box("Backboard_TempleBase", 12, 406, -30, -10, 42, 72, mats["wall_outer"], col, bevel=0.8, physics=False)
     # Escalones piramidales centrales
     b.add_box("Ziggurat_Tier1", 72, 346, -29, -11, 72, 86, mats["stone_sand"], col, bevel=0.6, physics=False)
     b.add_box("Ziggurat_Tier2", 124, 294, -28, -12, 86, 100, mats["wall_outer"], col, bevel=0.6, physics=False)
     b.add_box("Ziggurat_Apex", 168, 250, -27, -13, 100, 112, mats["side_rail"], col, bevel=0.6, physics=False)
-    # Portal luminoso esmeralda en el centro del templo
+    # Glowing emerald portal in the center of the temple
     b.add_box("Temple_PortalFrame", 184, 234, -13, -7, 48, 82, mats["side_rail"], col, physics=False)
     b.add_box("Temple_PortalGlow", 192, 226, -11, -6, 52, 76, mats["green_glow"], col, physics=False)
-    # Tiras de musgo colgando de la piramide
+    # Strips of moss hanging from the pyramid
     for mx in (48, 96, 152, 266, 318, 368):
         b.add_box(f"Temple_Moss_{mx}", mx - 7, mx + 7, -11, -7, 54, 78, mats["moss_green"], col, physics=False)
-    # Dos pilares de esquina con llamas vivas
+    # Two corner pillars with live flames
     for tag, tx in [("Left", 22), ("Right", 396)]:
         b.add_box(f"TemplePillar_{tag}", tx - 12, tx + 12, -28, -8, 44, 88, mats["stone_sand"], col, bevel=0.8, physics=False)
         b.add_cone_frustum(f"TempleBrazier_{tag}", tx, -18, 88, 96, 7.0, 11.5, mats["side_rail"], col, segments=10, physics=False)
@@ -84,17 +84,17 @@ def build_temple_backboard(b, mats, col):
 
 def build_golem_boss_sculpt(b, mats, col):
     """
-    Escultura 3D monumental del Golem Guardian en la esquina arriba-derecha (estilo Kong),
-    con corona dorada, ojos de fuego y altar de blancos debajo de sus punos.
+    Monumental 3D sculpture of the Golem Guardian in the top-right corner (Kong style),
+    with a golden crown, eyes of fire and an altar of targets below its fists.
     """
     gx, gy = 302.0, 108.0
-    # Base rocosa / pedestal del golem (solida para fisica)
+    # Rocky base / pedestal of the golem (solid for physics)
     b.add_box("Golem_Pedestal", gx - 34, gx + 34, gy - 26, gy + 26, 0, 26, mats["stone_golem"], col, bevel=1.5, physics=True)
     b.add_roof("Golem_PedestalRoof", gx - 34, gx + 34, gy - 26, mats["stone_golem"], col, h=26.0)  # its flat top held the ball
-    # Torso ancho y hombros inclinados hacia el tablero (elevado sobre la base)
+    # Wide torso and shoulders leaning toward the table (raised over the base)
     b.add_box("Golem_Torso", gx - 30, gx + 30, gy - 20, gy + 18, 26, 72, mats["stone_golem"], col, bevel=2.0, physics=False)
     b.add_box("Golem_ChestRune", gx - 14, gx + 14, gy + 16, gy + 22, 38, 58, mats["green_glow"], col, physics=False)
-    # Hombros con musgo y hombreras doradas
+    # Shoulders with moss and golden shoulder pads
     b.add_box("Golem_ShoulderL", gx - 42, gx - 24, gy - 16, gy + 18, 50, 76, mats["stone_golem"], col, bevel=1.6, physics=False)
     b.add_box("Golem_ShoulderR", gx + 24, gx + 42, gy - 16, gy + 18, 50, 76, mats["stone_golem"], col, bevel=1.6, physics=False)
     b.add_box("Golem_MossL", gx - 40, gx - 24, gy - 12, gy + 14, 74, 80, mats["moss_green"], col, physics=False)
@@ -106,31 +106,31 @@ def build_golem_boss_sculpt(b, mats, col):
     b.add_box("Golem_EyeR", gx + 4, gx + 12, gy + 22, gy + 27, 82, 88, mats["fire_glow"], col, physics=False)
     b.add_box("Golem_Mouth", gx - 12, gx + 12, gy + 22, gy + 26, 73, 78, mats["amber_glow"], col, physics=False)
     b.add_box("Golem_Crown", gx - 18, gx + 18, gy - 8, gy + 22, 102, 110, mats["side_rail"], col, bevel=0.8, physics=False)
-    # Dos punos de piedra al frente flanqueando el altar
+    # Two stone fists in front flanking the altar
     b.add_box("Golem_FistL", gx - 42, gx - 22, gy + 18, gy + 40, 18, 42, mats["stone_golem"], col, bevel=1.4, physics=True)
     b.add_box("Golem_FistR", gx + 22, gx + 42, gy + 18, gy + 40, 18, 42, mats["stone_golem"], col, bevel=1.4, physics=True)
 
-    # 3 Blancos del Altar justo debajo de los punos del Golem (Chest_Center_1..3)
+    # 3 Altar targets right below the Golem's fists (Chest_Center_1..3)
     for idx, tx in enumerate((gx - 14, gx, gx + 14)):
         b.build_target_box(f"Chest_Center_{idx+1}", tx, gy + 36, 11.5, 8.0, 0.0, mats["target_body"], mats["amber_glow"], col, h=19.0)
 
 
 def build_temple_inserts(b, mats, col):
-    """Medallon Solar + Portal del Templo + abanico de runas arriba de los flippers."""
+    """Sun Medallion + Temple Portal + fan of runes above the flippers."""
     cx, cy = 200.0, 502.0
     b.add_cylinder("SunWheel_Outer", cx, cy, 0.2, 1.3, 46.0, mats["side_rail"], col, segments=28, physics=False)
     b.add_cylinder("SunWheel_Bed", cx, cy, 0.3, 1.6, 40.0, mats["playfield"], col, segments=28, physics=False)
     b.add_cylinder("SunWheel_Core", cx, cy, 0.5, 2.0, 18.0, mats["amber_glow"], col, segments=20, physics=False)
-    # 7 gemas en abanico alrededor del arco solar (guino al arco de 7 circulos de Kong!)
+    # 7 gems in a fan around the sun arch (a nod to Kong's arch of 7 circles!)
     for k in range(7):
-        ang = math.pi + (k / 6.0) * math.pi  # semicirculo mirando hacia arriba (-Y)
+        ang = math.pi + (k / 6.0) * math.pi  # half circle facing up (-Y)
         gx = cx + math.cos(ang) * 56.0
         gy = cy + math.sin(ang) * 44.0
         gmat = mats["yellow_glow"] if k % 2 == 0 else mats["green_glow"]
         b.add_cylinder(f"TempleArc_GemBezel_{k+1}", gx, gy, 0.6, 1.8, 6.2, mats["side_rail"], col, segments=12, physics=False)
         b.add_cylinder(f"TempleArc_Gem_{k+1}", gx, gy, 0.8, 2.5, 4.4, gmat, col, segments=12, physics=False)
 
-    # 5 tiros con flechas runicas
+    # 5 shots with runic arrows
     shots = [
         ("LeftBridge", 98, 412, -math.pi * 0.56, mats["green_glow"]),
         ("CenterTiki", 158, 392, -math.pi * 0.52, mats["amber_glow"]),
@@ -146,21 +146,21 @@ def build_temple_inserts(b, mats, col):
 
 
 def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails):
-    # --- 1) Monumento Golem Guardian arriba-derecha ---
+    # --- 1) Golem Guardian monument top-right ---
     build_golem_boss_sculpt(b, mats, col_targets)
 
-    # --- 2) 3 Pop Bumpers Tiki arriba-centro-izquierda (separados >=68 px entre centros!) ---
+    # --- 2) 3 Tiki Pop Bumpers top-center-left (>=68 px between centers!) ---
     b.build_pop_bumper("Bumper_Tiki1", 136, 146, mats["bumper_skirt"], mats["green_glow"], mats["bumper_cap"], mats["side_rail"], col_targets, radius=18.0)
     b.build_pop_bumper("Bumper_Tiki2", 206, 138, mats["bumper_skirt"], mats["amber_glow"], mats["bumper_cap"], mats["side_rail"], col_targets, radius=18.0)
     b.build_pop_bumper("Bumper_Tiki3", 174, 206, mats["bumper_skirt"], mats["fire_glow"], mats["bumper_cap"], mats["side_rail"], col_targets, radius=18.0)
 
-    # --- 3) Pilastra Totem del Corkscrew izquierdo + Spinner + Kickout Volcanico ---
-    # Pilar totem en el centro de la espiral (elevado o rodeado limpio)
+    # --- 3) Totem Pilaster of the left Corkscrew + Spinner + Volcanic Kickout ---
+    # Totem pillar in the center of the spiral (raised or cleanly surrounded)
     b.add_cylinder("Totem_SpiralCore", 88, 286, 0.0, 68.0, 11.0, mats["stone_sand"], col_targets, segments=12, smooth=False, physics=True)
     b.add_cylinder("Totem_RingGlow", 88, 286, 54.0, 62.0, 12.2, mats["green_glow"], col_targets, segments=12, smooth=False, physics=False)
     b.add_cone_frustum("Totem_Cap", 88, 286, 68.0, 80.0, 13.0, 3.0, mats["side_rail"], col_targets, segments=10, smooth=False, physics=False)
 
-    # Spinner del portal central-izquierdo
+    # Spinner of the center-left portal
     b.add_mechanical_spinner("Spinner_TempleGate", 148, 308, 21.0, 24.0, 0.12, mats["side_rail"], mats["amber_glow"], col_targets)
 
     # Kickout Volcanico izquierdo-medio (accesible y despejado!)
@@ -177,7 +177,7 @@ def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails
     b.add_bank_cap("Hazard_L_Cap", 23.5, 34.5, 476.5, mats["wall_outer"], col_walls)
     b.add_bank_cap("Hazard_R_Cap", 359.0, 333.5, 374.0, mats["wall_outer"], col_walls)
 
-    # --- 4) RAMPA #1 (Puente Colgante de Jungla izq -> Arco superior -> Corkscrew izq -> Inlane Izq!) ---
+    # --- 4) RAMP #1 (Left Jungle Hanging Bridge -> Top arch -> left Corkscrew -> Left Inlane!) ---
     ramp_bridge_ctrl = [
         (104.0, 358.0, 2.0),
         (78.0, 248.0, 32.0),
@@ -190,7 +190,7 @@ def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails
         deck_mat=mats["ramp_deck"], wall_mat=mats["ramp_wall"], trim_mat=mats["side_rail"], glow_mat=mats["green_glow"],
         col=col_levels, half_width=13.5, wall_h=11.0, pillar_indices=[14, 24, 32], pillar_mat=mats["stone_sand"],
     )
-    # Traviesas de madera sobre el puente colgante norte (detalle visual caracteristico!)
+    # Wooden ties over the north hanging bridge (a signature visual detail!)
     bridge_pts = b.catmull_rom_3d(ramp_bridge_ctrl[2:], samples_per_seg=6)
     for idx in range(1, len(bridge_pts), 2):
         p = bridge_pts[idx]
@@ -221,7 +221,7 @@ def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails
         col=col_rails, samples=5, hoop_step=6, stanchion_indices=[36, 48], stanchion_mat=mats["steel"],
     )
 
-    # --- 5) RAMPA #2 (Rampa del Altar central-der -> curva suave -> RIEL DIAGONAL LARGO -> Inlane Der!) ---
+    # --- 5) RAMP #2 (center-right Altar Ramp -> smooth curve -> LONG DIAGONAL RAIL -> Right Inlane!) ---
     ramp_altar_ctrl = [
         (228.0, 348.0, 2.0),
         (246.0, 272.0, 28.0),
@@ -258,7 +258,7 @@ def build_temple_features(b, mats, col_walls, col_targets, col_levels, col_rails
         col=col_rails, samples=7, hoop_step=6, stanchion_indices=[42, 56], stanchion_mat=mats["steel"],
     )
 
-    # Bola de muestra recorriendo el puente superior
+    # Sample ball going along the top bridge
     b.add_sphere("Pinball_BridgeRun", 142.0, 70.0, 77.0, 10.0, mats["chrome"], col_levels, segments=18, rings=10, physics=False)
 
 

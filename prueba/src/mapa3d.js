@@ -1,4 +1,4 @@
-// PRUEBA TECNICA (se tira): el mockup de Blender (GLB) dibujado con el pixel art con toon de la prueba.
+// TECH TEST (to be thrown away): the Blender mockup (GLB) drawn as the test's pixel art with toon.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { LW, LH, PALETTE_SHADER, toon } from "./render.js";
@@ -49,7 +49,7 @@ Object.assign(sun.shadow.camera, { left: -300, right: 300, top: 480, bottom: -48
 sun.shadow.bias = -0.002;
 scene.add(amb, sun, sun.target);
 
-// el modelo viene en metros con 1 px del prototipo = 0.005 m: se escala a px (x200)
+// the model comes in meters with 1 prototype px = 0.005 m: it is scaled to px (x200)
 new GLTFLoader().load("assets/mapa3d_v3.glb", (gltf) => {
   const root = gltf.scene;
   root.scale.setScalar(200);

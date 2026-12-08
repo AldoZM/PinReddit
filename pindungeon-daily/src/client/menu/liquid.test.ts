@@ -15,7 +15,7 @@ import {
 } from './liquid.ts';
 
 const spec = (fill: number): LiquidSpec => ({ fill, ramp: ['ffffff', 'aaaaaa', '777777', '333333'], floaters: [] });
-const gelatina: LiquidSpec = {
+const jelly: LiquidSpec = {
   fill: 0.75,
   ramp: ['2ce8f5', '0099db', '124e89', '193c3e'],
   floaters: [
@@ -85,7 +85,7 @@ void test('surface normal at rest and cap radius', () => {
 });
 
 void test('liquid dots of gelatina are its floater pixels inside the ball', () => {
-  const l = createLiquid(gelatina);
+  const l = createLiquid(jelly);
   const count = (rows: readonly string[]) => rows.join('').replace(/\./g, '').length;
   const dots = liquidDots(l);
   assert.equal(l.bubbles.length, 0);

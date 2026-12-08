@@ -6,8 +6,8 @@ import { shareReddit, shareStore } from '../core/sticky';
 
 export const api = new Hono();
 
-// Prueba tecnica: el cliente manda fps, tiempo de carga y datos del dispositivo; se escriben en el log
-// para leerlos con `npx devvit logs <subreddit>`.
+// Tech test: the client sends fps, load time and device data; they are written to the log
+// to read them with `npx devvit logs <subreddit>`.
 api.post('/telemetry', async (c) => {
   const report = await c.req.json<TelemetryReport>();
   const username = (await reddit.getCurrentUsername()) ?? 'anonymous';

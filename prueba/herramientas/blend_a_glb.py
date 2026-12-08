@@ -1,4 +1,4 @@
-# Exporta las mallas de un .blend a GLB para three.js (sin camaras ni luces).
+# Exports the meshes of a .blend to GLB for three.js (no cameras or lights).
 # Uso: Blender --background --disable-autoexec ARCHIVO.blend --python blend_a_glb.py -- SALIDA.glb
 
 import bpy, sys

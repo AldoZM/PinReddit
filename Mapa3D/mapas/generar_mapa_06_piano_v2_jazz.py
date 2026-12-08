@@ -1,22 +1,22 @@
 """
-Mapa 06 — OPCION 2 PRO: JAZZ CLUB NEON / PIANO ELECTRICO PRO (PinReddit)
-Version Pro de alta densidad (~900+ mallas, 4 rampas completas + 5 wireforms apilados +
-2 plataformas elevadas + plasticos neon sobre postes + 10 domos flasher) inspirada en Ref 1:
+Map 06 - OPTION 2 PRO: NEON JAZZ CLUB / PRO ELECTRIC PIANO (PinReddit)
+High-density Pro version (~900+ meshes, 4 full ramps + 5 stacked wireforms +
+2 raised platforms + neon plastics on posts + 10 flasher domes) inspired by Ref 1:
 
-  - 4 Rampas Completas Jugables (emparejadas 1:1 en mesaAGY.js) + 5 Wireforms:
-      * R1_ChromeVinylSpiralRamp (izq): rampa ancha de acero cepillado envolviendo la Cabina
-        Elevada de Vinilo & DJ Jazz (Z=46) -> Wireform Sinuoso Zig-Zag Cromado (W1) -> Inlane Izq.
-      * R2_JazzSkyLoopRamp (centro-izq): sube por arco neon hacia el Puente Aereo Superior frente
-        al letrero 3D "JAZZ" (Z=66) -> baja por Wireform Diagonal Dorado Cruzado (W2) -> Inlane Izq.
-      * R3_CymbalArenaChute (centro-der): serpentea alrededor de los 3 Bumpers Cimbales hacia el
-        Escenario Elevado de Piano Vertical Jazz sup-der (Z=62) -> Wireform Interno Der (W3) -> Inlane Der.
-      * R4_GiantKeyboardBladeRamp (flanco der): rampa-teclado vertical ultra-larga de 2.5 octavas
-        (16 teclas blancas marfil + 11 negras ebano, borde neon magenta/cian, clavijero dorado
-        superior) -> Wireform Exterior Derecho (W4) + riel inferior W5 (triple cascada!) -> Inlane Der.
-  - Hardware Pro completo: plasticos neon en capas sobre postes cromados en flancos, slingshots,
-    esquinas y arena de bumpers; 10 domos flasher cian/magenta/amarillo; 2 spinners; scoop central;
-    teclados cruzados en X + gran vinilo central + 24 inserts luminosos de tiro + diamantes 2X-5X
-    en V + delantal con ecualizador EQ, vinilo y teclado sintetizador!
+  - 4 Full Playable Ramps (matched 1:1 in mesaAGY.js) + 5 Wireforms:
+      * R1_ChromeVinylSpiralRamp (left): wide brushed steel ramp wrapping the Raised Vinyl
+        & DJ Jazz Booth (Z=46) -> Winding Chrome Zig-Zag Wireform (W1) -> Left Inlane.
+      * R2_JazzSkyLoopRamp (center-left): goes up a neon arch toward the Top Sky Bridge in front
+        of the 3D "JAZZ" sign (Z=66) -> comes down a Crossed Golden Diagonal Wireform (W2) -> Left Inlane.
+      * R3_CymbalArenaChute (center-right): winds around the 3 Cymbal Bumpers toward the
+        Raised Jazz Upright Piano Stage top-right (Z=62) -> Inner Right Wireform (W3) -> Right Inlane.
+      * R4_GiantKeyboardBladeRamp (right flank): ultra-long vertical keyboard ramp of 2.5 octaves
+        (16 ivory white keys + 11 ebony black ones, magenta/cyan neon edge, golden top
+        pinblock) -> Outer Right Wireform (W4) + lower rail W5 (triple cascade!) -> Right Inlane.
+  - Full Pro hardware: layered neon plastics on chrome posts on the flanks, slingshots,
+    corners and bumper arena; 10 cyan/magenta/yellow flasher domes; 2 spinners; central scoop;
+    keyboards crossed in an X + a big central vinyl + 24 glowing shot inserts + 2X-5X diamonds
+    in a V + an apron with an EQ equalizer, vinyl and synthesizer keyboard!
 """
 
 import json
@@ -127,7 +127,7 @@ def build_cabinet_and_apron(b, mats, col_base):
     b.add_cylinder("Lockdown_ActionRing", 209.0, 778.0, 37.5, 40.5, 9.0, mats["neon_cyan"], col_base, segments=22, physics=False)
     b.add_sphere("Lockdown_ActionDome", 209.0, 778.0, 39.0, 7.2, mats["neon_white"], col_base, segments=18, rings=10, physics=False)
 
-    # 4 Columnas de neones de club montadas en los muros laterales
+    # 4 club neon columns mounted on the side walls
     for cy, nmat in [(196.0, mats["neon_cyan"]), (492.0, mats["neon_pink"])]:
         for tag, cx in [("L", 16.0), ("R", 402.0)]:
             add_flasher_dome(b, f"ClubLamp_{tag}_{int(cy)}", cx, cy, 38.0, 4.4, mats["chrome"], nmat, col_base)
@@ -183,7 +183,7 @@ def build_jazz_stage_backdrop(b, mats, col_back):
     b.add_tube_along_points("JazzStage_MarqueeNeonRim", [Vector((106, -7, 46)), Vector((310, -7, 46)), Vector((310, -7, 90)), Vector((106, -7, 90)), Vector((106, -7, 46))], 1.9, mats["neon_cyan"], col_back, sides=6)
     build_neon_word_3d(b, "JazzStage_Word_JAZZ", "JAZZ", 208.0, -5.0, 51.0, 7.2, mats["neon_yellow"], col_back)
 
-    # Torres de luces + bocinas de laton + barra superior de focos de escenario
+    # Light towers + brass horns + top bar of stage spotlights
     for tag, sx, nmat in [("Left", 48.0, mats["neon_pink"]), ("Right", 368.0, mats["neon_cyan"])]:
         b.add_box(f"JazzStage_LightTower_{tag}", sx - 16.0, sx + 16.0, -24, 18, 32, 102, mats["cabinet_slate"], col_back, bevel=1.0, physics=False)
         for lz in (48.0, 66.0, 84.0):
@@ -207,7 +207,7 @@ def build_jazz_stage_backdrop(b, mats, col_back):
 
 def build_jazz_playfield_art_dense(b, mats, col_art):
     b.add_box("Playfield_CenterStageBg", 34, 348, 128, 636, 0.0, 0.35, mats["stage_navy"], col_art, physics=False)
-    # Rejilla synthwave sutil de club nocturno en el piso
+    # Subtle synthwave nightclub grid on the floor
     for gy in range(320, 620, 32):
         b.add_box(f"Playfield_GridH_{gy}", 36, 346, gy - 0.7, gy + 0.7, 0.32, 0.65, mats["stage_cobalt"], col_art, physics=False)
     for gx in range(70, 330, 40):
@@ -235,7 +235,7 @@ def build_jazz_playfield_art_dense(b, mats, col_art):
     b.add_cylinder("CenterMedallion_Label", mcx, mcy, 2.0, 2.8, 15.0, mats["neon_pink"], col_art, segments=24, physics=False)
     b.add_cylinder("CenterMedallion_Spindle", mcx, mcy, 2.6, 3.4, 3.2, mats["chrome"], col_art, segments=12, physics=False)
 
-    # 2X-5X en formacion V escalonada + arco de 7 luces de ecualizador jazz!
+    # 2X-5X in a stepped V formation + an arc of 7 jazz equalizer lights!
     for dname, dx, dy, dmat in [("Mult_2X", CX_PLAY, 622.0, mats["neon_yellow"]), ("Mult_3X", CX_PLAY - 30.0, 598.0, mats["neon_cyan"]), ("Mult_4X", CX_PLAY + 30.0, 598.0, mats["neon_cyan"]), ("Mult_5X", CX_PLAY, 574.0, mats["neon_pink"])]:
         add_diamond_insert(dname, dx, dy, 16.5, 9.2, 0.0, dmat, mats["stage_void"], col_art, z_top=1.9)
     eq_arc_mats = [mats["neon_pink"], mats["neon_cyan"], mats["neon_green"], mats["neon_yellow"], mats["neon_gold"], mats["neon_cyan"], mats["neon_pink"]]
@@ -243,7 +243,7 @@ def build_jazz_playfield_art_dense(b, mats, col_art):
         ang = math.radians(212.0 + 116.0 * i / 6.0)
         add_circle_insert(b, f"JazzArc_LED_{i+1}", CX_PLAY + math.cos(ang) * 86.0, 602.0 + math.sin(ang) * 68.0, 6.8, emat, mats["stage_void"], col_art)
 
-    # Pistas densas de inserts luminosos guiando los 4 tiros de rampa + bancos!
+    # Dense lanes of glowing inserts guiding the 4 ramp shots + banks!
     add_shot_insert_trail(b, "Trail_R1", [(96.0, 364.0), (92.0, 342.0), (88.0, 322.0)], 7.2, [mats["neon_cyan"], mats["neon_white"], mats["neon_cyan"]], mats["stage_void"], col_art, style="arrow")
     add_shot_insert_trail(b, "Trail_R2", [(166.0, 346.0), (163.0, 324.0), (160.0, 304.0)], 7.4, [mats["neon_gold"], mats["neon_yellow"], mats["neon_pink"]], mats["stage_void"], col_art, style="arrow")
     add_shot_insert_trail(b, "Trail_R3", [(228.0, 346.0), (232.0, 324.0), (236.0, 304.0)], 7.4, [mats["neon_cyan"], mats["neon_pink"], mats["neon_yellow"]], mats["stage_void"], col_art, style="arrow")
@@ -256,7 +256,7 @@ def build_jazz_playfield_art_dense(b, mats, col_art):
 
 
 def build_jazz_mechs_balconies_and_targets(b, mats, col_walls, col_mechs):
-    # === 1) CABINA ELEVADA DE VINILO DJ SUP-IZQ (Z=42..64) ===
+    # === 1) RAISED VINYL DJ BOOTH TOP-LEFT (Z=42..64) ===
     dj_pts = [(36.0, 88.0), (68.0, 68.0), (112.0, 80.0), (114.0, 134.0), (84.0, 152.0), (40.0, 138.0)]
     b.add_extruded_polygon("DJBooth_BalconyDeck", dj_pts, 40.0, 44.5, mats["stage_purple"], col_mechs, bevel=0.8, physics=False)
     b.add_tube_along_points("DJBooth_NeonRail", [Vector((x, y, 48.0)) for (x, y) in dj_pts] + [Vector((dj_pts[0][0], dj_pts[0][1], 48.0))], 1.35, mats["neon_cyan"], col_mechs, sides=6)
@@ -268,10 +268,10 @@ def build_jazz_mechs_balconies_and_targets(b, mats, col_walls, col_mechs):
     b.add_tube_along_points("VinylTurntable_ToneArm", [Vector((vx - 22, vy - 20, vz + 8.5)), Vector((vx - 14, vy + 4, vz + 8.5)), Vector((vx - 4, vy + 12, vz + 6.5))], 1.4, mats["chrome"], col_mechs, sides=6)
     add_flasher_dome(b, "DJBooth_Flasher", vx + 26.0, vy - 24.0, 44.5, 4.8, mats["chrome"], mats["neon_pink"], col_mechs)
 
-    # === 2) ESCENARIO ELEVADO DE PIANO VERTICAL JAZZ SUP-DER (Z=42..86) + MANIFOLD ===
+    # === 2) RAISED JAZZ UPRIGHT PIANO STAGE TOP-RIGHT (Z=42..86) + MANIFOLD ===
     b.add_box("JazzStageDeck_Base", 268.0, 348.0, 48.0, 122.0, 42.0, 47.0, mats["stage_purple"], col_mechs, bevel=0.8, physics=False)
     b.add_tube_along_points("JazzStageDeck_NeonTrim", [Vector((268, 48, 48)), Vector((348, 48, 48)), Vector((348, 122, 48)), Vector((268, 122, 48)), Vector((268, 48, 48))], 1.4, mats["neon_gold"], col_mechs, sides=6)
-    # Piano vertical neon sobre la plataforma elevada mirando al centro!
+    # Neon upright piano on the raised platform facing the center!
     b.add_box("MiniUpright_Body", 274.0, 338.0, 52.0, 82.0, 47.0, 82.0, mats["ebony_key"], col_mechs, bevel=0.8, physics=False)
     b.add_box("MiniUpright_NeonFront", 278.0, 334.0, 80.5, 83.5, 62.0, 78.0, mats["neon_pink"], col_mechs, physics=False)
     b.add_box("MiniUpright_Keybed", 272.0, 340.0, 82.0, 98.0, 54.0, 62.0, mats["stage_cobalt"], col_mechs, bevel=0.5, physics=False)
@@ -279,7 +279,7 @@ def build_jazz_mechs_balconies_and_targets(b, mats, col_walls, col_mechs):
     add_music_note_3d(b, "MiniUpright_TopNote", 300.0, 68.0, 82.5, 1.45, math.radians(-8), mats["neon_cyan"], col_mechs, double_beam=True)
     add_manifold_hub(b, "JazzRight_Manifold", 336.0, 146.0, 54.0, mats["gunmetal"], mats["chrome"], mats["neon_cyan"], mats["neon_pink"], col_mechs, angle_deg=-8.0)
 
-    # === 3) 3 POP BUMPERS CIMBALES JAZZ EN CUADRANTE SUP-CENTRO-DER (Ref 1!) ===
+    # === 3) 3 JAZZ CYMBAL POP BUMPERS IN THE TOP-CENTER-RIGHT QUADRANT (Ref 1!) ===
     for bname, bx, by, gmat, cmat in [
         ("Bumper_CymbalHi", 200.0, 120.0, mats["neon_cyan"], mats["bumper_cap_gold"]),
         ("Bumper_CymbalCrash", 270.0, 116.0, mats["neon_pink"], mats["bumper_cap_pink"]),
@@ -288,7 +288,7 @@ def build_jazz_mechs_balconies_and_targets(b, mats, col_walls, col_mechs):
         b.build_pop_bumper(bname, bx, by, mats["bumper_skirt"], gmat, cmat, mats["chrome"], col_mechs, radius=16.0)
         add_ring_flat(f"{bname}_RimRing", bx, by, 11.0, 15.0, 24.4, 25.8, mats["brass_bright"], col_mechs, segs=18)
 
-    # === 4) BANCOS LATERALES FLUSH CON ESCUDOS PLASTICOS NEON + FLASHERS ===
+    # === 4) FLUSH SIDE BANKS WITH NEON PLASTIC SHIELDS + FLASHERS ===
     left_bank = [(23.5, 342.0), (52.0, 368.0), (60.0, 456.0), (23.5, 488.0)]
     b.add_extruded_polygon("LeftSynthBank_Case", left_bank, 0.0, 21.0, mats["stage_purple"], col_walls, bevel=0.6, physics=True)
     add_plastic_shield(b, "LeftSynthBank_Shield", [(24.5, 346.0), (50.0, 370.0), (57.5, 454.0), (24.5, 484.0)], 21.2, mats["stage_cobalt"], mats["neon_cyan"], mats["chrome"], col_mechs, accent_mat=mats["neon_magenta"], post_indices=[1, 2], dome_xy=(38.0, 412.0), dome_mat=mats["neon_cyan"])
@@ -321,25 +321,25 @@ def build_jazz_mechs_balconies_and_targets(b, mats, col_walls, col_mechs):
 
 
 def build_4_ramps_and_5_wireforms_jazz(b, mats, col_ramps, col_rails):
-    # === 1) R1: RAMPA ESPIRAL CROMADA IZQUIERDA (Ref 1!) -> CABINA VINILO (74,110) -> WIREFORM S-ZIG-ZAG ===
+    # === 1) R1: LEFT CHROME SPIRAL RAMP (Ref 1!) -> VINYL BOOTH (74,110) -> S-ZIG-ZAG WIREFORM ===
     r1_ramp = [(86.0, 308.0, 2.0), (80.0, 232.0, 26.0), (76.0, 166.0, 44.0), (74.0, 110.0, 52.0)]
     build_pro_ramp(b, "R1_ChromeVinylSpiralRamp", r1_ramp, mats["steel"], mats["stage_purple"], mats["neon_cyan"], mats["neon_cyan"], col_ramps, half_width=12.0, wall_h=10.5, pillar_indices=[14, 22], pillar_mat=mats["chrome"])
     r1_wire = [(62.0, 118.0, 51.0), (38.0, 174.0, 44.0), (32.0, 256.0, 36.0), (46.0, 336.0, 28.0), (34.0, 420.0, 21.0), (48.0, 484.0, 16.0), (75.0, 536.0, 11.0)]
     build_pro_wireform(b, "R1_LeftZigZagWireform", r1_wire, mats["chrome"], mats["steel"], mats["neon_cyan"], col_rails, stanchion_indices=[14, 28])
 
-    # === 2) R2: RAMPA PUENTE AEREO JAZZ (Centro-Izq) -> ARCO SUPERIOR FRENTE A "JAZZ" (212,66) -> WIREFORM CRUZADO IZQ ===
+    # === 2) R2: JAZZ SKY BRIDGE RAMP (Center-Left) -> TOP ARCH IN FRONT OF "JAZZ" (212,66) -> CROSSED LEFT WIREFORM ===
     r2_ramp = [(160.0, 290.0, 2.0), (156.0, 218.0, 27.0), (154.0, 142.0, 48.0), (166.0, 76.0, 62.0), (212.0, 66.0, 66.0)]
     build_pro_ramp(b, "R2_JazzSkyLoopRamp", r2_ramp, mats["stage_purple"], mats["cabinet_black"], mats["neon_gold"], mats["neon_yellow"], col_ramps, half_width=11.5, wall_h=10.5, pillar_indices=[16, 26], pillar_mat=mats["brass_gold"])
     r2_wire = [(222.0, 68.0, 66.0), (242.0, 118.0, 62.0), (194.0, 196.0, 55.0), (126.0, 252.0, 47.0), (66.0, 304.0, 40.0), (50.0, 376.0, 33.0), (52.0, 452.0, 25.0), (75.0, 512.0, 17.5)]
     build_pro_wireform(b, "R2_CrossNeonWireform", r2_wire, mats["brass_gold"], mats["neon_yellow"], mats["chrome"], col_rails, stanchion_indices=[20, 42])
 
-    # === 3) R3: RAMPA ARENA CIMBALES (Centro-Der) -> ESCENARIO PIANO VERTICAL (292,102) -> WIREFORM INTERNO DER ===
+    # === 3) R3: CYMBAL ARENA RAMP (Center-Right) -> UPRIGHT PIANO STAGE (292,102) -> INNER RIGHT WIREFORM ===
     r3_ramp = [(236.0, 292.0, 2.0), (254.0, 224.0, 27.0), (272.0, 160.0, 46.0), (292.0, 102.0, 58.0)]
     build_pro_ramp(b, "R3_CymbalArenaChute", r3_ramp, mats["stage_cobalt"], mats["cabinet_black"], mats["neon_cyan"], mats["neon_cyan"], col_ramps, half_width=11.5, wall_h=10.5, pillar_indices=[14, 22], pillar_mat=mats["chrome"], style="slats", slat_mat=mats["neon_cyan"])
     r3_wire = [(302.0, 108.0, 58.0), (336.0, 156.0, 56.0), (344.0, 252.0, 46.0), (344.0, 368.0, 34.0), (342.0, 458.0, 24.0), (320.0, 496.0, 19.5), (307.0, 514.0, 17.5)]
     build_pro_wireform(b, "R3_InnerRightChromeWire", r3_wire, mats["neon_cyan"], mats["chrome"], mats["steel"], col_rails, stanchion_indices=[16, 32])
 
-    # === 4) R4: GRAN RAMPA-TECLADO VERTICAL ULTRA-LARGA DERECHA (2.5 OCTAVAS — icono Ref 1!) ===
+    # === 4) R4: BIG ULTRA-LONG VERTICAL KEYBOARD RAMP ON THE RIGHT (2.5 OCTAVES - Ref 1 icon!) ===
     r4_ramp = [(294.0, 370.0, 2.0), (308.0, 286.0, 26.0), (322.0, 206.0, 44.0), (336.0, 134.0, 56.0)]
     build_pro_ramp(
         b, "R4_GiantKeyboardBladeRamp", r4_ramp, mats["cabinet_black"], mats["stage_purple"], mats["neon_pink"], mats["neon_pink"],
@@ -353,7 +353,7 @@ def build_4_ramps_and_5_wireforms_jazz(b, mats, col_ramps, col_rails):
     r4_wire = [(344.0, 140.0, 56.0), (355.0, 218.0, 47.0), (356.0, 322.0, 37.0), (354.0, 422.0, 27.0), (344.0, 478.0, 19.5), (322.0, 510.0, 14.0), (307.0, 536.0, 11.0)]
     build_pro_wireform(b, "R4_OuterRightNeonWire", r4_wire, mats["chrome"], mats["neon_pink"], mats["steel"], col_rails, stanchion_indices=[14, 30])
 
-    # 5o wireform visual/VUK completando triple cascada derecha
+    # 5th visual wireform/VUK completing the triple right cascade
     vuk_pts = [(124.0, 216.0, 2.0), (124.0, 160.0, -10.0), (294.0, 116.0, 46.0), (336.0, 224.0, 32.0), (338.0, 356.0, 24.0), (334.0, 458.0, 18.5), (307.0, 502.0, 15.0)]
     b.record_curve("R5_JazzScoopVUK_ToRightInlane", vuk_pts)
     build_pro_wireform(b, "R5_RightSubStackVisual", vuk_pts[3:], mats["gunmetal"], mats["neon_gold"], mats["steel"], col_rails, samples=7, hoop_step=8, record=False)
@@ -399,10 +399,10 @@ def main():
     with open(bundle["json"], "r", encoding="utf-8") as f:
         datos = json.load(f)
     datos["zonas_interactivas"] = [
-        {"id": "giant_keyboard_blade_glissando", "tipo": "glissando_ramp", "curva": "R4_GiantKeyboardBladeRamp", "curva_salida": "R4_OuterRightNeonWire", "mallas_animables": [f"R4_GiantKeyboardBladeRamp_WhiteKey_{i}" for i in range(15)], "descripcion": "Rampa-teclado vertical de 2.5 octavas: dispara solo de jazz iluminando 15 teclas en secuencia."},
-        {"id": "vinyl_dj_turntable", "tipo": "spinning_turntable", "centro": {"x": 74.0, "y": 110.0, "z": 48.0}, "curva": "R1_ChromeVinylSpiralRamp", "mallas_animables": ["VinylTurntable_Platter", "VinylTurntable_Groove", "VinylTurntable_Label"], "descripcion": "Cabina elevada de vinilo DJ: gira con pulso cian y suelta la bola por el wireform S-zig-zag."},
-        {"id": "jazz_sky_marquee_loop", "tipo": "skybridge_bonus", "curva": "R2_JazzSkyLoopRamp", "curva_salida": "R2_CrossNeonWireform", "mallas_animables": ["JazzStage_Word_JAZZ"], "descripcion": "Puente aereo frente al letrero JAZZ: dispara destello de escenario y baja por el cruce dorado."},
-        {"id": "upright_jazz_stage", "tipo": "stage_lock", "curva": "R3_CymbalArenaChute", "curva_salida": "R3_InnerRightChromeWire", "mallas_animables": ["MiniUpright_NeonFront"], "descripcion": "Escenario elevado del piano vertical sup-der: carga Jazz Jam Multiball."},
+        {"id": "giant_keyboard_blade_glissando", "tipo": "glissando_ramp", "curva": "R4_GiantKeyboardBladeRamp", "curva_salida": "R4_OuterRightNeonWire", "mallas_animables": [f"R4_GiantKeyboardBladeRamp_WhiteKey_{i}" for i in range(15)], "descripcion": "2.5-octave vertical keyboard ramp: it fires a jazz solo lighting 15 keys in sequence."},
+        {"id": "vinyl_dj_turntable", "tipo": "spinning_turntable", "centro": {"x": 74.0, "y": 110.0, "z": 48.0}, "curva": "R1_ChromeVinylSpiralRamp", "mallas_animables": ["VinylTurntable_Platter", "VinylTurntable_Groove", "VinylTurntable_Label"], "descripcion": "Raised vinyl DJ booth: it spins with a cyan pulse and drops the ball through the S-zig-zag wireform."},
+        {"id": "jazz_sky_marquee_loop", "tipo": "skybridge_bonus", "curva": "R2_JazzSkyLoopRamp", "curva_salida": "R2_CrossNeonWireform", "mallas_animables": ["JazzStage_Word_JAZZ"], "descripcion": "Sky bridge in front of the JAZZ sign: it fires a stage flash and comes down the golden crossing."},
+        {"id": "upright_jazz_stage", "tipo": "stage_lock", "curva": "R3_CymbalArenaChute", "curva_salida": "R3_InnerRightChromeWire", "mallas_animables": ["MiniUpright_NeonFront"], "descripcion": "Raised upright piano stage top-right: it charges the Jazz Jam Multiball."},
     ]
     with open(bundle["json"], "w", encoding="utf-8", newline="\n") as f:
         json.dump(datos, f, ensure_ascii=False, indent=1)

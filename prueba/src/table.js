@@ -1,12 +1,12 @@
-// PRUEBA TECNICA (se tira): acomodo generico de una mesa chica para medir three.js + planck.js en Reddit.
-// No es la mesa del juego: la mesa real se disena despues, propia (no copia de otra maquina).
-// Coordenadas en px de la mesa, como PinDungeon: x a la derecha, y hacia el jugador (abajo), z hacia arriba.
-// 512 x 896, muros de 32 px.
+// TECH TEST (to be thrown away): generic layout of a small table to measure three.js + planck.js on Reddit.
+// It is not the game's table: the real table is designed later, our own (not a copy of another machine).
+// Coordinates in table px, like PinDungeon: x to the right, y toward the player (down), z up.
+// 512 x 896, 32 px walls.
 
 export const TABLE_W = 512;
 export const TABLE_H = 896;
 export const WALL = 32;
-export const LANE_X = 448; // divisor del carril de lanzamiento
+export const LANE_X = 448; // launch lane divider
 
 function arc(cx, cy, r, a0, a1, n) {
   const pts = [];
@@ -17,9 +17,9 @@ function arc(cx, cy, r, a0, a1, n) {
   return pts;
 }
 
-// Muros como polilineas [[x, y], ...]; cada una se vuelve una cadena de fisica y un muro 3D.
+// Walls as polylines [[x, y], ...]; each one becomes a physics chain and a 3D wall.
 export const WALLS = [
-  // contorno: izquierda, arco de arriba a la izquierda, techo, arco de arriba a la derecha, derecha
+  // outline: left, top-left arch, roof, top-right arch, right
   [
     [32, 700],
     [32, 120],
@@ -28,18 +28,18 @@ export const WALLS = [
     ...arc(392, 120, 88, -Math.PI / 2, 0, 8).slice(1),
     [480, 880],
   ],
-  // divisor del carril de lanzamiento
+  // launch lane divider
   [
     [LANE_X, 860],
     [LANE_X, 210],
   ],
-  // piso del carril de lanzamiento
+  // launch lane floor
   [
     [LANE_X, 870],
     [480, 870],
   ],
-  // embudos de las paletas (inlanes): terminan sobre la linea de la cara de la paleta en reposo, tangente a
-  // su base, para que la bola pase del embudo a la paleta sin escalon (antes se quedaba en un valle)
+  // flipper funnels (inlanes): they end on the line of the face of the resting flipper, tangent to
+  // its base, so the ball passes from the funnel to the flipper without a step (before it stayed in a valley)
   [
     [32, 700],
     [145.3, 772.9],
@@ -50,7 +50,7 @@ export const WALLS = [
   ],
 ];
 
-// Altura de cada muro en px (los del contorno son altos; el divisor y los embudos, bajos)
+// Height of each wall in px (the outline ones are tall; the divider and the funnels, low)
 export const WALL_HEIGHTS = [44, 28, 16, 20, 20];
 
 export const BUMPERS = [
@@ -66,9 +66,9 @@ export const FLIPPERS = [
 
 export const BALL_START = { x: 464, y: 850 };
 
-// Riel de alambre: una rampa que sale de donde llegan los tiros de la paleta derecha, sube, cruza por encima
-// del bumper izquierdo y baja por el lado izquierdo hasta la inlane izquierda (regresa la bola a la paleta
-// izquierda). Puntos de control (x, y, z) en px; la bola va por la linea central.
+// Wire rail: a ramp that starts where the right flipper's shots arrive, goes up, crosses over
+// the left bumper and comes down the left side to the left inlane (it sends the ball back to the left
+// flipper). Control points (x, y, z) in px; the ball goes along the center line.
 export const RAIL = {
   mouth: { x: 180, y: 520, r: 18 },
   points: [
@@ -84,5 +84,5 @@ export const RAIL = {
     [60, 650, 2],
     [66, 690, 0],
   ],
-  gauge: 9, // mitad de la distancia entre los dos alambres
+  gauge: 9, // half the distance between the two wires
 };

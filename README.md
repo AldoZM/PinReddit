@@ -1,39 +1,33 @@
-# PinReddit
+# PinDungeon Daily (PinReddit)
 
-Juego diario de pinball para Reddit, hecho a partir de PinDungeon (repositorio aparte: AldoZM/PinDungeon).
-Es la entrada para el hackathon **Reddit's Game of the Day 2026** (Devpost), que cierra el 8 de diciembre
-de 2026 a las 6:00 pm, hora del Pacífico. La app se llama **`pindungeon-daily`** ("PinDungeon Daily").
+A daily 3D pinball game for Reddit, made from **PinDungeon** (a separate repository: AldoZM/PinDungeon).
+It is the entry for **Reddit's Game of the Day 2026** (Devpost). The Devvit app is **`pindungeon-daily`**.
 
-## La idea: el cuarto del día
+**How to play, features and development commands:** see [`pindungeon-daily/README.md`](pindungeon-daily/README.md).
 
-Cada día sale un solo cuarto de calabozo, el mismo para todos, armado con la semilla del día. El jugador
-tiene 3 bolas para limpiarlo con la mejor puntuación, y el post del día lleva la tabla.
+## The idea
 
-## Estado (2026-11-22)
+Every day there is one table for everyone, chosen by the date. You get 3 balls to set the best score, and the
+post keeps a pinned comment where players reply with their best run (**SHARE MY BEST**). Six original
+tables rotate: Night City, Neon City, Space Station, Jungle Temple, Crypt Table and Grand Piano.
 
-La app corre en Reddit (subreddit de prueba r/pindungeon_daily_dev) con la mesa 3D de Gemini jugable en
-pixel art con toon, marcador de matriz de puntos y 3 bolas; va a 120 fps en el celular. Desde la noche del
-22, arriba del marcador hay un tablero ilustrado con animaciones por nivel, y **el mapa 05 "Metrópolis
-Nocturna" de AGY** (`Mapa3D/mapas/`) es la mesa por defecto: física base, 3 rampas, desviador, portales del
-hotel y del metro, vallas en los outlanes y luces; faltan 8 de sus 10 zonas interactivas. Hay un build para
-itch.io (`npm run build:itch`) para que amigos prueben sin cuenta de Reddit. Falta el juego diario (semilla,
-tabla, compartir, racha), el selector de bolas y una mesa propia libre de IP (la de Gemini y el mapa 05 copian
-mesas comerciales). Todo el detalle, decisiones y pendientes están en **`BITACORA.md`**.
+## Ported from PinDungeon
 
-## Carpetas
+PinDungeon is a 2D pinball roguelike in LÖVE/Lua. For this edition, its ball physics (flipper kick, wire
+rails with height) was ported to JavaScript on planck.js, its pixel-art look became a three.js toon renderer
+with a fixed palette, and its arcade font was reused for the menus and the dot-matrix display. Everything
+else was built during the hackathon: the six 3D tables and their physics, the daily rotation, the Reddit
+menu card, the pinned comment and score replies, the plunger with Skill Shot, combos, 37 ball designs and
+the music of every table.
 
-- `pindungeon-daily/`: la app de Devvit Web (three.js + planck.js). Es lo que se entrega.
-- `Mapa3D/`: las mesas en Blender (generadores en Python de Gemini y AGY, `.fbx`, `.blend`, `.glb`, `_fisica.json`),
-  `exportar_fisica.py` y guías técnicas (`Mapa3D/BITACORA.md`, `Mapa3D/GUIA_PASOS_IMPLEMENTACION.md`,
-  `Mapa3D/mapas/MAPA_05_NOCTURNA_MECANICAS.md`).
-- `prueba/`: la prueba técnica de la Mac (mesa genérica); código que se tira, se queda como referencia.
+## Folders
 
-## Lo que pide el hackathon
+- `pindungeon-daily/`: the Devvit Web app (three.js + planck.js). This is what is submitted.
+- `Mapa3D/`: the tables in Blender (Python generators, `.blend`, `.glb` and the `_fisica.json` physics files).
+- `Audio/`: sound effects and music (FL Studio projects and the scripts that build and render them).
+- `MenuInicio/`: design of the menu card.
+- `Mascota/`: Rubi, the mascot (pixel art).
+- `docs/`: designs and plans.
+- `prueba/`: the first technical test (a generic table); kept as a reference.
 
-- Corre dentro de un post de Reddit con Devvit Web.
-- Se entrega: el link de la app en developers.reddit.com, el README de la app con cómo se juega (en inglés),
-  un post con el juego en un subreddit de prueba (público y de menos de 200 miembros) y una descripción.
-  Opcionales: un video de menos de 1 minuto y el repositorio público.
-- Se califica con el mismo peso: experiencia agradable, acabado casi listo para publicar (y dentro de las
-  reglas de Devvit), qué tan de Reddit y de comunidad es, y que dé contenido nuevo cada día.
-- Todo el material tiene que ser propio: nada de mesas, nombres ni arte de otros juegos.
+`BITACORA.md` is the author's work log, in Spanish.

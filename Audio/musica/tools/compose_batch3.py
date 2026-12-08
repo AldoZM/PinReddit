@@ -501,7 +501,7 @@ def build_bgm_nocturna() -> SongSpec:
 
 
 # ===========================================================================
-# 7. GRAND PIANO / SALA SINFÓNICA (bgm_piano) — 136 BPM, C Minor Concerto, 32 bars (56.5s)
+# 7. GRAND PIANO / SYMPHONY HALL (bgm_piano) - 136 BPM, C Minor Concerto, 32 bars (56.5s)
 # ===========================================================================
 
 def build_bgm_piano() -> SongSpec:

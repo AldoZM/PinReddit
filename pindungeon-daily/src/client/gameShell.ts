@@ -7,11 +7,11 @@ import { dropPose } from './menu/motion';
 import { WIPE_S } from './menu/nav';
 import { DEFAULT_BALL, browserStore, readChosenBall } from './menu/records';
 import type { BallTexture } from './menu/ballShade';
-import type { MusicPlayer } from './audio/musica';
+import type { MusicPlayer } from './audio/music';
 import type { Sfx } from './pinball/audio';
 import { UI_GAIN, uiSound } from './menu/uiSound';
 
-// button sounds through the game's sound player (juegoGemini.js window.__sfx)
+// button sounds through the game's sound player (game.js window.__sfx)
 function ui(id: string, musicOn = false): void {
   const s = uiSound(id, { musicOn });
   const sfx = Reflect.get(window, '__sfx') as Sfx | undefined;
@@ -32,7 +32,7 @@ let glowTex: BallTexture | null = null;
 let ballInfo: BallInfo | null = null;
 let ballLive: LiveBall | null = null;
 const chosenId = readChosenBall(browserStore()) ?? DEFAULT_BALL;
-void fetch('assets/bolas/bolas.json')
+void fetch('assets/balls/balls.json')
   .then((r) => r.json())
   .then((list: BallInfo[]) => {
     // a ball saved before it left the game falls back to the default, then to the first one
@@ -124,7 +124,7 @@ if (el instanceof HTMLCanvasElement && ctx) {
       drawBall(g, tex, W / 2, by, r, pose.spin, pose.sx, pose.sy, opts);
     }
     const dots = '.'.repeat(1 + (Math.floor(t * 3) % 3));
-    acentered(g, `LOADING${dots}`, W / 2, cy + r + 14, 1, 'arcade', C.crema);
+    acentered(g, `LOADING${dots}`, W / 2, cy + r + 14, 1, 'arcade', C.cream);
     if (open > 0) {
       // the wipe uncovers the table from the ball outward: keep the scene only where it still covers
       // (the diamonds go to a mask first: destination-in per diamond would erase the others)
@@ -155,14 +155,14 @@ if (el instanceof HTMLCanvasElement && ctx) {
       if (hint.width !== pw) hint.width = pw;
       hint.height = ph;
       // pixel panel: dark outline, gold frame, night fill
-      hg.fillStyle = C.contorno;
+      hg.fillStyle = C.outline;
       hg.fillRect(0, 0, pw, ph);
-      hg.fillStyle = C.oro3;
+      hg.fillStyle = C.gold3;
       hg.fillRect(2, 2, pw - 4, ph - 4);
-      hg.fillStyle = C.junta;
+      hg.fillStyle = C.seam;
       hg.fillRect(4, 4, pw - 8, ph - 8);
-      acentered(hg, 'CLICK TO PLAY', pw / 2, 8, 1, 'titulo', blink ? C.blanco : undefined);
-      LINES.forEach((l, i) => acentered(hg, l, pw / 2, 28 + i * 16, 1, 'arcade', C.crema));
+      acentered(hg, 'CLICK TO PLAY', pw / 2, 8, 1, 'title', blink ? C.white : undefined);
+      LINES.forEach((l, i) => acentered(hg, l, pw / 2, 28 + i * 16, 1, 'arcade', C.cream));
       // css size: whole pixels, about half the width of the table
       const s = Math.max(2, Math.floor(Math.min(innerWidth * 0.7, innerHeight * 0.45, 420) / pw));
       hint.style.width = `${pw * s}px`;
@@ -184,7 +184,7 @@ if (el instanceof HTMLCanvasElement && ctx) {
   // MENU button (only inside Reddit, where there is a feed card to go back to)
   const btn = document.getElementById('menu-button');
   if (btn instanceof HTMLCanvasElement && inReddit()) {
-    const b: Button = { id: 'menu', label: 'MENU', x: 1, y: 1, w: 42, h: 19, ...{ color: C.pizarra, light: C.pizarraLuz, dark: C.pizarraOsc }, tk: 1 };
+    const b: Button = { id: 'menu', label: 'MENU', x: 1, y: 1, w: 42, h: 19, ...{ color: C.board, light: C.boardLight, dark: C.boardDark }, tk: 1 };
     btn.width = 44;
     btn.height = 24;
     const bg2 = btn.getContext('2d');
@@ -234,7 +234,7 @@ if (el instanceof HTMLCanvasElement && ctx) {
     });
   }
 
-  // BGM / MUTE button (top-right corner, synced with juegoGemini's table music player)
+  // BGM / MUTE button (top-right corner, synced with game.js's table music player)
   const mbtn = document.getElementById('music-button');
   if (mbtn instanceof HTMLCanvasElement) {
     mbtn.width = 44;
@@ -252,8 +252,8 @@ if (el instanceof HTMLCanvasElement && ctx) {
         w: 42,
         h: 19,
         ...(muted
-          ? { color: C.pizarra, light: C.pizarraLuz, dark: C.pizarraOsc }
-          : { color: C.verde, light: C.verdeLuz, dark: C.verdeOsc }),
+          ? { color: C.board, light: C.boardLight, dark: C.boardDark }
+          : { color: C.green, light: C.greenLight, dark: C.greenDark }),
         tk: 1,
       };
       mg.clearRect(0, 0, mbtn.width, mbtn.height);

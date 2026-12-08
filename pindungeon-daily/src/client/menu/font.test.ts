@@ -40,6 +40,6 @@ void test('a missing character is drawn as ?', () => {
 });
 
 void test('the PinDungeon glyph list has 102 characters', () => {
-  const text = readFileSync(new URL('../../../public/assets/fuente/fuente_glifos.txt', import.meta.url), 'utf8');
+  const text = readFileSync(new URL('../../../public/assets/font/font_glyphs.txt', import.meta.url), 'utf8');
   assert.equal([...text].length, 102);
 });

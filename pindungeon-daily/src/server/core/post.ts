@@ -5,7 +5,7 @@ import { tableOfDay } from '../../shared/tables';
 export const createPost = async () => {
   // each day's post plays the next table of the rotation, and keeps it
   const post = await reddit.submitCustomPost({
-    title: 'PinDungeon Daily - tech test',
+    title: 'PinDungeon Daily',
     postData: { table: tableOfDay(Date.now()) },
   });
   // the pinned comment for shared scores; if it fails, the first SHARE makes it

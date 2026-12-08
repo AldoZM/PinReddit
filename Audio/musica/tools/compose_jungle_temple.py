@@ -4,15 +4,15 @@ References Aldo gave (2026-12-07), for style only, no melody taken from them: "D
 Country) and Terraria "Jungle" (mystery, a flute as the voice, tribal drums, a wide wet space). After two
 listens Aldo kept the dark A dorian version and asked for what Donkey Kong has: it moves fast, all the time.
 So the tempo went from 118 to 138 and the hand drums never stop, not even in the mystery and the bridge.
-A brighter major version was tried and rejected ("no tiene que ser alegre"). One 8-bar section each:
-  A  misterio  pad and strings, kalimba ostinato, a far flute, taiko, toms and running hand drums
+A brighter major version was tried and rejected ("it does not have to be cheerful"). One 8-bar section each:
+  A  mystery   pad and strings, kalimba ostinato, a far flute, taiko, toms and running hand drums
   B  groove    the swing in full: slap bass, marimba hook, steel drum answers, kick, rim and hand drums
-  C  coro      the flute takes the melody over the groove, steel drums double it, brass answers
-  D  puente    choir and strings, the hand drums keep running, the taiko grows, the toms roll into A
+  C  chorus    the flute takes the melody over the groove, steel drums double it, brass answers
+  D  bridge    choir and strings, the hand drums keep running, the taiko grows, the toms roll into A
 Instruments with license only: FLEX presets in flex_bank_jungle.flp (make_flex_bank_jungle.py) and FL
 factory drum samples.
 
-Dark variant (--dark, 2026-12-07, Aldo asked for "un poco más dark" and to keep this one to compare): natural
+Dark variant (--dark, 2026-12-07, Aldo asked for "a little more dark" and to keep this one to compare): natural
 minor instead of dorian (F instead of F#), an E7 at the end of the mystery, a Bb chord in the bridge, pad, brass
 and steel drums an octave lower, a low choir under the chorus and the taiko marking every groove bar.
 The fast version before it is kept in respaldos/templo_rapida_138/.

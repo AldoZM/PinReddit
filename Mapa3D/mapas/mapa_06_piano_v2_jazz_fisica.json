@@ -1469,7 +1469,7 @@
     "R4_GiantKeyboardBladeRamp_WhiteKey_13",
     "R4_GiantKeyboardBladeRamp_WhiteKey_14"
    ],
-   "descripcion": "Rampa-teclado vertical de 2.5 octavas: dispara solo de jazz iluminando 15 teclas en secuencia."
+   "descripcion": "2.5-octave vertical keyboard ramp: it fires a jazz solo lighting 15 keys in sequence."
   },
   {
    "id": "vinyl_dj_turntable",
@@ -1485,7 +1485,7 @@
     "VinylTurntable_Groove",
     "VinylTurntable_Label"
    ],
-   "descripcion": "Cabina elevada de vinilo DJ: gira con pulso cian y suelta la bola por el wireform S-zig-zag."
+   "descripcion": "Raised vinyl DJ booth: it spins with a cyan pulse and drops the ball through the S-zig-zag wireform."
   },
   {
    "id": "jazz_sky_marquee_loop",
@@ -1495,7 +1495,7 @@
    "mallas_animables": [
     "JazzStage_Word_JAZZ"
    ],
-   "descripcion": "Puente aereo frente al letrero JAZZ: dispara destello de escenario y baja por el cruce dorado."
+   "descripcion": "Sky bridge in front of the JAZZ sign: it fires a stage flash and comes down the golden crossing."
   },
   {
    "id": "upright_jazz_stage",
@@ -1505,7 +1505,7 @@
    "mallas_animables": [
     "MiniUpright_NeonFront"
    ],
-   "descripcion": "Escenario elevado del piano vertical sup-der: carga Jazz Jam Multiball."
+   "descripcion": "Raised upright piano stage top-right: it charges the Jazz Jam Multiball."
   }
  ]
 }

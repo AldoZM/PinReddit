@@ -1,10 +1,10 @@
 """
-Mapa 03: ESTACION ESPACIAL RETRO (PinReddit)
-Inspiracion de layout: doble wireform exterior simetrico + esfera espacial arriba-izq +
-espiral helicoidal izquierda + crucero flotante arriba-centro + rampa metalica larga derecha
-(arquitectura tipo Star Wars: Fall of the Empire, tematica 100% original Endesga 32).
+Map 03: RETRO SPACE STATION (PinReddit)
+Layout inspiration: symmetric double outer wireform + space sphere top-left +
+left helical spiral + floating cruiser top-center + long right metal ramp
+(Star Wars: Fall of the Empire style architecture, 100% original theme, Endesga 32).
 
-Uso:
+Usage:
   blender --background --factory-startup --python generar_mapa_03_espacio.py
 """
 
@@ -60,38 +60,38 @@ def build_materials():
 
 
 def build_station_backboard(b, mats, col):
-    """Puente de mando orbital en el respaldo trasero con ventanales, radar y propulsores."""
+    """Orbital command bridge on the backboard with large windows, radar and thrusters."""
     b.add_box("Backboard_Bulkhead", 12, 406, -30, -10, 42, 82, mats["cabinet_trim"], col, bevel=1.0, physics=False)
-    # 3 Ventanales panoramicos del puente espacial
+    # 3 panoramic windows of the space bridge
     for idx, (vx, w, vmat) in enumerate([(92, 54, mats["cyan_glow"]), (209, 84, mats["blue_glow"]), (326, 54, mats["cyan_glow"])]):
         b.add_box(f"Bridge_Frame_{idx+1}", vx - w * 0.5 - 4, vx + w * 0.5 + 4, -13, -7, 50, 74, mats["dark_iron"], col, physics=False)
         b.add_box(f"Bridge_Window_{idx+1}", vx - w * 0.5, vx + w * 0.5, -11, -6, 53, 71, vmat, col, physics=False)
-    # Torre de radar en esquina trasera izquierda + Antena parabolica
+    # Radar tower in the back left corner + Dish antenna
     b.add_cylinder("BackPylon_Left", 28, -20, 46, 98, 12.0, mats["steel"], col, segments=12, physics=False)
     b.add_cone_frustum("Radar_Dish", 28, -14, 98, 114, 4.0, 16.0, mats["chrome"], col, segments=14, physics=False)
     b.add_sphere("Radar_Tip", 28, -14, 115, 3.2, mats["red_glow"], col, segments=10, rings=6, physics=False)
-    # Reactor / Torre de propulsores en esquina trasera derecha
+    # Reactor / Thruster tower in the back right corner
     b.add_cylinder("BackPylon_Right", 390, -20, 46, 98, 12.0, mats["steel"], col, segments=12, physics=False)
     b.add_cylinder("Thruster_Core", 390, -20, 98, 108, 9.0, mats["amber_glow"], col, segments=12, physics=False)
-    # Almena / barra superior de sensores
+    # Battlement / top sensor bar
     b.add_box("Bridge_TopCrown", 70, 348, -26, -12, 82, 90, mats["steel"], col, bevel=0.8, physics=False)
     for lx in range(94, 330, 38):
         b.add_box(f"Bridge_SensorPip_{lx}", lx - 6, lx + 6, -13, -9, 84, 88, mats["amber_glow"], col, physics=False)
 
 
 def build_space_inserts(b, mats, col):
-    """Anillo de hiperespacio central + haces laser cruzados + 6 flechas radiales limpias."""
+    """Central hyperspace ring + crossed laser beams + 6 clean radial arrows."""
     cx, cy = 200.0, 492.0
     b.add_cylinder("HyperRing_Outer", cx, cy, 0.2, 1.3, 56.0, mats["blue_glow"], col, segments=36, physics=False)
     b.add_cylinder("HyperRing_Bed", cx, cy, 0.3, 1.6, 49.0, mats["playfield"], col, segments=36, physics=False)
     b.add_cylinder("HyperRing_Inner", cx, cy, 0.4, 1.9, 30.0, mats["cyan_glow"], col, segments=30, physics=False)
     b.add_cylinder("HyperRing_Core", cx, cy, 0.5, 2.2, 24.0, mats["cabinet_wood"], col, segments=28, physics=False)
 
-    # Dos haces laser cruzados en X en el piso (guino visual al duelo central de la ref, 100% geometrico!)
+    # Two laser beams crossed in an X on the floor (a visual nod to the central duel of the reference, 100% geometric!)
     b.add_wall_segment("LaserInlay_Green", 162, 522, 236, 444, 0.6, 1.8, 4.2, mats["green_glow"], col, physics=False)
     b.add_wall_segment("LaserInlay_Red", 238, 522, 164, 444, 0.6, 1.8, 4.2, mats["red_glow"], col, physics=False)
 
-    # 6 flechas en abanico radial apuntando a cada pista abierta
+    # 6 arrows in a radial fan pointing at each open lane
     fan = [
         ("LeftOrbit", 62, 428, -math.pi * 0.54, mats["cyan_glow"]),
         ("LeftSpiral", 108, 404, -math.pi * 0.56, mats["blue_glow"]),
@@ -108,7 +108,7 @@ def build_space_inserts(b, mats, col):
 
 
 def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails):
-    # --- 1) ESFERA ESPACIAL ACORAZADA (arriba-izquierda, elevada sobre el carril!) ---
+    # --- 1) ARMORED SPACE SPHERE (top-left, raised over the lane!) ---
     sx, sy, sz = 114.0, 102.0, 56.0
     b.add_sphere("OrbitalCore_Sphere", sx, sy, sz, 34.0, mats["sphere_hull"], col_levels, segments=24, rings=14, physics=False)
     # Trinchera ecuatorial luminosa cian
@@ -116,10 +116,10 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
     # Plato deflector / lente superior
     b.add_cylinder("OrbitalCore_DishBezel", sx + 12.0, sy + 14.0, sz + 14.0, sz + 22.0, 11.5, mats["dark_iron"], col_levels, segments=16, physics=False)
     b.add_cylinder("OrbitalCore_DishGlow", sx + 12.0, sy + 14.0, sz + 21.5, sz + 24.0, 7.5, mats["green_glow"], col_levels, segments=16, physics=False)
-    # Pilastra de soporte metida pegada al arco exterior (x=54, y=68 -> cero estorbo!)
+    # Support pilaster tucked against the outer arch (x=54, y=68 -> nothing in the way!)
     b.add_cylinder("OrbitalCore_Support", 66.0, 72.0, 0.0, sz - 10.0, 5.0, mats["dark_iron"], col_levels, segments=12, physics=True)
 
-    # --- 2) CRUCERO ESTELAR FLOTANTE ARRIBA-CENTRO (elevado z=60, deja pasar la bola abajo!) ---
+    # --- 2) FLOATING STAR CRUISER TOP-CENTER (raised z=60, lets the ball pass below!) ---
     cx, cy, cz = 200.0, 134.0, 62.0
     cruiser_hull = [
         (cx, cy - 30), (cx + 26, cy - 12), (cx + 28, cy + 16), (cx + 12, cy + 30),
@@ -129,10 +129,10 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
     b.add_cylinder("StarCruiser_Core", cx, cy + 2, cz + 11.0, cz + 16.0, 11.0, mats["steel"], col_levels, segments=16, physics=False)
     b.add_box("StarCruiser_Thruster", cx - 18, cx + 18, cy - 31, cy - 26, cz + 2.5, cz + 8.5, mats["cyan_glow"], col_levels, physics=False)
     b.add_box("StarCruiser_Cockpit", cx + 18, cx + 30, cy + 6, cy + 24, cz + 3.0, cz + 9.0, mats["amber_glow"], col_levels, physics=False)
-    # Soporte trasero del crucero en la parte norte
+    # Back support of the cruiser on the north side
     b.add_cylinder("StarCruiser_Pylon", cx, cy - 22, 0.0, cz, 3.8, mats["steel"], col_levels, segments=10, physics=True)
 
-    # --- 3) Banco de 4 Blancos de Escudo bajo el Crucero + Spinner central ---
+    # --- 3) Bank of 4 Shield Targets under the Cruiser + central Spinner ---
     b.add_wall_segment("ShieldBank_Back", 154, 212, 244, 212, 0, 22, 7.0, mats["wall_outer"], col_walls, cap_posts=True, cap_mat=mats["cyan_glow"])
     b.add_roof("ShieldBank_Roof", 150.5, 247.5, 208.5, mats["wall_outer"], col_walls, h=22.0)  # the wall's top was a shelf
     for idx, tx in enumerate((165, 188, 211, 234)):
@@ -140,7 +140,7 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
         b.build_target_box(f"Chest_Center_{idx+1}", tx, 224, 15.0, 8.0, 0.0, mats["target_body"], gmat, col_targets, h=19.0)
     b.add_mechanical_spinner("Spinner_CenterGate", 198, 294, 21.0, 26.0, 0.0, mats["chrome"], mats["amber_glow"], col_targets)
 
-    # --- 4) 3 Pop Bumpers Reactor arriba-derecha (despejados de R2_RightHyperRamp y separados >=66 px!) ---
+    # --- 4) 3 Reactor Pop Bumpers top-right (clear of R2_RightHyperRamp and >=66 px apart!) ---
     b.build_pop_bumper("Bumper_Reactor1", 232, 74, mats["bumper_skirt"], mats["cyan_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=17.0)
     b.build_pop_bumper("Bumper_Reactor2", 296, 84, mats["bumper_skirt"], mats["red_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=17.0)
     b.build_pop_bumper("Bumper_Reactor3", 264, 144, mats["bumper_skirt"], mats["amber_glow"], mats["bumper_cap"], mats["chrome"], col_targets, radius=17.0)
@@ -157,8 +157,8 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
     b.add_cone_frustum("Kickout_OuterRing", kx, ky, 0.4, 3.2, 16.0, 13.5, mats["amber_glow"], col_targets, segments=20, physics=True)
     b.add_cylinder("Kickout_Hole", kx, ky, 0.2, 2.2, 11.0, mats["drain"], col_targets, segments=18, physics=False)
 
-    # --- 6) RAMPA IZQUIERDA + ESPIRAL HELICOIDAL WIREFORM (iconica de Star Wars!) ---
-    # Boca en x=92, y=352 (>=70 px del muro izq -> cero atoron!)
+    # --- 6) LEFT RAMP + HELICAL SPIRAL WIREFORM (iconic Star Wars!) ---
+    # Mouth at x=92, y=352 (>=70 px from the left wall -> no getting stuck!)
     ramp_l_ctrl = [
         (94.0, 355.0, 2.0),
         (88.0, 275.0, 28.0),
@@ -171,7 +171,7 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
         col=col_levels, half_width=13.0, wall_h=11.0, pillar_indices=[14], pillar_mat=mats["chrome"],
     )
 
-    # Espiral helicoidal 3D (1.25 vueltas alrededor de (76, 224), bajando suavemente al wireform izq!)
+    # 3D helical spiral (1.25 turns around (76, 224), going down gently into the left wireform!)
     helix_pts = []
     h_cx, h_cy, h_r = 78.0, 224.0, 32.0
     steps = 15
@@ -182,7 +182,7 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
         hy = h_cy + math.sin(ang) * h_r
         hz = 62.0 - t * 28.0
         helix_pts.append((hx, hy, hz))
-    # Empalme suave al riel perimetral izquierdo -> entra limpio al INLANE izquierdo (x=78, dentro de x=62!)
+    # Smooth joint to the left perimeter rail -> enters the left INLANE cleanly (x=78, inside x=62!)
     helix_pts.extend([
         (44.0, 325.0, 30.0),
         (46.0, 445.0, 22.0),
@@ -195,7 +195,7 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
         col=col_rails, samples=5, hoop_step=6, stanchion_indices=[12, 48, 70], stanchion_mat=mats["chrome"],
     )
 
-    # --- 7) RAMPA METALICA LARGA DERECHA + CURVA SUAVE -> WIREFORM EXTERIOR DERECHO ---
+    # --- 7) LONG RIGHT METAL RAMP + SMOOTH CURVE -> RIGHT OUTER WIREFORM ---
     ramp_r_ctrl = [
         (264.0, 354.0, 2.0),
         (288.0, 272.0, 28.0),
@@ -208,7 +208,7 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
         col=col_levels, half_width=13.5, wall_h=11.5, pillar_indices=[12, 22], pillar_mat=mats["chrome"],
     )
 
-    # Curva suave en horquilla amplia arriba -> wireform abrazando el flanco x=346 -> INLANE derecho (x=322)
+    # Smooth wide hairpin curve on top -> wireform hugging the flank x=346 -> right INLANE (x=322)
     wf_right = [
         (324.0, 118.0, 63.0),
         (338.0, 96.0, 62.0),
@@ -224,7 +224,7 @@ def build_space_features(b, mats, col_walls, col_targets, col_levels, col_rails)
         col=col_rails, stanchion_indices=[14, 28], stanchion_mat=mats["chrome"],
     )
 
-    # Bola de muestra recorriendo la espiral
+    # Sample ball going along the spiral
     b.add_sphere("Pinball_HelixRun", 104.0, 236.0, 54.0, 10.0, mats["chrome"], col_levels, segments=18, rings=10, physics=False)
 
 

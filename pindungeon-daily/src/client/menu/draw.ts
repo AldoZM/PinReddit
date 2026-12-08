@@ -1,36 +1,36 @@
 // Pixel-art drawing for the menu and the game intro: the game's 5 x 7 font, dungeon bricks, torches,
 // chunky buttons, the shaded ball and the diamond wipe. Endesga 32 colors, like the table.
-import { LETRA } from '../pinball/marcador.js';
+import { LETTER } from '../pinball/scoreboard.js';
 import { shadeBall, ballSize, type BallTexture, type LiquidView, type ShadeOpts } from './ballShade';
 import { createLiquid, liquidDots, look, stepLiquid, type Floater, type Liquid, type LiquidSpec } from './liquid';
 import { GLYPH_H, SPACING, buildGlyphs, layoutText, sliceStrip, textWidth, type GlyphBox } from './font';
 import { wipeSize } from './nav';
 
 export const C = {
-  junta: '#181425',
-  ladrillo: '#262b44',
-  claro: '#3a4466',
-  contorno: '#0b0a12',
-  sombra: '#a22633',
-  oro1: '#fee761',
-  oro2: '#feae34',
-  oro3: '#f77622',
-  crema: '#ead4aa',
-  rojo: '#e43b44',
-  rojoLuz: '#ff5a63',
-  rojoOsc: '#a22633',
-  azul: '#0099db',
-  azulLuz: '#2cb5f0',
-  azulOsc: '#124e89',
-  verde: '#3e8948',
-  verdeLuz: '#55a85e',
-  verdeOsc: '#265c42',
-  pizarra: '#5a6988',
-  pizarraLuz: '#8b9bb4',
-  pizarraOsc: '#3a4466',
-  madera: '#733e39',
-  blanco: '#ffffff',
-  gris: '#8b9bb4',
+  seam: '#181425',
+  brick: '#262b44',
+  lightTone: '#3a4466',
+  outline: '#0b0a12',
+  shadow: '#a22633',
+  gold1: '#fee761',
+  gold2: '#feae34',
+  gold3: '#f77622',
+  cream: '#ead4aa',
+  red: '#e43b44',
+  redLight: '#ff5a63',
+  redDark: '#a22633',
+  blue: '#0099db',
+  blueLight: '#2cb5f0',
+  blueDark: '#124e89',
+  green: '#3e8948',
+  greenLight: '#55a85e',
+  greenDark: '#265c42',
+  board: '#5a6988',
+  boardLight: '#8b9bb4',
+  boardDark: '#3a4466',
+  wood: '#733e39',
+  white: '#ffffff',
+  gray: '#8b9bb4',
 } as const;
 
 export type G = CanvasRenderingContext2D;
@@ -48,7 +48,7 @@ export const tw = (s: string, k: number) => Math.max(0, s.length * 6 * k - k);
 export function text(g: G, s: string, x: number, y: number, k: number, color: string): void {
   g.fillStyle = color;
   for (const ch of s) {
-    const gl = LETRA[ch] ?? LETRA[' '] ?? [];
+    const gl = LETTER[ch] ?? LETTER[' '] ?? [];
     for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if ((gl[r] ?? 0) & (16 >> c)) g.fillRect(x + c * k, y + r * k, k, k);
     x += 6 * k;
   }
@@ -56,7 +56,7 @@ export function text(g: G, s: string, x: number, y: number, k: number, color: st
 
 // text with a 1-step dark drop shadow
 export function shadowText(g: G, s: string, x: number, y: number, k: number, color: string): void {
-  text(g, s, x + Math.max(1, k / 2), y + Math.max(1, k / 2), k, C.contorno);
+  text(g, s, x + Math.max(1, k / 2), y + Math.max(1, k / 2), k, C.outline);
   text(g, s, x, y, k, color);
 }
 
@@ -68,9 +68,9 @@ const OUTLINE_STEPS = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1,
 // gold 5 x 7 title letter (fallback while the arcade font is missing): dark outline, red shadow and
 // three hard gold bands
 function legacyGlyph(g: G, ch: string, x: number, y: number, k: number): void {
-  for (const [ox, oy] of OUTLINE_STEPS) text(g, ch, x + (ox * k) / 2, y + (oy * k) / 2, k, C.contorno);
-  text(g, ch, x, y + k / 2, k, C.sombra);
-  for (const [y0, col] of [[-1, C.oro1], [2, C.oro2], [5, C.oro3]] as const) {
+  for (const [ox, oy] of OUTLINE_STEPS) text(g, ch, x + (ox * k) / 2, y + (oy * k) / 2, k, C.outline);
+  text(g, ch, x, y + k / 2, k, C.shadow);
+  for (const [y0, col] of [[-1, C.gold1], [2, C.gold2], [5, C.gold3]] as const) {
     g.save();
     g.beginPath();
     g.rect(x - k, y + y0 * k, 7 * k, 3 * k);
@@ -81,7 +81,7 @@ function legacyGlyph(g: G, ch: string, x: number, y: number, k: number): void {
 }
 
 // --- PinDungeon arcade font ---------------------------------------------------------------------------
-export type FontStyle = 'arcade' | 'titulo';
+export type FontStyle = 'arcade' | 'title';
 type Font = { glyphs: Map<string, GlyphBox>; strips: Record<FontStyle, HTMLCanvasElement> };
 let font: Font | null = null;
 const tinted = new Map<string, HTMLCanvasElement>();
@@ -106,9 +106,9 @@ const toCanvas = (im: HTMLImageElement) => {
 export async function loadArcadeFont(): Promise<void> {
   try {
     const [chars, a, t] = await Promise.all([
-      fetch('assets/fuente/fuente_glifos.txt').then((r) => r.text()),
-      loadImage('assets/fuente/fuente_arcade.png'),
-      loadImage('assets/fuente/fuente_titulo.png'),
+      fetch('assets/font/font_glyphs.txt').then((r) => r.text()),
+      loadImage('assets/font/font_arcade.png'),
+      loadImage('assets/font/font_title.png'),
     ]);
     const arcade = toCanvas(a);
     const row = arcade.getContext('2d')?.getImageData(0, 0, arcade.width, 1).data;
@@ -119,7 +119,7 @@ export async function loadArcadeFont(): Promise<void> {
       console.warn(`arcade font: ${boxes.length} glyphs, expected 102; keeping the 5x7 letter`);
       return;
     }
-    font = { glyphs, strips: { arcade, titulo: toCanvas(t) } };
+    font = { glyphs, strips: { arcade, title: toCanvas(t) } };
   } catch (err) {
     console.warn('arcade font unavailable', err);
   }
@@ -147,14 +147,14 @@ function tintedStrip(f: Font, color: string): HTMLCanvasElement {
 }
 
 // text in the arcade font at zoom k, top-left at (x, y); 'titulo' has its gold baked in
-export function atext(g: G, s: string, x: number, y: number, k: number, style: FontStyle = 'arcade', tint: string = C.blanco): void {
+export function atext(g: G, s: string, x: number, y: number, k: number, style: FontStyle = 'arcade', tint: string = C.white): void {
   if (!font) {
-    if (style === 'titulo') {
+    if (style === 'title') {
       [...s].forEach((ch, i) => legacyGlyph(g, ch, x + i * 12 * k, y, 2 * k));
     } else shadowText(g, fontSafe(s), x, y, 2 * k, tint);
     return;
   }
-  const strip = style === 'titulo' || tint === C.blanco ? font.strips[style] : tintedStrip(font, tint);
+  const strip = style === 'title' || tint === C.white ? font.strips[style] : tintedStrip(font, tint);
   g.imageSmoothingEnabled = false;
   for (const { box, x: gx } of layoutText(s, font.glyphs))
     g.drawImage(strip, box.x, 0, box.w, GLYPH_H, Math.round(x + gx * k), Math.round(y), box.w * k, GLYPH_H * k);
@@ -176,7 +176,7 @@ export const acentered = (g: G, s: string, cx: number, y: number, k: number, sty
 export const aheight = (k: number) => GLYPH_H * k;
 
 // gold title letter at zoom k
-export const glyph = (g: G, ch: string, x: number, y: number, k: number) => atext(g, ch, x, y, k, 'titulo');
+export const glyph = (g: G, ch: string, x: number, y: number, k: number) => atext(g, ch, x, y, k, 'title');
 
 export function bricks(w: number, h: number, k: number): HTMLCanvasElement {
   const cv = document.createElement('canvas');
@@ -190,7 +190,7 @@ export function bricks(w: number, h: number, k: number): HTMLCanvasElement {
       const xx = x / k + (row % 2 ? 4 : 0);
       const joint = (y / k) % 4 === 3 || xx % 8 === 7;
       const which = Math.floor(xx / 8) * 31 + row * 17;
-      g.fillStyle = joint ? C.junta : (which * 2654435761) % 7 === 0 ? C.claro : C.ladrillo;
+      g.fillStyle = joint ? C.seam : (which * 2654435761) % 7 === 0 ? C.lightTone : C.brick;
       g.fillRect(x, y, k, k);
     }
   // darken so the logo and buttons stand out
@@ -200,13 +200,13 @@ export function bricks(w: number, h: number, k: number): HTMLCanvasElement {
 }
 
 const FLAMES = [
-  [[0, -1, C.oro3], [0, -2, C.oro2], [0, -3, C.oro1], [-1, -1, C.oro3], [1, -2, C.oro3]],
-  [[0, -1, C.oro3], [0, -2, C.oro2], [1, -3, C.oro1], [1, -1, C.oro3], [-1, -2, C.oro3]],
-  [[0, -1, C.oro3], [0, -2, C.oro2], [0, -3, C.oro2], [0, -4, C.oro1], [-1, -1, C.oro3], [1, -1, C.oro3]],
+  [[0, -1, C.gold3], [0, -2, C.gold2], [0, -3, C.gold1], [-1, -1, C.gold3], [1, -2, C.gold3]],
+  [[0, -1, C.gold3], [0, -2, C.gold2], [1, -3, C.gold1], [1, -1, C.gold3], [-1, -2, C.gold3]],
+  [[0, -1, C.gold3], [0, -2, C.gold2], [0, -3, C.gold2], [0, -4, C.gold1], [-1, -1, C.gold3], [1, -1, C.gold3]],
 ] as const;
 
 export function torch(g: G, x: number, y: number, t: number, k: number): void {
-  g.fillStyle = C.madera;
+  g.fillStyle = C.wood;
   g.fillRect(x - k, y, 3 * k, k);
   g.fillRect(x, y, k, 4 * k);
   for (const [dx, dy, c] of FLAMES[Math.floor(t * 9 + x) % 3] ?? []) {
@@ -242,12 +242,12 @@ export const inside = (p: { x: number; y: number }, b: Button) => p.x >= b.x && 
 // chunky pixel button: outline, darker lip under it, and it sinks into the lip while pressed
 export function button(g: G, b: Button, hover: boolean, down: boolean, k = 2): void {
   const off = down ? k : 0;
-  g.fillStyle = C.contorno;
+  g.fillStyle = C.outline;
   g.fillRect(b.x - k, b.y - k + off, b.w + 2 * k, b.h + 2 * k);
   if (!down) {
     g.fillStyle = b.dark;
     g.fillRect(b.x, b.y + b.h, b.w, 2 * k);
-    g.fillStyle = C.contorno;
+    g.fillStyle = C.outline;
     g.fillRect(b.x - k, b.y + b.h + 2 * k, b.w + 2 * k, k);
   }
   g.fillStyle = hover ? b.light : b.color;
@@ -260,7 +260,7 @@ export function button(g: G, b: Button, hover: boolean, down: boolean, k = 2): v
     // pixel triangle pointing left or right
     const s = Math.round(b.h * 0.22);
     const dir = b.icon === 'left' ? -1 : 1;
-    for (const [col, dd] of [[C.contorno, 1], [C.blanco, 0]] as const)
+    for (const [col, dd] of [[C.outline, 1], [C.white, 0]] as const)
       for (let i = 0; i <= s; i++) {
         g.fillStyle = col;
         g.fillRect(Math.round(cx + dir * (i - s / 2)) + dd, Math.round(cy - (s - i)) + dd, 1, 2 * (s - i) + 1);
@@ -271,7 +271,7 @@ export function button(g: G, b: Button, hover: boolean, down: boolean, k = 2): v
   atext(g, b.label, Math.round(cx - awidth(b.label, b.tk) / 2), Math.round(cy - aheight(b.tk) / 2), b.tk);
 }
 
-// a ball of bolas.json (liquido only on the glass balls)
+// a ball of balls.json (liquido only on the glass balls)
 export type BallInfo = {
   id: string;
   nombre: string;
@@ -281,7 +281,7 @@ export type BallInfo = {
   liquido?: { fill: number; ramp: string[]; floaters: unknown[] };
 };
 
-// bolas.json liquid data checked field by field (an old or broken file just means no liquid)
+// balls.json liquid data checked field by field (an old or broken file just means no liquid)
 export function liquidSpec(info: BallInfo): LiquidSpec | null {
   const q = info.liquido;
   if (!q || typeof q.fill !== 'number') return null;
@@ -358,7 +358,7 @@ export function drawBall(g: G, tex: BallTexture, cx: number, cy: number, r: numb
 // Diamonds are stacked 2-px rows so the edges stay crisp.
 export function drawWipe(g: G, w: number, h: number, c: number, ox: number, oy: number, opening = false, tile = 16): void {
   if (c <= 0) return;
-  g.fillStyle = C.junta;
+  g.fillStyle = C.seam;
   if (c >= 1) {
     g.fillRect(0, 0, w, h);
     return;
@@ -395,6 +395,6 @@ function loadPixels(src: string): Promise<BallTexture> {
 
 // the ball texture and, for the balls that glow, its light map (a missing light map just means no glow)
 export async function loadBallTextures(info: BallInfo): Promise<{ tex: BallTexture; glow: BallTexture | null }> {
-  const glow = info.luz ? loadPixels(`assets/bolas/${info.id}_luz.png`).catch(() => null) : Promise.resolve(null);
-  return { tex: await loadPixels(`assets/bolas/${info.id}.png`), glow: await glow };
+  const glow = info.luz ? loadPixels(`assets/balls/${info.id}_luz.png`).catch(() => null) : Promise.resolve(null);
+  return { tex: await loadPixels(`assets/balls/${info.id}.png`), glow: await glow };
 }

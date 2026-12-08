@@ -54,12 +54,12 @@ const names = (ev: Parameters<typeof eventCues>[0]) => eventCues(ev).map((c) => 
 
 void test('table events map to their sounds', () => {
   assert.deepEqual(names({ kind: 'bumper' }), ['bumper_mech']);
-  assert.deepEqual(names({ kind: 'blanco' }), ['target_mech']);
+  assert.deepEqual(names({ kind: 'target' }), ['target_mech']);
   assert.deepEqual(names({ kind: 'sling' }), ['sling']);
   assert.deepEqual(names({ kind: 'game_over' }), ['game_over']);
-  assert.deepEqual(names({ kind: 'rail_in', riel: 'domo' }), ['rail_in']);
-  assert.deepEqual(names({ kind: 'rail_back', riel: 'domo' }), ['rail_back']);
-  assert.deepEqual(names({ kind: 'rail_out', riel: 'domo' }), ['rail_out']);
+  assert.deepEqual(names({ kind: 'rail_in', wire: 'domo' }), ['rail_in']);
+  assert.deepEqual(names({ kind: 'rail_back', wire: 'domo' }), ['rail_back']);
+  assert.deepEqual(names({ kind: 'rail_out', wire: 'domo' }), ['rail_out']);
   assert.deepEqual(names({ kind: 'lock' }), ['lock_in']);
   assert.deepEqual(names({ kind: 'lock_fire' }), ['lock_fire']);
   assert.deepEqual(names({ kind: 'kickout' }), ['kickout_in']);
@@ -74,13 +74,13 @@ void test('a drained ball is served again after the drain sound', () => {
 });
 
 void test('a gate that still stands saves, the last hit breaks it', () => {
-  assert.deepEqual(names({ kind: 'valla', quedan: 1 }), ['valla_save']);
-  assert.deepEqual(names({ kind: 'valla', quedan: 0 }), ['valla_break']);
+  assert.deepEqual(names({ kind: 'gate', remaining: 1 }), ['valla_save']);
+  assert.deepEqual(names({ kind: 'gate', remaining: 0 }), ['valla_break']);
 });
 
 void test('the big rails (balcony, rooftop) also fire the knocker', () => {
-  assert.deepEqual(names({ kind: 'rail_out', riel: 'balcon' }), ['rail_out', 'knocker']);
-  assert.deepEqual(names({ kind: 'rail_out', riel: 'hotel' }), ['rail_out', 'knocker']);
+  assert.deepEqual(names({ kind: 'rail_out', wire: 'balcon' }), ['rail_out', 'knocker']);
+  assert.deepEqual(names({ kind: 'rail_out', wire: 'hotel' }), ['rail_out', 'knocker']);
 });
 
 void test('a full pull plays plunger_max instead of the ratchet tick', () => {
@@ -94,12 +94,12 @@ void test('the new record fanfare waits for the game over melody', () => {
 
 void test('the shipped manifest has every sound the game plays, and rail_loop loops', () => {
   const files = filesOf(manifest);
-  const kinds = ['bumper', 'blanco', 'sling', 'drain', 'game_over', 'rail_in', 'rail_back', 'lock', 'lock_fire', 'kickout', 'kickout_fire', 'skill'];
+  const kinds = ['bumper', 'target', 'sling', 'drain', 'game_over', 'rail_in', 'rail_back', 'lock', 'lock_fire', 'kickout', 'kickout_fire', 'skill'];
   const played = new Set([
     ...kinds.flatMap((kind) => names({ kind })),
-    ...names({ kind: 'valla', quedan: 1 }),
-    ...names({ kind: 'valla', quedan: 0 }),
-    ...names({ kind: 'rail_out', riel: 'balcon' }),
+    ...names({ kind: 'gate', remaining: 1 }),
+    ...names({ kind: 'gate', remaining: 0 }),
+    ...names({ kind: 'rail_out', wire: 'balcon' }),
     'flipper_up', 'flipper_down', 'plunger_tick', 'plunger_max', 'plunger_release_soft', 'plunger_release_hard', 'new_record', 'rail_loop',
   ]);
   for (const n of played) assert.ok(files[n], `${n} missing from the manifest`);
@@ -108,12 +108,12 @@ void test('the shipped manifest has every sound the game plays, and rail_loop lo
 });
 
 void test('the balcony symphony fires the knocker (the lock arrival already played lock_in)', () => {
-  assert.deepEqual(names({ kind: 'sinfonia' }), ['knocker']);
+  assert.deepEqual(names({ kind: 'symphony' }), ['knocker']);
 });
 
 void test('a spinner ticks once per turn, up to 8 ticks, each a little later', () => {
-  const cues = eventCues({ kind: 'spinner', vueltas: 3 });
+  const cues = eventCues({ kind: 'spinner', turns: 3 });
   assert.deepEqual(cues.map((c) => c.name), ['plunger_tick', 'plunger_tick', 'plunger_tick']);
   assert.ok(cues[0]!.delay === 0 && cues[1]!.delay > 0 && cues[2]!.delay > cues[1]!.delay);
-  assert.equal(eventCues({ kind: 'spinner', vueltas: 20 }).length, 8);
+  assert.equal(eventCues({ kind: 'spinner', turns: 20 }).length, 8);
 });

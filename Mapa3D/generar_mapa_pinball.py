@@ -1,13 +1,13 @@
 """
-Generador de Mockup 3D (.fbx y .blend) — PinReddit / PinDungeon Diario v4 (Edicion Arquitectura Multi-Nivel)
-Basado en la geometria de index-2.html (Mapa 1 Space Cadet + Balcon elevado) enriquecido con:
-  - Sistema completo de 4 rieles de alambre (wireforms / habitrails) y 2 rampas elevadas
-  - Dos segundos niveles: Balcon Elevado Norte (Z=66) + Camara Elevada de la Cripta con Lock de Multiball (Z=54)
-  - Arquitectura autentica de pinball: spinners mecanicos, compuerta one-way, desviador, delantal frontal,
-    inserts luminosos de flechas de tiro, brujula central de multiplicadores, botones laterales de flipper,
-    lockdown bar, almenas goticas en el respaldo y antorchas arcanas.
+3D Mockup generator (.fbx and .blend) - PinReddit / PinDungeon Daily v4 (Multi-Level Architecture Edition)
+Based on the geometry of index-2.html (Map 1 Space Cadet + raised Balcony), enriched with:
+  - A full system of 4 wire rails (wireforms / habitrails) and 2 raised ramps
+  - Two second levels: North Raised Balcony (Z=66) + Raised Crypt Chamber with a Multiball Lock (Z=54)
+  - Authentic pinball architecture: mechanical spinners, one-way gate, diverter, front apron,
+    glowing shot arrow inserts, a central compass of multipliers, side flipper buttons,
+    lockdown bar, gothic battlements on the backboard and arcane torches.
 
-Uso:
+Usage:
   /Applications/Blender.app/Contents/MacOS/Blender --background --python generar_mapa_pinball.py
 """
 
@@ -24,16 +24,16 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 FBX_PATH = os.path.join(SCRIPT_DIR, "PinReddit_Mapa3D_v3.fbx")
 BLEND_PATH = os.path.join(SCRIPT_DIR, "PinReddit_Mapa3D_v3.blend")
 
-# Escala: 1 px del canvas (400x760) = 0.005 m -> mesa de 2.00 m x 3.80 m
+# Scale: 1 px of the canvas (400x760) = 0.005 m -> a 2.00 m x 3.80 m table
 S = 0.005
 CX_OFFSET = 200.0
 CY_OFFSET = 380.0
-Z_BALC = 66.0   # Nivel 2A: Balcon elevado principal (norte)
-Z_CRYPT = 54.0  # Nivel 2B: Camara elevada de la cripta (centro-derecha)
+Z_BALC = 66.0   # Level 2A: main raised balcony (north)
+Z_CRYPT = 54.0  # Level 2B: raised crypt chamber (center-right)
 
 
 def p2b(x, y, z=0.0):
-    """Canvas 2D (x derecha, y abajo) -> Blender 3D (X derecha, Y norte/arriba, Z altura)."""
+    """2D canvas (x right, y down) -> 3D Blender (X right, Y north/up, Z height)."""
     return Vector(((x - CX_OFFSET) * S, (CY_OFFSET - y) * S, z * S))
 
 
@@ -59,7 +59,7 @@ def link_obj(obj, col):
 
 
 # ---------------------------------------------------------------------------
-# Materiales Principled BSDF (compatibles con Blender 4/5 y exportacion FBX)
+# Principled BSDF materials (compatible with Blender 4/5 and FBX export)
 # ---------------------------------------------------------------------------
 def hex_to_rgba(hex_str, alpha=1.0):
     h = hex_str.lstrip("#")
@@ -145,7 +145,7 @@ def build_materials():
 
 
 # ---------------------------------------------------------------------------
-# Primitivas de geometria limpias con bmesh
+# Clean geometry primitives with bmesh
 # ---------------------------------------------------------------------------
 def create_mesh_obj(name, bm, mat, col, smooth=False):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -409,7 +409,7 @@ def add_ribbon_track(name, pts_3d, half_width, thickness, mat, col):
 
 
 def build_wireform_habitrail(name, ctrl_pts, rail_mat, guard_mat, hoop_mat, col, samples=8, hoop_step=6, stanchion_indices=None, stanchion_mat=None):
-    """Construye un riel de alambre profesional de pinball (4 alambres paralelos + aros en U + puntales)."""
+    """Builds a professional pinball wire rail (4 parallel wires + U hoops + struts)."""
     pts = catmull_rom_3d(ctrl_pts, samples_per_seg=samples)
     nw = len(pts)
     offsets = [
@@ -454,7 +454,7 @@ def build_wireform_habitrail(name, ctrl_pts, rail_mat, guard_mat, hoop_mat, col,
 
 
 def add_arrow_insert(name, cx, cy, angle_rad, size, mat_glow, mat_bezel, col):
-    """Inserta una flecha luminosa empotrada en el playfield apuntando en direccion angle_rad (en canvas 2D)."""
+    """Inserts a glowing arrow set into the playfield, pointing in direction angle_rad (on the 2D canvas)."""
     ca, sa = math.cos(angle_rad), math.sin(angle_rad)
 
     def rot(lx, ly):
@@ -469,7 +469,7 @@ def add_arrow_insert(name, cx, cy, angle_rad, size, mat_glow, mat_bezel, col):
 
 
 def add_torch_brazier(name, cx, cy, z0, mats, col, scale=1.0):
-    """Pequeno brasero/antorcha gotica con cristal de fuego brillante."""
+    """Small gothic brazier/torch with a bright fire crystal."""
     r = 4.5 * scale
     add_cylinder(f"{name}_Stand", cx, cy, z0, z0 + 6 * scale, 1.8 * scale, mats["dark_iron"], col, segments=10)
     add_cone_frustum(f"{name}_Bowl", cx, cy, z0 + 5 * scale, z0 + 10 * scale, 2.2 * scale, r, mats["gold"], col, segments=12)
@@ -478,19 +478,19 @@ def add_torch_brazier(name, cx, cy, z0, mats, col, scale=1.0):
 
 
 def add_mechanical_spinner(name, cx, cy, z_axle, width, angle_2d, mats, col):
-    """Spinner mecanico de pinball (marco + eje cromado + paleta metalica inclinada)."""
+    """Mechanical pinball spinner (frame + chrome axle + tilted metal blade)."""
     ca, sa = math.cos(angle_2d), math.sin(angle_2d)
     hw = width * 0.5
     p1 = Vector((cx - ca * hw, cy - sa * hw, z_axle))
     p2 = Vector((cx + ca * hw, cy + sa * hw, z_axle))
     add_tube_along_points(f"{name}_Axle", [p1, p2], 0.9, mats["chrome"], col, sides=8)
-    # Paleta colgando del eje, ligeramente inclinada en dinamica
+    # Blade hanging from the axle, slightly tilted for motion
     nx, ny = -sa, ca
     w_pad = width * 0.72
     h_pad = 12.0
     hw_p = w_pad * 0.5
     bm = bmesh.new()
-    # Inclinacion de 18 grados
+    # 18 degree tilt
     tilt_y = 3.2
     c0 = p2b(cx - ca * hw_p, cy - sa * hw_p, z_axle)
     c1 = p2b(cx + ca * hw_p, cy + sa * hw_p, z_axle)
@@ -508,19 +508,19 @@ def add_mechanical_spinner(name, cx, cy, z_axle, width, angle_2d, mats, col):
 
 
 # ---------------------------------------------------------------------------
-# 1. Gabinete, Arquitectura Gotica de Respaldo, Delantal y Playfield
+# 1. Cabinet, Gothic Backboard Architecture, Apron and Playfield
 # ---------------------------------------------------------------------------
 def build_cabinet_and_architecture(mats, col):
-    # Placa principal del playfield (superficie Z=0)
+    # Main playfield plate (surface Z=0)
     add_box("Playfield_Base", 16, 402, -12, 762, -20, 0, mats["playfield"], col)
     add_box("LaunchLane_Floor", 366, 397, 80, 715, -0.2, 0.4, mats["lane_floor"], col)
     add_box("Drain_Pit", 20, 365, 720, 760, -2.5, 0.3, mats["drain"], col)
 
-    # Rejilla metalica decorativa en el fondo del drenaje
+    # Decorative metal grate at the bottom of the drain
     for gx in range(135, 270, 14):
         add_box(f"Drain_Grate_{gx}", gx - 1.5, gx + 1.5, 728, 756, 0.2, 1.5, mats["dark_iron"], col)
 
-    # Mosaico de losas de piedra de mazmorra
+    # Mosaic of dungeon stone slabs
     bm_tiles = bmesh.new()
     for ty in range(18, 700, 36):
         for tx in range(28, 355, 36):
@@ -547,20 +547,20 @@ def build_cabinet_and_architecture(mats, col):
                 bm_tiles.faces.new((v010, v000, v001, v011))
     create_mesh_obj("Playfield_DungeonTiles", bm_tiles, mats["tile"], col)
 
-    # Gabinete exterior arcade con armadura metalica, lockdown bar y botones de flipper
+    # Outer arcade cabinet with metal armor, lockdown bar and flipper buttons
     add_box("Cabinet_LeftSide", -6, 18, -24, 778, -38, 46, mats["cabinet_wood"], col, bevel=1.8)
     add_box("Cabinet_RightSide", 400, 424, -24, 778, -38, 46, mats["cabinet_wood"], col, bevel=1.8)
     add_box("Cabinet_BackWall", -6, 424, -36, -8, -38, 62, mats["cabinet_wood"], col, bevel=2.0)
     add_box("Cabinet_FrontApronWall", -6, 424, 758, 780, -38, 28, mats["cabinet_wood"], col, bevel=1.8)
     add_box("Cabinet_UnderBase", -4, 422, -32, 776, -40, -20, mats["cabinet_trim"], col)
 
-    # Armadura lateral cromada y Lockdown Bar frontal (tipica de maquinas Williams/Stern)
+    # Chrome side armor and front Lockdown Bar (typical of Williams/Stern machines)
     add_box("Cabinet_SideRail_L", -3, 14, -18, 772, 46, 50, mats["gold"], col, bevel=0.8)
     add_box("Cabinet_SideRail_R", 404, 421, -18, 772, 46, 50, mats["gold"], col, bevel=0.8)
     add_box("Cabinet_LockdownBar", -8, 426, 766, 790, 22, 34, mats["steel"], col, bevel=2.4)
     add_box("Cabinet_LockdownTrim", 6, 412, 770, 786, 33.5, 35.5, mats["gold"], col, bevel=0.5)
 
-    # Botones arcade laterales de Flipper (izquierdo y derecho en el exterior del gabinete)
+    # Arcade side Flipper buttons (left and right on the outside of the cabinet)
     for tag, bx in [("Left", -10.5), ("Right", 428.5)]:
         bm_b = bmesh.new()
         rot_y = Matrix.Rotation(math.pi * 0.5, 4, "Y")
@@ -576,23 +576,23 @@ def build_cabinet_and_architecture(mats, col):
         )
         create_mesh_obj(f"Cabinet_FlipperButton_{tag}", bm_k, mats["flipper_rubber"], col, smooth=True)
 
-    # Fachada Gotica de Castillo / Mazmorra en la pared trasera (Backboard)
+    # Gothic Castle / Dungeon facade on the back wall (Backboard)
     add_box("Backboard_StoneWall", 12, 406, -28, -10, 42, 76, mats["stone_castle"], col, bevel=1.0)
-    # Almenas (battlements) a lo largo de la corona trasera
+    # Battlements along the back crown
     for idx, mx in enumerate(range(14, 398, 28)):
         add_box(f"Backboard_Merlon_{idx+1}", mx, mx + 16, -29, -9, 76, 86, mats["stone_castle"], col, bevel=0.8)
         add_box(f"Backboard_MerlonCap_{idx+1}", mx - 1, mx + 17, -30, -8, 86, 88.5, mats["gold"], col)
-    # 3 Ventanales / Nichos goticos iluminados en el respaldo
+    # 3 lit gothic windows / niches on the backboard
     for idx, (ax, glow_m) in enumerate([(110, mats["cyan_glow"]), (209, mats["gold_glow"]), (308, mats["cyan_glow"])]):
         add_box(f"Backboard_ArchFrame_{idx+1}", ax - 24, ax + 24, -12, -6, 46, 72, mats["gold"], col, bevel=0.8)
         add_box(f"Backboard_ArchGlow_{idx+1}", ax - 18, ax + 18, -10, -5, 49, 69, glow_m, col)
-    # Dos torrecillas laterales en las esquinas traseras con braseros encendidos
+    # Two small side turrets in the back corners with lit braziers
     for tag, tx in [("Left", 10), ("Right", 408)]:
         add_cylinder(f"BackTurret_{tag}", tx, -20, 46, 92, 13.0, mats["stone_castle"], col, segments=12, smooth=False)
         add_cone_frustum(f"BackTurret_Roof_{tag}", tx, -20, 92, 108, 15.0, 2.0, mats["gold"], col, segments=12, smooth=False)
         add_torch_brazier(f"BackTorch_{tag}", tx + (18 if tx < 100 else -18), -6, 62, mats, col, scale=1.15)
 
-    # Arco superior continuo (orbita) + riel guia interior de acero inoxidable
+    # Continuous top arch (orbit) + inner stainless steel guide rail
     arch_pts = []
     inner_steel_pts = []
     segs = 40
@@ -605,13 +605,13 @@ def build_cabinet_and_architecture(mats, col):
     add_polyline_wall("UpperArch_GoldRail", arch_pts, 40, 43.5, 5.0, mats["gold"], col)
     add_tube_along_points("UpperArch_SteelBallGuide", inner_steel_pts, 1.8, mats["chrome"], col, sides=10)
 
-    # Enjutas de esquina superior + cubiertas plasticas con tornillos cromados
+    # Top corner spandrels + plastic covers with chrome screws
     sp_l = [(18, -8), (209, -8), (209, 6)] + [p for p in arch_pts[: segs // 2 + 1][::-1] if p[0] <= 209] + [(18, 130)]
     add_extruded_polygon("Corner_Spandrel_Left", sp_l, 0, 34, mats["cabinet_trim"], col)
     sp_r = [(209, -8), (400, -8), (400, 130)] + [p for p in arch_pts[segs // 2 :][::-1] if p[0] >= 209]
     add_extruded_polygon("Corner_Spandrel_Right", sp_r, 0, 34, mats["cabinet_trim"], col)
 
-    # Delantal inferior esculpido (Apron Wings a izquierda y derecha del drenaje con moldura solo en el borde)
+    # Sculpted lower apron (Apron Wings left and right of the drain with molding only on the edge)
     apron_l = [(20, 700), (124, 748), (124, 758), (20, 758)]
     apron_r = [(365, 700), (365, 758), (276, 758), (276, 748)]
     add_extruded_polygon("Apron_Wing_Left", apron_l, 0, 24, mats["cabinet_wood"], col, bevel=1.2)
@@ -621,23 +621,23 @@ def build_cabinet_and_architecture(mats, col):
 
 
 # ---------------------------------------------------------------------------
-# 2. Inserts Luminosos de Geografia de Tiros + Brujula Central del Tablero
+# 2. Glowing Shot Geography Inserts + Central Compass of the Table
 # ---------------------------------------------------------------------------
 def build_playfield_inserts(mats, col):
-    # Brujula arcana / Anillo de multiplicadores en el centro del playfield (200, 468)
+    # Arcane compass / ring of multipliers in the center of the playfield (200, 468)
     cx, cy = 200.0, 468.0
     add_cylinder("Compass_OuterBezel", cx, cy, 0.2, 1.2, 44.0, mats["gold"], col, segments=36)
     add_cylinder("Compass_InnerBed", cx, cy, 0.3, 1.5, 39.5, mats["playfield"], col, segments=36)
     add_cylinder("Compass_MidRing", cx, cy, 0.4, 1.8, 25.0, mats["gold"], col, segments=32)
     add_cylinder("Compass_CoreBed", cx, cy, 0.5, 2.0, 21.5, mats["cabinet_wood"], col, segments=32)
-    # Estrella central de la brujula (8 puntas)
+    # Central star of the compass (8 points)
     star8 = []
     for k in range(16):
         ang = k * math.pi / 8.0
         r = 18.5 if k % 2 == 0 else 8.0
         star8.append((cx + math.cos(ang) * r, cy + math.sin(ang) * r))
     add_extruded_polygon("Compass_CenterStar", star8, 1.8, 2.6, mats["gold_glow"], col)
-    # 8 gemas de multiplicador alrededor del anillo
+    # 8 multiplier gems around the ring
     for k in range(8):
         ang = k * math.pi / 4.0
         gx = cx + math.cos(ang) * 32.0
@@ -646,40 +646,40 @@ def build_playfield_inserts(mats, col):
         add_cylinder(f"Compass_GemBezel_{k+1}", gx, gy, 0.8, 2.0, 5.4, mats["gold"], col, segments=14)
         add_cylinder(f"Compass_Gem_{k+1}", gx, gy, 1.0, 2.6, 3.8, mat_g, col, segments=14)
 
-    # Flechas direccionales de tiro (Shot Arrows) apuntando a cada pista/rampa principal!
-    # 1) Tiro a la Rampa Izquierda (3 flechas doradas)
+    # Directional shot arrows pointing at each main lane/ramp!
+    # 1) Shot to the Left Ramp (3 golden arrows)
     for i, (ax, ay) in enumerate([(92, 600), (85, 582), (79, 566)]):
         add_arrow_insert(f"Arrow_LeftRamp_{i+1}", ax, ay, -1.92, 9.5, mats["gold_glow"], mats["gold"], col)
-    # 2) Tiro a los Cofres Centrales (3 flechas ambar)
+    # 2) Shot to the Central Chests (3 amber arrows)
     for i, ay in enumerate([398, 376, 354]):
         add_arrow_insert(f"Arrow_CenterChests_{i+1}", 200, ay, -math.pi * 0.5, 10.5, mats["hazard_glow"], mats["gold"], col)
-    # 3) Tiro a la Rampa de la Cripta (Nivel 2B, 3 flechas cian)
+    # 3) Shot to the Crypt Ramp (Level 2B, 3 cyan arrows)
     for i, (ax, ay) in enumerate([(254, 558), (260, 538), (266, 518)]):
         add_arrow_insert(f"Arrow_CryptRamp_{i+1}", ax, ay, -1.32, 9.5, mats["cyan_glow"], mats["gold"], col)
-    # 4) Tiro al Chute Derecho / Kickout (2 flechas purpura)
+    # 4) Shot to the Right Chute / Kickout (2 purple arrows)
     for i, ay in enumerate([580, 556]):
         add_arrow_insert(f"Arrow_RightChute_{i+1}", 347, ay, -math.pi * 0.5, 9.5, mats["kickout_well"], mats["gold"], col)
 
 
 # ---------------------------------------------------------------------------
-# 3. Paredes, Carriles, Lanzador, Compuerta One-Way y Embudo Inlane/Outlane
+# 3. Walls, Lanes, Launcher, One-Way Gate and Inlane/Outlane Funnel
 # ---------------------------------------------------------------------------
 def build_walls_and_lanes(mats, col):
     add_wall_segment("Wall_Left_Main", 20, 130, 20, 720, 0, 36, 7.0, mats["wall_purple"], col)
     add_wall_segment("Wall_Right_Outer", 398, 130, 398, 720, 0, 36, 7.0, mats["wall_purple"], col)
 
-    # Carril de lanzamiento + divisor + compuerta one-way en la salida superior
+    # Launch lane + divider + one-way gate at the top exit
     add_wall_segment("LaunchLane_Divider", 365, 110, 365, 715, 0, 28, 5.5, mats["wall_purple"], col, cap_posts=True, cap_mat=mats["gold"])
     add_wall_segment("LaunchLane_DividerRail", 365, 110, 365, 715, 28, 30.5, 4.0, mats["gold"], col)
     add_wall_segment("LaunchLane_FloorStop", 365, 715, 398, 715, 0, 24, 6.0, mats["cabinet_trim"], col)
 
-    # Compuerta mecanica One-Way de alambre arriba del carril de lanzamiento (y=98)
+    # Mechanical wire One-Way gate above the launch lane (y=98)
     add_tube_along_points("Launch_OneWay_Axle", [Vector((366, 98, 26)), Vector((396, 98, 26))], 1.1, mats["chrome"], col, sides=8)
     for wi, wx in enumerate([371, 378, 385, 392]):
         gate_wire = [Vector((wx, 98, 26)), Vector((wx, 92, 6)), Vector((wx, 98, 4))]
         add_tube_along_points(f"Launch_OneWay_Wire_{wi+1}", gate_wire, 0.85, mats["chrome"], col, sides=6)
 
-    # Plunger con carcasa cromada, resorte helicoidal y perilla roja
+    # Plunger with a chrome housing, helical spring and red knob
     px = 381.5
     add_cylinder("Plunger_RubberTip", px, 703, 5, 16, 7.0, mats["rebound_body"], col, segments=18)
     bm_rod = bmesh.new()
@@ -700,13 +700,13 @@ def build_walls_and_lanes(mats, col):
     add_box("Plunger_HousingPlate", px - 13, px + 13, 777, 784, 0, 21, mats["steel"], col, bevel=1.0)
     add_cylinder("Plunger_Collar", px, 785, 2, 19, 8.2, mats["gold"], col, segments=18)
 
-    # 6 luces de Skill Shot
+    # 6 Skill Shot lights
     for i in range(6):
         ly = 110 + i * 22
         add_cylinder(f"SkillShot_Bezel_{i+1}", 381.5, ly, 0.3, 1.6, 6.2, mats["gold"], col, segments=18)
         add_cylinder(f"SkillShot_LED_{i+1}", 381.5, ly, 0.5, 2.2, 4.6, mats["gold_glow"], col, segments=18)
 
-    # Re-entry lanes superiores (4 divisores + 3 luces)
+    # Top re-entry lanes (4 dividers + 3 lights)
     for idx, lx in enumerate([110, 170, 230, 290]):
         add_wall_segment(f"ReEntry_Divider_{idx+1}", lx, 75, lx, 135, 0, 24, 6.0, mats["wall_purple"], col, cap_posts=True, cap_mat=mats["gold"])
         add_wall_segment(f"ReEntry_DividerRail_{idx+1}", lx, 75, lx, 135, 24, 26.5, 4.0, mats["gold"], col)
@@ -720,11 +720,11 @@ def build_walls_and_lanes(mats, col):
     add_wall_segment("RightChute_RoofWall", 330, 300, 365, 300, 0, 20, 6.0, mats["wall_chute"], col)
     add_wall_segment("RightChute_RoofRail", 330, 300, 365, 300, 20, 22.2, 4.2, mats["gold"], col)
 
-    # Divisorias inlane/outlane + embudos con guias de acero cromado
+    # Inlane/outlane dividers + funnels with chrome steel guides
     add_wall_segment("Inlane_Divider_Left", 62, 610, 62, 655, 0, 22, 5.0, mats["gold"], col, cap_posts=True, cap_mat=mats["chrome"])
     add_wall_segment("Inlane_Divider_Right", 338, 610, 338, 655, 0, 22, 5.0, mats["gold"], col, cap_posts=True, cap_mat=mats["chrome"])
 
-    # Arco guia de acero en el borde superior de las divisorias inlane
+    # Steel guide arch on the top edge of the inlane dividers
     add_tube_along_points("Inlane_GuideWire_L", [Vector((62, 610, 24)), Vector((62, 655, 24)), Vector((126, 684, 22))], 1.5, mats["chrome"], col, sides=8)
     add_tube_along_points("Inlane_GuideWire_R", [Vector((338, 610, 24)), Vector((338, 655, 24)), Vector((274, 684, 22))], 1.5, mats["chrome"], col, sides=8)
 
@@ -774,7 +774,7 @@ def build_chest(name, cx, cy, z0, w, d, h, mats, col):
 
 
 def build_bumpers_and_targets(mats, col):
-    # 3 Pop Bumpers con corona estriada y detalles esculpidos en la tapa
+    # 3 Pop Bumpers with a fluted crown and sculpted details on the cap
     bumpers = [
         ("Bumper_Slime_Left", 140, 185, 28, mats["bumper_slime"], "slime"),
         ("Bumper_Skull_Center", 200, 165, 28, mats["bumper_skull"], "skull"),
@@ -786,12 +786,12 @@ def build_bumpers_and_targets(mats, col):
         add_cylinder(f"{name}_Core", bx, by, 18, 25, br * 0.64, mats["bumper_cap"], col, segments=24)
         add_cone_frustum(f"{name}_CapBase", bx, by, 23, 29.5, br * 1.04, br * 0.92, mats["gold"], col, segments=28)
         add_cone_frustum(f"{name}_CapDome", bx, by, 29.5, 34.5, br * 0.88, br * 0.48, mats["bumper_cap"], col, segments=28)
-        # 8 pernos radiales dorados alrededor de la corona
+        # 8 golden radial bolts around the crown
         for k in range(8):
             ang = k * math.pi / 4.0
             add_sphere(f"{name}_Stud_{k}", bx + math.cos(ang) * (br * 0.82), by + math.sin(ang) * (br * 0.82), 30.2, 2.2, mats["gold_glow"], col, segments=10, rings=6)
         add_cylinder(f"{name}_Medallion", bx, by, 34.0, 36.2, br * 0.48, emblem_mat, col, segments=20)
-        # Relieve 3D del monstruo en el centro del bumper
+        # 3D relief of the monster in the center of the bumper
         if kind == "slime":
             add_sphere(f"{name}_SlimeBody", bx, by, 37.0, 7.5, emblem_mat, col, segments=16, rings=10)
             add_sphere(f"{name}_SlimeEyeL", bx - 2.8, by + 5.2, 39.2, 1.5, mats["dark_iron"], col, segments=10, rings=6)
@@ -812,7 +812,7 @@ def build_bumpers_and_targets(mats, col):
     for i, cy in enumerate([250, 280, 310]):
         build_chest(f"Chest_Center_{i+1}", 200, cy, 0.0, 28, 18, 17, mats, col)
 
-    # 6 Hazard Targets + plasticos protectores traseros sobre postes cromados
+    # 6 Hazard Targets + protective back plastics on chrome posts
     hazard_coords = [
         ("L1", 75, 250), ("L2", 75, 280), ("L3", 75, 310),
         ("R1", 325, 250), ("R2", 325, 280), ("R3", 325, 310),
@@ -826,7 +826,7 @@ def build_bumpers_and_targets(mats, col):
     add_extruded_polygon("Hazard_L_Roof", [(61, 241.5), (75, 231.5), (89, 241.5)], 0, 17, mats["hazard_body"], col, bevel=0.6)
     add_extruded_polygon("Hazard_R_Roof", [(311, 241.5), (346, 226.5), (346, 241.5)], 0, 17, mats["hazard_body"], col, bevel=0.6)
 
-    # Banco de Mision (3 pads bajos de runas verdes visibles bajo el tramo abierto de la rampa)
+    # Mission Bank (3 low pads with green runes, seen under the open stretch of the ramp)
     for i, my in enumerate([480, 510, 540]):
         add_box(f"MissionBank_{i+1}_Frame", 56, 84, my - 9, my + 9, 0, 5.5, mats["mission_base"], col, bevel=0.8)
         add_box(f"MissionBank_{i+1}_Rune", 60, 80, my - 6, my + 6, 5.5, 7.8, mats["mission_glow"], col, bevel=0.5)
@@ -836,7 +836,7 @@ def build_bumpers_and_targets(mats, col):
         add_box(f"Medal_{i+1}_Base", mx - 14, mx + 14, 551, 569, 0, 13, mats["medal_base"], col, bevel=1.0)
         add_cylinder(f"Medal_{i+1}_Crest", mx, 560, 13, 16.8, 7.0, mats["gold_glow"], col, segments=20)
 
-    # 4 Rebounds con tapa cromada
+    # 4 Rebounds with a chrome cap
     rebounds = [
         ("Rebound_BotLeft", 110, 592),
         ("Rebound_BotRight", 290, 592),
@@ -849,7 +849,7 @@ def build_bumpers_and_targets(mats, col):
         add_extruded_polygon(f"{name}_Cap", tri, 16, 19.5, mats["rebound_trim"], col, bevel=0.5)
         add_cylinder(f"{name}_Pin", rx, ry + 2, 18.5, 22.5, 2.8, mats["gold"], col, segments=16)
 
-    # 2 Slingshots detallados con postes cromados, banda elastica, cubierta plastica decorativa y tuercas bellota
+    # 2 detailed Slingshots with chrome posts, rubber band, decorative plastic cover and acorn nuts
     slings = [
         ("Slingshot_Left", [(88, 608), (122, 608), (105, 646)], 105, 623),
         ("Slingshot_Right", [(278, 608), (312, 608), (295, 646)], 295, 623),
@@ -875,11 +875,11 @@ def build_bumpers_and_targets(mats, col):
 
 
 # ---------------------------------------------------------------------------
-# 5. SEGUNDOS NIVELES Y SISTEMA COMPLETO DE 4 RIELES / HABITRAILS 3D!
+# 5. SECOND LEVELS AND FULL SYSTEM OF 4 3D RAILS / HABITRAILS!
 # ---------------------------------------------------------------------------
 def build_multi_level_and_rails(mats, col_levels, col_rails):
     # =======================================================================
-    # NIVEL 2A (Z = 66): RAMPA IZQUIERDA (RIEL #1) -> BALCON ELEVADO NORTE
+    # LEVEL 2A (Z = 66): LEFT RAMP (RAIL #1) -> NORTH RAISED BALCONY
     # =======================================================================
     ramp1_ctrl = [
         (76.0, 566.0, 1.5),
@@ -896,7 +896,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     split1 = next((i for i, p in enumerate(r1_pts) if p.y < 462.0), 16)
     add_ribbon_track("R1_LeftRamp_DeckUpper", r1_pts[split1:], half_width=13.0, thickness=4.0, mat=mats["ramp_deck"], col=col_levels)
 
-    # Tramo inferior abierto (rieles cromados + peldanos dorados) para ver el Banco de Mision debajo
+    # Open lower stretch (chrome rails + golden rungs) to see the Mission Bank below
     low1 = r1_pts[: split1 + 2]
     for tag, ox in [("LowerWireL", -7.0), ("LowerWireR", 7.0)]:
         pts_w = []
@@ -920,7 +920,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
             1.3, mats["gold"], col_rails, sides=6,
         )
 
-    # Barandales laterales dorados + tuberia cromada superior de la Rampa Izquierda
+    # Golden side handrails + top chrome tube of the Left Ramp
     l_wall, r_wall, l_top, r_top = [], [], [], []
     nr1 = len(r1_pts)
     for i, p in enumerate(r1_pts):
@@ -937,7 +937,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     add_tube_along_points("R1_LeftRamp_GoldRailOuter", l_top, 2.2, mats["gold"], col_rails, sides=10)
     add_tube_along_points("R1_LeftRamp_GoldRailInner", r_top, 2.2, mats["gold"], col_rails, sides=10)
 
-    # Portal de entrada Rampa Izquierda + Spinner mecanico + Antorchas
+    # Left Ramp entrance portal + mechanical Spinner + Torches
     add_cylinder("R1_GatePost_L", 62, 566, 0, 29, 3.8, mats["gold"], col_levels, segments=16)
     add_cylinder("R1_GatePost_R", 90, 566, 0, 29, 3.8, mats["gold"], col_levels, segments=16)
     add_wall_segment("R1_GateArch", 62, 566, 90, 566, 24, 30, 5.0, mats["gold_glow"], col_levels)
@@ -948,14 +948,14 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
         add_cylinder(f"R1_Pillar_{idx+1}", sx, sy, 0, sz, 3.0, mats["cabinet_trim"], col_levels, segments=14)
         add_cylinder(f"R1_PillarBase_{idx+1}", sx, sy, 0, 4, 5.0, mats["gold"], col_levels, segments=14)
 
-    # Balcon Elevado Principal (Nivel 2A)
+    # Main Raised Balcony (Level 2A)
     z_bot, z_top = Z_BALC - 5.0, Z_BALC
     add_extruded_polygon("Balcony_Deck_Diagonal", [(74, 165), (113, 107), (137, 133), (98, 189)], z_bot, z_top, mats["balcony_deck"], col_levels)
     add_box("Balcony_Deck_LeftHoriz", 113, 185, 107, 133, z_bot, z_top, mats["balcony_deck"], col_levels)
     add_box("Balcony_Deck_HoleBridgeNorth", 185, 215, 107, 122, z_bot, z_top, mats["balcony_deck"], col_levels)
     add_box("Balcony_Deck_RightHoriz", 215, 345, 107, 133, z_bot, z_top, mats["balcony_deck"], col_levels)
 
-    # Marco dorado en U alrededor del agujero fisico de caida sobre el bumper central
+    # Golden U frame around the physical drop hole over the central bumper
     hole_u_pts = [
         Vector((185.0, 133.0, z_top + 0.8)),
         Vector((185.0, 124.0, z_top + 0.8)),
@@ -967,7 +967,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     ]
     add_tube_along_points("Balcony_DropHole_GoldRim", hole_u_pts, 1.8, mats["gold_glow"], col_levels, sides=10)
 
-    # Paredes doradas + barandal cromado superior del balcon (con puerta abierta en x=272..298 para el SkyBridge!)
+    # Golden walls + top chrome handrail of the balcony (with an open door at x=272..298 for the SkyBridge!)
     balc_top_pts = [(75, 164), (94, 136), (113, 107), (345, 107)]
     balc_bot_l = [(99, 188), (118, 160), (137, 133), (185, 133)]
     balc_bot_m = [(215, 133), (272, 133)]
@@ -978,14 +978,14 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     add_polyline_wall("Balcony_SouthWall_Right", balc_bot_r, z_bot, z_top + 15, 3.6, mats["gold"], col_levels)
     add_tube_along_points("Balcony_NorthHandrail", [Vector((x, y, z_top + 16.5)) for x, y in balc_top_pts], 1.6, mats["chrome"], col_rails, sides=8)
 
-    # 3 Rollovers del balcon + Cofre del balcon + Antorcha del balcon
+    # 3 balcony Rollovers + balcony Chest + balcony Torch
     for i, (rx, ry, rr) in enumerate([(140, 120, 7.6), (200, 114, 6.2), (260, 120, 7.6)]):
         add_cylinder(f"Balcony_RolloverBezel_{i+1}", rx, ry, z_top, z_top + 1.6, rr, mats["gold"], col_levels, segments=20)
         add_cylinder(f"Balcony_RolloverLight_{i+1}", rx, ry, z_top + 0.4, z_top + 2.4, rr - 1.8, mats["gold_glow"], col_levels, segments=20)
     build_chest("Balcony_Chest", 330, 120, z_top, 19, 14, 13, mats, col_levels)
     add_torch_brazier("Torch_BalconyCorner", 113, 107, z_top + 15, mats, col_levels, scale=0.8)
 
-    # Pilares arquitectonicos del balcon
+    # Architectural pillars of the balcony
     for pname, px, py in [
         ("Balcony_Pillar_Entry", 76, 165),
         ("Balcony_Pillar_LaneL", 110, 107),
@@ -999,7 +999,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     add_extruded_polygon("Balcony_ExitWedge", [(333, 107.5), (361, 96.5), (363, 113), (345, 116)], 0, 20, mats["cabinet_trim"], col_levels)  # covers the pillar, stays left of the lane exit
 
     # =======================================================================
-    # RIEL #2: HABITRAIL DE BAJADA DEL BALCON AL KICKOUT DERECHO (347, 326)
+    # RAIL #2: HABITRAIL GOING DOWN FROM THE BALCONY TO THE RIGHT KICKOUT (347, 326)
     # =======================================================================
     wf2_ctrl = [
         (338.0, 120.0, Z_BALC + 2.0),
@@ -1017,13 +1017,13 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     )
 
     # =======================================================================
-    # NIVEL 2B (Z = 54): RAMPA DE LA CRIPTA -> CAMARA ELEVADA DE MULTIBALL LOCK
-    # Ubicada sobre el claro centro-derecho (x=238..318, y=354..422) sin tocar
-    # cofres, hazards ni chute derecho!
+    # LEVEL 2B (Z = 54): CRYPT RAMP -> RAISED MULTIBALL LOCK CHAMBER
+    # Placed over the center-right clearing (x=238..318, y=354..422) without touching
+    # chests, hazards or the right chute!
     # =======================================================================
     zc_bot, zc_top = Z_CRYPT - 5.0, Z_CRYPT
 
-    # Rampa de acceso a la Camara de la Cripta (desde boca (268, 514) hasta plataforma (278, 420))
+    # Access ramp to the Crypt Chamber (from the mouth (268, 514) to the platform (278, 420))
     crypt_ramp_ctrl = [
         (268.0, 516.0, 1.5),
         (274.0, 484.0, 16.0),
@@ -1033,7 +1033,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     cr_pts = catmull_rom_3d(crypt_ramp_ctrl, samples_per_seg=8)
     add_ribbon_track("CryptRamp_Deck", cr_pts, half_width=13.0, thickness=3.8, mat=mats["crypt_deck"], col=col_levels)
 
-    # Barandales cian/cobre-dorado de la Rampa de la Cripta
+    # Cyan/copper-gold handrails of the Crypt Ramp
     cr_l, cr_r = [], []
     ncr = len(cr_pts)
     for i, p in enumerate(cr_pts):
@@ -1046,25 +1046,25 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     add_tube_along_points("CryptRamp_RailL", cr_l, 2.0, mats["copper"], col_rails, sides=10)
     add_tube_along_points("CryptRamp_RailR", cr_r, 2.0, mats["copper"], col_rails, sides=10)
 
-    # Portal de entrada Rampa de la Cripta + Spinner mecanico + Luz cian
+    # Crypt Ramp entrance portal + mechanical Spinner + cyan Light
     add_cylinder("CryptRamp_GatePost_L", 254, 516, 0, 29, 3.6, mats["copper"], col_levels, segments=16)
     add_cylinder("CryptRamp_GatePost_R", 282, 516, 0, 29, 3.6, mats["copper"], col_levels, segments=16)
     add_wall_segment("CryptRamp_GateArch", 254, 516, 282, 516, 24, 30, 5.0, mats["cyan_glow"], col_levels)
     add_mechanical_spinner("Spinner_CryptRamp", 268.5, 506, 22.0, 22.0, -0.10, mats, col_rails)
 
-    # Plataforma octogonal elevada de la Camara de la Cripta (Nivel 2B)
+    # Raised octagonal platform of the Crypt Chamber (Level 2B)
     oct_pts = [
         (248, 354), (308, 354), (318, 366), (318, 412),
         (308, 422), (248, 422), (238, 412), (238, 366),
     ]
     add_extruded_polygon("CryptMezz_Deck", oct_pts, zc_bot, zc_top, mats["crypt_deck"], col_levels, bevel=1.0)
-    # Barandales perimetrales dejando abiertas las 4 bocas (norte SkyBridge, sur rampa, izq Riel #3, der Riel #4)
+    # Perimeter handrails leaving the 4 mouths open (north SkyBridge, south ramp, left Rail #3, right Rail #4)
     add_polyline_wall("CryptMezz_NorthWall_L", [(238, 366), (248, 354), (269, 354)], zc_bot, zc_top + 14, 3.4, mats["copper"], col_levels)
     add_polyline_wall("CryptMezz_NorthWall_R", [(295, 354), (308, 354), (318, 366)], zc_bot, zc_top + 14, 3.4, mats["copper"], col_levels)
     add_tube_along_points("CryptMezz_NorthTrim_L", [Vector((238, 366, zc_top + 15.5)), Vector((248, 354, zc_top + 15.5)), Vector((269, 354, zc_top + 15.5))], 1.6, mats["gold"], col_rails, sides=8)
     add_tube_along_points("CryptMezz_NorthTrim_R", [Vector((295, 354, zc_top + 15.5)), Vector((308, 354, zc_top + 15.5)), Vector((318, 366, zc_top + 15.5))], 1.6, mats["gold"], col_rails, sides=8)
 
-    # Jaula / Cuna de Lock de Multiball con anillo superior ABIERTO para ver la bola cromada atrapada!
+    # Multiball Lock cage / cradle with an OPEN top ring to see the trapped chrome ball!
     lx, ly = 278.0, 376.0
     add_cylinder("CryptLock_Ring", lx, ly, zc_top, zc_top + 2.5, 16.5, mats["gold"], col_levels, segments=24)
     add_cylinder("CryptLock_GlowCore", lx, ly, zc_top + 0.5, zc_top + 3.2, 12.5, mats["cyan_glow"], col_levels, segments=24)
@@ -1075,14 +1075,14 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
         add_cylinder(f"CryptLock_Post_{k+1}", px_c, py_c, zc_top, zc_top + 22, 1.8, mats["gold"], col_levels, segments=12)
     crown_ring = [Vector((lx + math.cos(2 * math.pi * k / 24) * 16.2, ly + math.sin(2 * math.pi * k / 24) * 16.2, zc_top + 22.0)) for k in range(25)]
     add_tube_along_points("CryptLock_CrownHalo", crown_ring, 2.0, mats["gold"], col_levels, sides=10)
-    # Antorchas flanqueando la Camara Elevada
+    # Torches flanking the Raised Chamber
     add_torch_brazier("Torch_CryptL", 248, 354, zc_top + 14, mats, col_levels, scale=0.8)
     add_torch_brazier("Torch_CryptR", 308, 354, zc_top + 14, mats, col_levels, scale=0.8)
-    # Desviador mecanico (Diverter) en la salida frontal de la plataforma
+    # Mechanical Diverter at the front exit of the platform
     add_cylinder("Crypt_DiverterPivot", 278, 405, zc_top, zc_top + 14, 3.0, mats["chrome"], col_rails, segments=14)
     add_wall_segment("Crypt_DiverterBlade", 278, 405, 294, 396, zc_top + 1, zc_top + 12, 2.6, mats["gold_glow"], col_rails)
 
-    # 4 Columnas goticas de soporte de la Camara Elevada
+    # 4 gothic support columns of the Raised Chamber
     for cname, px, py in [
         ("CryptMezz_Pillar_NW", 248, 358),
         ("CryptMezz_Pillar_NE", 308, 358),
@@ -1096,9 +1096,9 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     add_extruded_polygon("CryptMezz_ChuteWedge", [(304, 421), (327.5, 401), (327.5, 423), (308, 424)], 0, 20, mats["cabinet_trim"], col_levels)
 
     # =======================================================================
-    # RIEL #3: GRAN HABITRAIL CRUZADO SOBRE EL CENTRO -> INLANE IZQUIERDO!
-    # Sale de la Camara Elevada (242, 386, Z=55), cruza dramaticamente por
-    # encima de la brujula central y cae directo al Inlane Izquierdo (76, 628)!
+    # RAIL #3: BIG HABITRAIL CROSSING OVER THE CENTER -> LEFT INLANE!
+    # It leaves the Raised Chamber (242, 386, Z=55), crosses dramatically
+    # over the central compass and drops straight into the Left Inlane (76, 628)!
     # =======================================================================
     wf3_ctrl = [
         (242.0, 386.0, Z_CRYPT + 2.0),
@@ -1117,8 +1117,8 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     )
 
     # =======================================================================
-    # RIEL #4: HABITRAIL DERECHO (CAMARA ELEVADA -> INLANE DERECHO!)
-    # Corre en paralelo por el interior del Chute Derecho hasta el Inlane Der.
+    # RAIL #4: RIGHT HABITRAIL (RAISED CHAMBER -> RIGHT INLANE!)
+    # It runs in parallel along the inside of the Right Chute down to the Right Inlane.
     # =======================================================================
     wf4_ctrl = [
         (312.0, 402.0, Z_CRYPT + 2.0),
@@ -1136,9 +1136,9 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
     )
 
     # =======================================================================
-    # RIEL #5: PUENTE AEREO CONECTOR (BALCON NORTE -> CAMARA DE LA CRIPTA)
-    # Un riel secundario tipo "Express Loop" que enlaza la zona de la Cripta
-    # visualmente con el puente superior sin estorbar el chute ni los hazards!
+    # RAIL #5: SKY BRIDGE CONNECTOR (NORTH BALCONY -> CRYPT CHAMBER)
+    # A secondary "Express Loop" rail that links the Crypt area
+    # visually with the top bridge without blocking the chute or the hazards!
     # =======================================================================
     express_pts = catmull_rom_3d([
         (285.0, 133.0, Z_BALC + 1.0),
@@ -1146,7 +1146,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
         (286.0, 285.0, Z_BALC - 2.0),
         (282.0, 354.0, Z_CRYPT + 2.0),
     ], samples_per_seg=8)
-    # Solo 2 rieles delgados de cobre/cromo + aros elegantes (perfil super aereo para no tapar el bumper derecho!)
+    # Only 2 thin copper/chrome rails + elegant hoops (very airy profile so it does not cover the right bumper!)
     ne = len(express_pts)
     for tag, ox, oz in [("RailL", -6.0, -1.0), ("RailR", 6.0, -1.0), ("GuardL", -10.0, 6.0), ("GuardR", 10.0, 6.0)]:
         pts_e = []
@@ -1167,7 +1167,7 @@ def build_multi_level_and_rails(mats, col_levels, col_rails):
 
 
 # ---------------------------------------------------------------------------
-# 6. Flippers, Poste Central y Bolas Cromadas (en accion multi-nivel!)
+# 6. Flippers, Center Post and Chrome Balls (in multi-level action!)
 # ---------------------------------------------------------------------------
 def build_flippers_and_balls(mats, col):
     def make_flipper(name, px, py, angle_2d, length):
@@ -1190,17 +1190,17 @@ def build_flippers_and_balls(mats, col):
     make_flipper("Flipper_Left", 128.0, 685.0, 0.524, 60.0)
     make_flipper("Flipper_Right", 272.0, 685.0, math.pi - 0.524, 60.0)
 
-    # Poste central con aro luminoso en la base
+    # Center post with a glowing ring at the base
     add_cylinder("CenterPost_GlowBase", 200, 705, 0.3, 1.6, 8.8, mats["outlane_red"], col, segments=20)
     add_cylinder("CenterPost_Rubber", 200, 705, 1.2, 17.5, 6.2, mats["flipper_body"], col, segments=20)
     add_cylinder("CenterPost_Pin", 200, 705, 0, 21.0, 3.4, mats["chrome"], col, segments=16)
 
-    # 3 Bolas cromadas para mostrar escala y juego multi-nivel:
-    # 1) Bola en carril de lanzamiento
+    # 3 chrome balls to show scale and multi-level play:
+    # 1) Ball in the launch lane
     add_sphere("Pinball_LaunchLane", 378.0, 690.0, 10.2, 10.0, mats["chrome"], col, segments=32, rings=18)
-    # 2) Bola capturada en el Multiball Lock de la Camara Elevada (Nivel 2B)
+    # 2) Ball caught in the Multiball Lock of the Raised Chamber (Level 2B)
     add_sphere("Pinball_CryptLock", 278.0, 376.0, Z_CRYPT + 12.2, 10.0, mats["chrome"], col, segments=32, rings=18)
-    # 3) Bola recorriendo el Balcon Elevado Norte (Nivel 2A)
+    # 3) Ball going along the North Raised Balcony (Level 2A)
     add_sphere("Pinball_BalconyRun", 165.0, 119.0, Z_BALC + 10.2, 10.0, mats["chrome"], col, segments=32, rings=18)
 
 

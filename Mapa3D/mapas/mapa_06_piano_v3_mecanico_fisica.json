@@ -1471,7 +1471,7 @@
     "Metronome_PendulumWeight",
     "Metronome_TopBell"
    ],
-   "descripcion": "Pendulo del Gran Metronomo: acelera con cada rampa hasta PRESTO Multiball."
+   "descripcion": "Pendulum of the Grand Metronome: it speeds up with each ramp up to PRESTO Multiball."
   },
   {
    "id": "corkscrew_tuning_helix",
@@ -1482,7 +1482,7 @@
     "TuningFork_GlowHalo",
     "TuningFork_Prongs"
    ],
-   "descripcion": "Espiral helicoidal 3D alrededor del diapason gigante: multiplica armonicos."
+   "descripcion": "3D helical spiral around the giant tuning fork: it multiplies harmonics."
   },
   {
    "id": "pinblock_skybridge",
@@ -1492,7 +1492,7 @@
    "mallas_animables": [
     "Pinblock_RedFeltStrip"
    ],
-   "descripcion": "Pasarela alta frente al clavijero de 16 clavijas -> triple cascada derecha."
+   "descripcion": "High walkway in front of the 16-pin pinblock -> triple right cascade."
   },
   {
    "id": "brass_resonator_gong",
@@ -1506,7 +1506,7 @@
     "Bumper_ResonatorGong_GlowRing",
     "Bumper_ResonatorGong_CapBase"
    ],
-   "descripcion": "Gong acustico izquierdo rodeado de 5 LEDs armonicos."
+   "descripcion": "Left acoustic gong surrounded by 5 harmonic LEDs."
   }
  ]
 }

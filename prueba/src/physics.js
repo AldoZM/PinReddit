@@ -1,11 +1,11 @@
-// PRUEBA TECNICA (se tira): fisica plana con planck.js (Box2D, el mismo motor de PinDungeon) y los numeros
-// de PinDungeon (src/tuning.lua, flipper.lua, bumper.lua, kick.lua). Sin nada del navegador: se puede correr
-// en Node para medir.
+// TECH TEST (to be thrown away): flat physics with planck.js (Box2D, the same engine as PinDungeon) and the numbers
+// of PinDungeon (src/tuning.lua, flipper.lua, bumper.lua, kick.lua). Nothing from the browser: it can run
+// in Node to measure.
 import { World, Vec2, Circle, Chain, Polygon, RevoluteJoint } from "planck";
 import { WALLS, BUMPERS, FLIPPERS, BALL_START, RAIL, LANE_X } from "./table.js";
 import { RailPath, RailRide } from "./rail.js";
 
-export const PX = 32; // px por metro, como PinDungeon (love.physics.setMeter(32))
+export const PX = 32; // px per meter, like PinDungeon (love.physics.setMeter(32))
 const m = (px) => px / PX;
 
 export const TUNING = {
@@ -23,9 +23,9 @@ export const TUNING = {
   bumperRadius: 26,
 };
 const LIMIT = (28 * Math.PI) / 180;
-const WALL_BIT = 0x0002; // las paletas no chocan con los muros (los embudos tocan su base)
+const WALL_BIT = 0x0002; // the flippers do not collide with the walls (the funnels touch their base)
 
-// patada activa de kick.lua: conserva casi todo lo lateral y suma la patada sobre la normal
+// active kick from kick.lua: keeps almost all of the sideways speed and adds the kick along the normal
 function kickApply(vx, vy, nx, ny, strength) {
   const vn = vx * nx + vy * ny;
   const tx = vx - vn * nx;
@@ -148,7 +148,7 @@ export class Table {
     else fl.joint.setMotorSpeed(pressed ? -up : down);
   }
 
-  // potencia 0..1 al soltar el lanzador
+  // power 0..1 when the launcher is released
   launch(power) {
     if (!this.inLane) return;
     const p = this.ball.getPosition();
@@ -173,7 +173,7 @@ export class Table {
     const txy = Math.hypot(t[0], t[1]) || 1;
     const along = (v.x * PX * t[0] + v.y * PX * t[1]) / txy;
     this.stats.railTries++;
-    if (along < 300) return; // entra de lado o muy lento: pasa de largo
+    if (along < 300) return; // enters sideways or very slowly: goes past
     this.onRail = true;
     this.railCooldown = 0.4;
     this.ball.setActive(false);
@@ -227,7 +227,7 @@ export class Table {
       const sp = Math.hypot(v.x, v.y) * PX;
       if (sp > TUNING.maxSpeed) this.ball.setLinearVelocity(new Vec2((v.x * TUNING.maxSpeed) / sp, (v.y * TUNING.maxSpeed) / sp));
       const p = this.ball.getPosition();
-      // un lanzamiento flojo que regresa al carril queda listo para tirar otra vez
+      // a weak launch that comes back to the lane is ready to shoot again
       if (!this.inLane && p.x * PX > LANE_X && p.y * PX > 800 && sp < 20) this.inLane = true;
       if (p.y * PX > 920) {
         this.stats.drains++;
@@ -237,7 +237,7 @@ export class Table {
     }
   }
 
-  // posicion de la bola para dibujar: x, y, z (altura) en px
+  // ball position for drawing: x, y, z (height) in px
   ballPos() {
     if (this.onRail) {
       const p = this.ride.position();

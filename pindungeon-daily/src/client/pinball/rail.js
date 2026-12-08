@@ -1,8 +1,8 @@
-// PRUEBA TECNICA (se tira): la bola sobre un riel 3D. Fuera del riel la bola usa la fisica plana (planck);
-// en el riel sigue una curva con altura y su velocidad sale de la gravedad a lo largo de la curva: frena al
-// subir y acelera al bajar. Es la idea del riel del lanzador y del riel de borde de PinDungeon, con altura.
+// TECH TEST (to be thrown away): the ball on a 3D rail. Off the rail the ball uses the flat physics (planck);
+// on the rail it follows a curve with height and its speed comes from gravity along the curve: it slows down
+// going up and speeds up going down. It is the idea of PinDungeon's launcher rail and edge rail, with height.
 
-// Catmull-Rom centripeta muestreada; tabla de largo de arco para moverse a velocidad real.
+// Sampled centripetal Catmull-Rom; arc length table to move at real speed.
 function catmull(p0, p1, p2, p3, t) {
   const t2 = t * t;
   const t3 = t2 * t;
@@ -38,7 +38,7 @@ export class RailPath {
     this.length = this.lengths[this.lengths.length - 1];
   }
 
-  // punto y tangente (unitaria) a una distancia s (px) desde la boca
+  // point and (unit) tangent at a distance s (px) from the mouth
   at(s) {
     s = Math.max(0, Math.min(this.length, s));
     let lo = 0;
@@ -58,26 +58,26 @@ export class RailPath {
   }
 }
 
-// Gravedad en el marco de la mesa (px/s^2): la componente sobre el plano es la de una mesa real de 6.5
-// grados (~1.1 m/s^2 a esta escala) y la normal sale de esa misma inclinacion. Subir 100 px de riel cuesta
-// lo mismo que subir ~ 870 px de mesa.
+// Gravity in the table's frame (px/s^2): the component on the plane is that of a real table at 6.5
+// degrees (~1.1 m/s^2 at this scale) and the normal comes from that same tilt. Climbing 100 px of rail costs
+// the same as climbing ~ 870 px of table.
 export const G_PLANE = 980;
 // PinDungeon used 720; every speed was tuned there, so speeds scale by sqrt(g) to keep the same paths
 export const G_SCALE = Math.sqrt(G_PLANE / 720);
 export const TILT = (6.5 * Math.PI) / 180;
 export const G_NORMAL = G_PLANE / Math.tan(TILT);
-const ROLL_DAMP = 0.12 * G_SCALE; // 1/s, rozamiento del alambre
+const ROLL_DAMP = 0.12 * G_SCALE; // 1/s, friction of the wire
 
 export class RailRide {
-  // zCost: cuanto cuesta subir (1 = mesa real de 6.5 grados). En rampas altas se baja para que un buen tiro
-  // de paleta las complete; el dibujo sigue usando la altura completa.
-  // motor: rapidez fija en px/s (elevadores, tuneles): no frena ni acelera, siempre llega
+  // zCost: how hard it is to climb (1 = real table at 6.5 degrees). On tall ramps it is lowered so a good flipper
+  // shot completes them; the drawing still uses the full height.
+  // motor: fixed speed in px/s (elevators, tunnels): does not slow down or speed up, always arrives
   constructor(path, zCost = 1, motor = 0) {
     this.path = path;
     this.zCost = zCost;
     this.motor = motor;
     this.s = 0;
-    this.v = 0; // px/s a lo largo del riel (+ = hacia la salida)
+    this.v = 0; // px/s along the rail (+ = toward the exit)
   }
 
   start(speedAlong) {
@@ -85,12 +85,12 @@ export class RailRide {
     this.v = speedAlong;
   }
 
-  // avanza; devuelve null mientras sigue en el riel, o { where: "end" | "mouth", x, y, vx, vy } al salir
+  // steps; returns null while still on the rail, or { where: "end" | "mouth", x, y, vx, vy } when leaving
   step(dt) {
     const { p, t } = this.path.at(this.s);
     // a motor drives the ball at a fixed speed; with motorHastaZ it lets go for good once the ball gets that
     // high, and the ball rolls on by itself
-    if (this.motor && p[2] >= this.motorHastaZ) this.motor = 0;
+    if (this.motor && p[2] >= this.motorUntilZ) this.motor = 0;
     if (this.motor) this.v = this.motor;
     else {
       const a = G_PLANE * t[1] - G_NORMAL * this.zCost * t[2];

@@ -143,7 +143,7 @@ def build_clean_non_overlapping_layout(b, mats, col_mechs, col_ramps, col_rails,
     add_shot_insert_trail(b, "Trail_CenterStage", [(218.0, 348.0), (224.0, 326.0), (228.0, 306.0)], 7.6,
                           [mats["glow_gold"], mats["glow_yellow"], mats["glow_red"]], mats["ebony_gloss"], col_art, style="arrow")
 
-    # === 1) R1: RAMPA ESPIRAL IZQUIERDA (x=76..80) -> BALCON -> WIREFORM EXTERIOR IZQ (x=34) ===
+    # === 1) R1: LEFT SPIRAL RAMP (x=76..80) -> BALCONY -> OUTER LEFT WIREFORM (x=34) ===
     r1_ramp = [(80.0, 310.0, 2.0), (74.0, 234.0, 26.0), (72.0, 166.0, 44.0), (72.0, 110.0, 52.0)]
     build_pro_ramp(
         b, "R1_TrebleSpiralRamp", r1_ramp, mats["stage_cobalt"], mats["mahogany"], mats["brass_gold"], mats["glow_cyan"],
@@ -152,7 +152,7 @@ def build_clean_non_overlapping_layout(b, mats, col_mechs, col_ramps, col_rails,
     r1_wire = [(60.0, 118.0, 51.0), (36.0, 184.0, 43.0), (34.0, 294.0, 33.0), (34.0, 412.0, 24.0), (42.0, 480.0, 17.5), (66.0, 512.0, 13.5), (75.0, 536.0, 11.0)]
     build_pro_wireform(b, "R1_LeftStaffWireform", r1_wire, mats["chrome"], mats["brass_gold"], mats["steel"], col_rails, stanchion_indices=[12, 26])
 
-    # === 2) UNA SOLA GRAN RAMPA CENTRAL (R2_GrandStageRamp) -> SUBE LIMPIA AL 2o PISO (Z=71) ===
+    # === 2) ONE BIG CENTRAL RAMP (R2_GrandStageRamp) -> GOES CLEANLY UP TO THE 2nd FLOOR (Z=71) ===
     r2_unified = [(230.0, 298.0, 2.0), (242.0, 228.0, 28.0), (246.0, 160.0, 52.0), (226.0, 106.0, 71.0)]
     build_pro_ramp(
         b, "R2_GrandStageRamp", r2_unified, mats["velvet_crimson"], mats["ebony_gloss"], mats["brass_bright"], mats["glow_gold"],
@@ -160,7 +160,7 @@ def build_clean_non_overlapping_layout(b, mats, col_mechs, col_ramps, col_rails,
         style="strings", string_mat=mats["brass_bright"],
     )
 
-    # === 3) R4: RAMPA-TECLADO 2 OCTAVAS (Flanco Der, x=306..340) -> WIREFORM EXTERIOR DER (x=354) ===
+    # === 3) R4: 2-OCTAVE KEYBOARD RAMP (Right Flank, x=306..340) -> OUTER RIGHT WIREFORM (x=354) ===
     r4_ramp = [(304.0, 352.0, 2.0), (316.0, 278.0, 26.0), (328.0, 206.0, 44.0), (340.0, 146.0, 54.0)]
     build_pro_ramp(
         b, "R4_KeyboardFlankRamp", r4_ramp, mats["ebony_gloss"], mats["mahogany"], mats["brass_gold"], mats["glow_pink"],
@@ -170,7 +170,7 @@ def build_clean_non_overlapping_layout(b, mats, col_mechs, col_ramps, col_rails,
     r4_wire = [(348.0, 152.0, 54.0), (355.0, 224.0, 46.0), (356.0, 326.0, 36.0), (354.0, 424.0, 26.0), (344.0, 478.0, 19.0), (322.0, 510.0, 14.0), (307.0, 536.0, 11.0)]
     build_pro_wireform(b, "R4_RightKeyboardWireform", r4_wire, mats["chrome"], mats["brass_gold"], mats["steel"], col_rails, stanchion_indices=[14, 30])
 
-    # === 4) PLATAFORMA DE 2o PISO ("PALCO DEL DIRECTOR", Z=72) CON 3 TOBOGANES 100% SEPARADOS ===
+    # === 4) 2nd FLOOR PLATFORM ("CONDUCTOR'S BOX", Z=72) WITH 3 SLIDES 100% APART ===
     stage_pts = [
         (134.0, 48.0), (168.0, 38.0), (222.0, 38.0), (254.0, 48.0),
         (258.0, 96.0), (238.0, 112.0), (192.0, 116.0), (146.0, 112.0), (130.0, 96.0),
@@ -196,13 +196,13 @@ def build_clean_non_overlapping_layout(b, mats, col_mechs, col_ramps, col_rails,
 
     # 3 TOTALLY EXCLUSIVE, NON-OVERLAPPING SLIDES (ZERO rail-on-rail, ZERO rail-on-bumper!)
     gates = [
-        # TOBOGÁN 1 (CIAN - IZQUIERDO): pasillo propio entre R1 (x=74) y Bumper_Treble (x=150) -> baja a la zona izquierda/Casa Violín!
+        # SLIDE 1 (CYAN - LEFT): its own aisle between R1 (x=74) and Bumper_Treble (x=150) -> goes down to the left zone/Violin House!
         ("Slide1_Left", 144.0, 108.0, math.radians(-30), mats["glow_cyan"], mats["stage_cobalt"],
          [(144.0, 108.0, 71.0), (120.0, 122.0, 54.0), (108.0, 146.0, 34.0), (106.0, 174.0, 16.0)]),
-        # TOBOGÁN 2 (ORO/ROJO - CENTRAL): cae exacto en el CENTRO ABIERTO entre los 3 Pop Bumpers (150,152 / 216,148 / 186,232)!
+        # SLIDE 2 (GOLD/RED - CENTER): drops exactly into the OPEN CENTER between the 3 Pop Bumpers (150,152 / 216,148 / 186,232)!
         ("Slide2_Center", 186.0, 114.0, 0.0, mats["glow_gold"], mats["velvet_crimson"],
          [(186.0, 114.0, 71.0), (186.0, 138.0, 50.0), (186.0, 162.0, 28.0), (186.0, 180.0, 14.0)]),
-        # TOBOGÁN 3 (ROSA/MORADO - DERECHO): pasa bajo la tapa del Gran Piano (284,104) y baja por el corredor libre entre R2 (x=242) y R4 (x=316)!
+        # SLIDE 3 (PINK/PURPLE - RIGHT): passes under the Grand Piano lid (284,104) and goes down the free corridor between R2 (x=242) and R4 (x=316)!
         ("Slide3_Right", 244.0, 102.0, math.radians(26), mats["glow_pink"], mats["royal_purple"],
          [(244.0, 102.0, 71.0), (284.0, 104.0, 58.0), (288.0, 164.0, 42.0), (282.0, 228.0, 26.0), (274.0, 282.0, 12.0)]),
     ]
@@ -229,7 +229,7 @@ def build_clean_non_overlapping_layout(b, mats, col_mechs, col_ramps, col_rails,
 
 def build_violin_instrument_house(b, mats, col_new):
     """
-    3D Musical Instrument House ("Casa Violín") cleanly positioned at (128, 240):
+    3D Musical Instrument House ("Violin House") cleanly positioned at (128, 240):
     100% unobstructed doorway facing flippers, clear of Slide 1 (ends y=174), clear of R1 (x=76),
     and clear of Bumper_Bass (186, 232 -> 58 px separation)!
     """

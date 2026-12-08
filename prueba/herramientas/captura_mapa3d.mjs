@@ -1,5 +1,5 @@
-// Captura sin ventana con el Chromium de Playwright (ya descargado; ver navegador.mjs, Mac o Windows).
-// Necesita playwright-core instalado aparte (npm i playwright-core) y vite preview corriendo en el puerto 4173.
+// Windowless capture with Playwright's Chromium (already downloaded; see navegador.mjs, Mac or Windows).
+// Needs playwright-core installed apart (npm i playwright-core) and vite preview running on port 4173.
 // Uso: node captura_mapa3d.mjs PREFIJO_SALIDA
 
 import { chromium } from "playwright-core";

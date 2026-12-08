@@ -112,7 +112,7 @@ def check_level(level: int, peak: float) -> str | None:
         return f"CLIP: pico {peak:.1f} dBFS (techo {CLIP_DB})"
     lo, hi = LEVEL_RANGES[level]
     if not lo <= peak <= hi:
-        return f"nivel {level}: pico {peak:.1f} dBFS fuera de [{lo}, {hi}]"
+        return f"level {level}: pico {peak:.1f} dBFS outside [{lo}, {hi}]"
     return None
 
 
@@ -121,7 +121,7 @@ def find_bus(render_dir: Path, name: str) -> Path:
     hits = sorted(p for p in Path(render_dir).glob("*.wav") if pattern.search(p.stem))
     if len(hits) != 1:
         found = ", ".join(p.name for p in hits) or "ninguno"
-        raise ValueError(f"{name}: se esperaba 1 WAV del bus sfx_{name} en {render_dir}, hay {found}")
+        raise ValueError(f"{name}: expected 1 WAV from the bus sfx_{name} en {render_dir}, there are {found}")
     return hits[0]
 
 
@@ -149,7 +149,7 @@ def process(project: str, render_dir: Path, masters_dir: Path, sfx_dir: Path, ma
         x, sr = read_audio(find_bus(render_dir, s.name))
         found = segments(x, sr)
         if len(found) != s.variations:
-            raise ValueError(f"{s.name}: se esperaban {s.variations} variaciones y se encontraron {len(found)}")
+            raise ValueError(f"{s.name}: expected {s.variations} variations and found {len(found)}")
         files, durations, peaks = [], [], []
         for (a, b), base in zip(found, _file_names(s)):
             seg = trim(x[a:b], sr)
@@ -166,7 +166,7 @@ def process(project: str, render_dir: Path, masters_dir: Path, sfx_dir: Path, ma
             if (msg := check_level(s.level, peak)) is not None:
                 warnings.append(f"{base}: {msg}")
             if (lead := leading_silence_ms(m4a)) > FADE_MS:
-                warnings.append(f"{base}: el .m4a empieza con {lead:.1f} ms de silencio")
+                warnings.append(f"{base}: the .m4a starts with {lead:.1f} ms of silence")
             files.append(m4a.name)
             durations.append(round(len(seg) / sr, 4))
             peaks.append(round(peak, 2))

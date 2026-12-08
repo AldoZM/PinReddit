@@ -1,4 +1,4 @@
-# Abre un .blend y saca dos renders: desde su camara y desde arriba; imprime piezas, medidas y materiales.
+# Opens a .blend and makes two renders: from its camera and from above; prints pieces, sizes and materials.
 # Uso: Blender --background --disable-autoexec ARCHIVO.blend --python render_blend.py -- PREFIJO_SALIDA
 
 import bpy, sys, math

@@ -1,6 +1,6 @@
-// PRUEBA TECNICA: mide la pagina en el dispositivo real (celular dentro de Reddit) y manda el resultado al
-// servidor de la app, que lo escribe en el log (`npx devvit logs`). Cuenta sus propios cuadros, asi sirve
-// igual para el juego y para el mockup.
+// TECH TEST: measures the page on the real device (phone inside Reddit) and sends the result to the
+// app's server, which writes it to the log (`npx devvit logs`). It counts its own frames, so it works
+// the same for the game and for the mockup.
 const page = location.pathname.split("/").pop() || "game.html";
 const t0 = performance.now();
 let readyMs = null;
@@ -13,7 +13,7 @@ let secondStart = t0;
 function gpuName() {
   try {
     const gl = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
-    if (!gl) return "sin webgl";
+    if (!gl) return "no webgl";
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   } catch {
@@ -38,10 +38,10 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-let vecesOculta = 0;
-document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && vecesOculta++);
+let timesHidden = 0;
+document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && timesHidden++);
 
-// los primeros 2 s despues de cargar no cuentan para el peor cuadro (compilacion de shaders)
+// the first 2 s after loading do not count for the worst frame (shader compilation)
 setTimeout(() => (worstMs = 0), 2000);
 
 function send(label) {
@@ -59,9 +59,9 @@ function send(label) {
     viewport: `${innerWidth}x${innerHeight}`,
     dpr: devicePixelRatio,
     gpu: gpuName(),
-    // si la pestana estuvo oculta, el navegador detiene la animacion y no hay cuadros que contar
+    // if the tab was hidden, the browser stops the animation and there are no frames to count
     visible: document.visibilityState,
-    oculta: vecesOculta,
+    hidden: timesHidden,
     ua: navigator.userAgent,
   };
   fetch("/api/telemetry", {
@@ -72,7 +72,7 @@ function send(label) {
   }).catch(() => {});
 }
 
-// fuera de Reddit (build de itch.io) no hay servidor de la app: no se manda nada
+// outside Reddit (itch.io build) there is no app server: nothing is sent
 if (import.meta.env.MODE !== "itch") {
   setTimeout(() => send("15s"), 15000);
   setTimeout(() => send("45s"), 45000);

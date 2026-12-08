@@ -3,19 +3,19 @@
 export type Manifest = { sounds?: Record<string, { files?: string[] }> };
 
 export type Cue = { name: string; delay: number };
-export type TableEvent = { kind: string; quedan?: number; riel?: string; vueltas?: number };
+export type TableEvent = { kind: string; remaining?: number; wire?: string; turns?: number };
 
 // seconds: the ball comes back to the lane after the drain sound (0.4 s)
 export const SERVE_DELAY = 0.5;
 // seconds: the record fanfare starts once the game over melody (1.5 s) ends
 export const NEW_RECORD_DELAY = 1.6;
-// rails that end in a big reward (juegoGemini.js GRANDES) also fire the knocker
+// rails that end in a big reward (game.js GRANDES) also fire the knocker
 const BIG_RAILS = new Set(['balcon', 'hotel']);
 
-// table events (fisicaGemini.js) -> sounds in sfx_manifest.json
+// table events (tablePhysics.js) -> sounds in sfx_manifest.json
 const EVENT_SOUND: Record<string, string> = {
   bumper: 'bumper_mech',
-  blanco: 'target_mech',
+  target: 'target_mech',
   sling: 'sling',
   drain: 'drain',
   game_over: 'game_over',
@@ -24,24 +24,24 @@ const EVENT_SOUND: Record<string, string> = {
   rail_out: 'rail_out',
   lock: 'lock_in',
   lock_fire: 'lock_fire',
-  sinfonia: 'knocker', // balcony symphony bonus (the lock arrival already plays lock_in)
+  symphony: 'knocker', // balcony symphony bonus (the lock arrival already plays lock_in)
   kickout: 'kickout_in',
   kickout_fire: 'kickout_fire',
   skill: 'skill_shot',
 };
 
 export function eventCues(ev: TableEvent): Cue[] {
-  if (ev.kind === 'valla') return [{ name: ev.quedan ? 'valla_save' : 'valla_break', delay: 0 }];
+  if (ev.kind === 'gate') return [{ name: ev.remaining ? 'valla_save' : 'valla_break', delay: 0 }];
   // spinner: one tick per turn, each a little later than the last (up to 8)
   if (ev.kind === 'spinner') {
-    const n = Math.max(1, Math.min(8, ev.vueltas ?? 1));
+    const n = Math.max(1, Math.min(8, ev.turns ?? 1));
     return Array.from({ length: n }, (_, i) => ({ name: 'plunger_tick', delay: i * 0.05 + i * i * 0.004 }));
   }
   const name = EVENT_SOUND[ev.kind];
   if (!name) return [];
   const out = [{ name, delay: 0 }];
   if (ev.kind === 'drain') out.push({ name: 'ball_serve', delay: SERVE_DELAY });
-  if (ev.kind === 'rail_out' && ev.riel && BIG_RAILS.has(ev.riel)) out.push({ name: 'knocker', delay: 0 });
+  if (ev.kind === 'rail_out' && ev.wire && BIG_RAILS.has(ev.wire)) out.push({ name: 'knocker', delay: 0 });
   return out;
 }
 

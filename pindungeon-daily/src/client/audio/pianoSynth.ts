@@ -1,7 +1,7 @@
 // Expressive Web Audio API Concert Grand Piano synthesizer for Mapa 06: Grand Piano.
 // Zero extra asset downloads, ultra-low latency, mobile-safe voice cap,
 // concert-hall stereo shimmer bus, and dynamics compressor so big chords never clip.
-import { midiToFreq, type PianoTrigger } from './pianoReglas';
+import { midiToFreq, type PianoTrigger } from './pianoRules';
 
 export type PianoSynth = {
   play(triggers: readonly PianoTrigger[]): void;

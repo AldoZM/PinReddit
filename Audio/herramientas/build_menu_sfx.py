@@ -92,7 +92,7 @@ def render(s: Sound) -> Path:
     subprocess.run([str(FL_EXE), "/R", "/Ewav", f"/O{RENDER}", str(flp)], timeout=180, check=False)
     flp.unlink(missing_ok=True)
     if not wav.exists():
-        raise RuntimeError(f"FL no dejó {wav.name}")
+        raise RuntimeError(f"FL did not leave {wav.name}")
     # peak to the middle of the level range, measured as the game gets it (mono sounds are a channel mean)
     x, sr = read_audio(wav)
     lo, hi = LEVEL_RANGES[s.level]

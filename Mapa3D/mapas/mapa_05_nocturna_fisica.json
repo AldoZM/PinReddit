@@ -1532,7 +1532,7 @@
     "Hotel_RoofHatch_N",
     "Hotel_RoofHatch_S"
    ],
-   "descripcion": "Bola entra por las puertas del lobby, sube visiblemente por el elevador panoramico de cristal y sale por la azotea del edificio al riel dorado hacia el manifold derecho."
+   "descripcion": "The ball enters through the lobby doors, visibly goes up the panoramic glass elevator and comes out of the building's rooftop onto the golden rail toward the right manifold."
   },
   {
    "id": "subway_vuk_galeria_roja",
@@ -1553,7 +1553,7 @@
     "Subway_VUK_NeonRing",
     "UpperGallery_RedRing_2"
    ],
-   "descripcion": "Tunel subterraneo en el callejon carmesi: traga la bola y la lanza arriba saliendo por el aro rojo central de la galeria hacia el chute metalico y disco espiral."
+   "descripcion": "Underground tunnel in the crimson alley: it swallows the ball and launches it up through the central red hoop of the gallery toward the metal chute and the spiral disc."
   },
   {
    "id": "armory_crate_vault",
@@ -1585,7 +1585,7 @@
     "Crate_VaultLockLED_2",
     "Crate_VaultLockLED_3"
    ],
-   "descripcion": "Los 3 blancos cian son drop targets retractiles: al tumbar los 3 se hunden en el piso (Z=-18), abren la tapa articulada con pistones hidraulicos y habilitan el lock de Multiball dentro de la boveda."
+   "descripcion": "The 3 cyan targets are retractable drop targets: when all 3 go down they sink into the floor (Z=-18), open the hinged lid with hydraulic pistons and enable the Multiball lock inside the vault."
   },
   {
    "id": "bank4_retractable_shortcut",
@@ -1609,7 +1609,7 @@
     "Hazard_L4_Body",
     "Bank4_HiddenPass_Floor"
    ],
-   "descripcion": "Banco de 4 drop targets inclinados junto al disco espiral: al tumbar los 4 se retraen al piso y desbloquean el atajo iluminado y multiplicador x2."
+   "descripcion": "Bank of 4 tilted drop targets next to the spiral disc: when all 4 go down they retract into the floor and unlock the lit shortcut and the x2 multiplier."
   },
   {
    "id": "car_hydraulic_lift_tunnel",
@@ -1639,7 +1639,7 @@
     "Car_LiftPillar_Rod_3",
     "Car_LiftPillar_Rod_4"
    ],
-   "descripcion": "Auto deportivo sobre 4 columnas hidraulicas: 3 impactos levantan el chasis (+16 px en Z) destapando la rampa subterranea secreta hacia el tunel de garaje y erupcion por la galeria roja."
+   "descripcion": "Sports car on 4 hydraulic columns: 3 hits lift the chassis (+16 px in Z), uncovering the secret underground ramp toward the garage tunnel and an eruption through the red gallery."
   },
   {
    "id": "left_medallion_cannon",
@@ -1663,7 +1663,7 @@
     "LeftMedallion_Cannon_AimBeam",
     "LeftMedallion_Cannon_Plunger"
    ],
-   "descripcion": "El medallon plateado izquierdo rota como torreta de canon: al activar modo canon, la bola del domo cae a la recamara, el canon barre el tablero con mira laser y el jugador dispara con Espacio hacia el Hotel o blancos."
+   "descripcion": "The left silver medallion rotates like a cannon turret: when cannon mode is on, the ball from the dome drops into the chamber, the cannon sweeps the table with a laser sight and the player fires with Space toward the Hotel or the targets."
   },
   {
    "id": "center_popup_save_post",
@@ -1682,7 +1682,7 @@
     "CenterPost_PopUp_GlowCap",
     "CenterPost_PopUp_Pin"
    ],
-   "descripcion": "Poste salvador retractil centrado en el medallon SHOOT AGAIN entre los flippers: emerge fisicamente durante Ball Save (10 s) impidiendo drenaje central y se hunde bajo el tablero al terminar."
+   "descripcion": "Retractable save post centered on the SHOOT AGAIN medallion between the flippers: it rises physically during Ball Save (10 s), blocking the center drain, and sinks under the table when it ends."
   },
   {
    "id": "red_disc_turntable",
@@ -1697,7 +1697,7 @@
     "RedDisc_Rotor_SpinBar",
     "RedDisc_Rotor_CenterMag"
    ],
-   "descripcion": "Disco espiral magnetico giratorio que acelera y desvia la bola lateralmente hacia el banco de 4 blancos o hacia la galeria superior."
+   "descripcion": "Rotating magnetic spiral disc that speeds the ball up and deflects it sideways toward the bank of 4 targets or toward the top gallery."
   },
   {
    "id": "manifold_diverter_gate",
@@ -1715,7 +1715,7 @@
     "Manifold_RouteLED_Left",
     "Manifold_RouteLED_Right"
    ],
-   "descripcion": "Brazo desviador articulado en el manifold derecho: manda todos los retornos por la pila derecha (inlane der)."
+   "descripcion": "Hinged diverter arm on the right manifold: it sends every return through the right stack (right inlane)."
   },
   {
    "id": "left_outlane_kickback",
@@ -1730,7 +1730,7 @@
     "LeftOutlane_KickbackPlunger",
     "LeftOutlane_KickbackArrow"
    ],
-   "descripcion": "Kickback laser en el outlane izquierdo que devuelve la bola hacia arriba cuando esta encendido."
+   "descripcion": "Laser kickback in the left outlane that sends the ball back up when it is lit."
   }
  ]
 }

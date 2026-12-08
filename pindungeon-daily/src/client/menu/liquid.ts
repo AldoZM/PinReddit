@@ -36,7 +36,7 @@ export const SHAPES: Record<string, readonly string[]> = {
   pearl: ['.#.', '#o#', '.#.'],
   wisp: ['.#.', '###', '#o#', '#.#'],
   soul: ['.#.', '#o#', '.#.'],
-  // balls made for PinDungeon Daily (herramientas/bolas_nuevas.py)
+  // balls made for PinDungeon Daily (tools/balls_new.py)
   tri: ['#####', '.#o#.', '..#..'],
   pine: ['..#..', '.###.', '..#..', '.###.', '#####', '..o..'],
   fish: ['.##..#', '#o####', '.##..#'],

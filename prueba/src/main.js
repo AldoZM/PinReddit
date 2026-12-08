@@ -1,4 +1,4 @@
-// PRUEBA TECNICA (se tira): une fisica y dibujo, teclado y tactil, y mide cuadros por segundo.
+// TECH TEST (to be thrown away): joins physics and drawing, keyboard and touch, and measures frames per second.
 import { Table } from "./physics.js";
 import { Renderer } from "./render.js";
 
@@ -44,7 +44,7 @@ addEventListener("keyup", (e) => {
   if (e.code === "Space") plunger(false);
 });
 
-// tactil: mitad izquierda = paleta izquierda; mitad derecha = paleta derecha, o el lanzador si la bola espera
+// touch: left half = left flipper; right half = right flipper, or the launcher if the ball is waiting
 const touches = new Map();
 canvas.addEventListener("pointerdown", (e) => {
   e.preventDefault();
@@ -67,7 +67,7 @@ const release = (e) => {
 canvas.addEventListener("pointerup", release);
 canvas.addEventListener("pointercancel", release);
 
-// cuadros por segundo: promedio y el peor cuadro de cada segundo
+// frames per second: average and the worst frame of each second
 let frames = 0;
 let worst = 0;
 let fpsText = "";
@@ -89,9 +89,9 @@ function loop(now) {
     n++;
   }
   for (const ev of table.events.splice(0)) {
-    if (ev.kind === "rail_in") railText = "riel: subiendo";
-    if (ev.kind === "rail_out") railText = "riel: completo";
-    if (ev.kind === "rail_back") railText = "riel: se regreso";
+    if (ev.kind === "rail_in") railText = "rail: going up";
+    if (ev.kind === "rail_out") railText = "rail: complete";
+    if (ev.kind === "rail_back") railText = "rail: came back";
   }
   view.draw(table);
   frames++;
@@ -106,8 +106,8 @@ function loop(now) {
     lastFpsAt = now;
   }
   const s = table.stats;
-  hud.textContent = `${fpsText} | ${railText} | rieles ${s.railRides} | bumpers ${s.bumperHits}` +
-    (table.inLane ? ` | lanzador ${Math.round(charge * 100)}%` : "");
+  hud.textContent = `${fpsText} | ${railText} | rails ${s.railRides} | bumpers ${s.bumperHits}` +
+    (table.inLane ? ` | launcher ${Math.round(charge * 100)}%` : "");
   requestAnimationFrame(loop);
 }
 
